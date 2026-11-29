@@ -1712,7 +1712,13 @@ document.addEventListener("focusin",function(e){
     var lim=ct.scrollTop+ct.clientHeight+500,cs=ct.querySelectorAll(".card"),n=0;
     for(var i=0;i<cs.length;i++){var cd=cs[i];if(!cd._src||!cd._img||cd._img.src)continue;
       var top=0,nd=cd;while(nd&&nd!==ct){top+=nd.offsetTop||0;nd=nd.offsetParent;}
-      if(top<lim&&top+340>ct.scrollTop-500){cd._tries=0;queueImg(cd);if(++n>30)break;}}
+      if(top<lim&&top+340>ct.scrollTop-500){cd._tries=0;queueImg(cd);if(++n>30)break;}
+      else if(cd._img&&cd._img.src&&(top>lim+1900||top+340<ct.scrollTop-1900)){
+        /* far off-screen: drop the decoded image so a long Home cannot hold
+           hundreds of posters in memory; the sweep above reloads it on return */
+        try{cd._img.removeAttribute("src");}catch(e){}
+        var ai=IQ.active.indexOf(cd);if(ai>=0)IQ.active.splice(ai,1);
+      }}
     if(n)pumpImgs();
   });
 })();
@@ -2254,7 +2260,7 @@ function play(items,idx){
      player's "cannot play" path never runs for it. */
   if(it.quran){playAudio(it);return;}
   if(isHls&&eng!=="native"&&window.Hls&&Hls.isSupported()){
-    player.hls=new Hls();player.hls.loadSource(url);player.hls.attachMedia(v);
+    player.hls=new Hls({capLevelToPlayerSize:true,startLevel:0,maxBufferLength:8,maxMaxBufferLength:12});player.hls.loadSource(url);player.hls.attachMedia(v);
     player.hls.on(Hls.Events.ERROR,function(_,d){
       if(!d.fatal)return;
       if(!player.fellBack&&player.hls){ // hls.js could not play it: try the TV's built-in player once
