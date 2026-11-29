@@ -1,0 +1,249 @@
+/* Mimo IPTV - UI languages. English is the source and the fallback:
+   any string missing from AR shows in English, so nothing ever breaks. */
+(function(){
+var AR={
+/* top bar and tabs */
+"Home":"الرئيسية","Live TV":"البث المباشر","Movies":"أفلام","Series":"مسلسلات","Multi Screen":"تعدد الشاشات","Search":"بحث","Settings":"الإعدادات",
+"User: ":"المستخدم: ","No user yet":"لا يوجد مستخدم",
+/* hero and rows */
+"Continue watching":"متابعة المشاهدة","Popular movies":"أفلام رائجة","Featured series":"مسلسل مميز","Live now":"مباشر الآن","Featured movie":"فيلم مميز",
+"Top rated":"الأعلى تقييماً","Recently added":"أضيف حديثاً","Newest":"الأحدث","More like this":"مشابه لهذا",
+"↻  Start over":"↻  من البداية","ⓘ  More info":"ⓘ  المزيد","View all\n":"عرض الكل\n","Show more\n":"عرض المزيد\n","Show more  (":"عرض المزيد  (",
+" min left":" دقيقة متبقية"," left":" متبقٍ",
+/* types and labels */
+"Movie":"فيلم","Episode":"حلقة","Live":"مباشر","Hidden":"مخفي","Events":"الفعاليات","Guide":"الدليل","Channels":"القنوات","Favourites":"المفضلة",
+"Category: ":"الفئة: ","Sort: ":"الترتيب: ","Sort by":"ترتيب حسب","Original order":"الترتيب الأصلي","Provider order":"ترتيب المزود","A to Z":"من أ إلى ي","Year (newest first)":"السنة (الأحدث أولاً)","Categories and list (default)":"فئات وقائمة (افتراضي)","Tile grid (old)":"شبكة مصغرات (قديم)",
+"Now: ":"الآن: ","Next: ":"التالي: ","No programme guide for this channel":"لا يوجد دليل برامج لهذه القناة",
+/* search */
+"Search channels":"بحث في القنوات","Search channels, movies and series":"ابحث في القنوات والأفلام والمسلسلات","New search":"بحث جديد","Clear search":"مسح البحث","Clear":"مسح","Any rating":"أي تقييم","All categories":"كل التصنيفات","Clear filters":"مسح الفلاتر","Nothing matches these filters.":"لا نتائج بهذه الفلاتر.",
+"Type at least 2 letters. Press OK on the box to open the keyboard.":"اكتب حرفين على الأقل. اضغط OK على المربع لفتح لوحة المفاتيح.",
+" results. Press Down to browse.":" نتيجة. اضغط أسفل للتصفح.",
+"Nothing found for ":"لا نتائج لـ ","\". Try fewer letters.":"\". جرّب حروفاً أقل.",
+/* metadata + pagination (matef fork) */
+"Metadata":"البيانات الوصفية","Posters and ratings (TMDB/OMDb)":"البوسترات والتقييمات (TMDB/OMDb)",
+"Free API keys. They stay on this TV and are never shared. TMDB gives posters and Arabic synopsis; OMDb gives IMDb ratings. Leave empty to use the provider's own data.":"مفاتيح API مجانية. تبقى على هذا التلفزيون ولا تُشارك مع أحد. TMDB للبوسترات والقصة بالعربية، وOMDb لتقييم IMDb. اتركها فارغة لاستخدام بيانات المزود.",
+"TMDB API key":"مفتاح TMDB","OMDb API key":"مفتاح OMDb","Save keys":"حفظ المفاتيح","Keys saved":"تم حفظ المفاتيح",
+"Get a free TMDB key at themoviedb.org (account -> Settings -> API) and a free OMDb key at omdbapi.com/apikey.aspx.":"احصل على مفتاح TMDB مجاني من themoviedb.org (الحساب ثم الإعدادات ثم API) ومفتاح OMDb مجاني من omdbapi.com/apikey.aspx.",
+"Page ":"الصفحة "," of ":" من ","Next page":"الصفحة التالية","Previous page":"الصفحة السابقة",
+"Cast":"طاقم العمل","Works of ":"أعمال ","Loading cast...":"جارٍ تحميل طاقم العمل...","No cast info":"لا توجد بيانات عن طاقم العمل","Not in your library":"غير متوفر في مكتبتك",
+/* settings rail */
+"Accounts":"الحسابات","Add account":"إضافة حساب","Performance":"الأداء","Playback":"التشغيل","Library and sorting":"المكتبة والترتيب","Parental control":"رقابة الأهل","Free channels":"قنوات مجانية","Speed test":"اختبار السرعة","About":"حول","Exit":"خروج","Language":"اللغة",
+/* accounts */
+"IN USE":"قيد الاستخدام","Built in, no login needed":"مدمج، لا يحتاج تسجيل دخول","Xtream login":"دخول Xtream","Playlist link":"رابط قائمة تشغيل",
+"Expired on ":"انتهى في ","Valid until ":"صالح حتى ","No end date":"بلا تاريخ انتهاء","Press Refresh to check":"اضغط تحديث للفحص",
+"Status":"الحالة","Days left":"الأيام المتبقية","Connections":"الاتصالات","Last checked":"آخر فحص","Not yet":"ليس بعد","No end":"بلا نهاية","Unknown":"غير معروف","Just now":"الآن"," min ago":" دقيقة مضت"," h ago":" ساعة مضت"," d ago":" يوم مضى",
+"Use this":"استخدام هذا","Edit":"تعديل","Refresh details":"تحديث البيانات","Remove":"إزالة","Use this source":"استخدام هذا المصدر",
+"Playlist links have no account details.":"روابط قوائم التشغيل لا تحمل بيانات حساب.",
+" official free channels (news, sports, documentary, kids, culture, religion). Its own user: separate home, favourites and history. Streams can go offline.":" قناة مجانية رسمية (أخبار، رياضة، وثائقيات، أطفال، ثقافة، دين). لها مستخدمها الخاص: رئيسية ومفضلة وسجل منفصل. قد تتوقف القنوات أحياناً.",
+"Choose a free playlist":"اختر قائمة مجانية","All free channels":"كل القنوات المجانية",
+"Arab-region national TV":"قنوات عربية وطنية","World news":"أخبار عالمية","Sports and entertainment":"رياضة وترفيه","Documentary and culture":"وثائقي وثقافة","Kids":"أطفال","Religion":"دين","Arabic-language channels":"قنوات بالعربية",
+/* add account */
+"Add playlist link":"إضافة رابط قائمة","Add source (playlist link or Xtream login)":"إضافة مصدر (رابط قائمة أو دخول Xtream)","Add your source":"أضف مصدرك",
+"Add only playlists and logins you are entitled to use. This app does not include or supply any channels. Poster art comes from your provider's data.":"أضف فقط القوائم وتسجيلات الدخول التي يحق لك استخدامها. هذا التطبيق لا يتضمن ولا يوفّر أي قنوات. صور الأغلفة تأتي من بيانات المزود.",
+"Send link from phone (QR)":"إرسال الرابط من الهاتف (QR)","Send key from phone (QR)":"إرسال المفتاح من الهاتف (QR)","Type link from phone (QR)":"كتابة الرابط من الهاتف (QR)","Type from phone (QR)":"الكتابة من الهاتف (QR)","Type on the TV":"الكتابة على التلفاز",
+"Test connection":"اختبار الاتصال","Reload now":"إعادة التحميل الآن","Show password":"إظهار كلمة المرور","Remove key":"إزالة المفتاح","Save key":"حفظ المفتاح","Test key":"اختبار المفتاح","Test the key now":"اختبار المفتاح الآن",
+"Fill in server, username and password first.":"املأ الخادم واسم المستخدم وكلمة المرور أولاً.",
+"This needs the Mimo helper service on the TV, which is not available in this install.":"هذا يحتاج خدمة Mimo المساعدة على التلفاز، وهي غير متوفرة في هذه النسخة.",
+"This needs the Mimo helper service on the TV, which is not available in this install. Type the details on the TV instead.":"هذا يحتاج خدمة Mimo المساعدة على التلفاز، وهي غير متوفرة في هذه النسخة. اكتب البيانات على التلفاز بدلاً من ذلك.",
+"Expired. Close and try again.":"انتهت الصلاحية. أغلق وحاول مجدداً.","Expired. Go back and try again.":"انتهت الصلاحية. ارجع وحاول مجدداً.",
+"The phone sent an empty answer. Close this and try again.":"أرسل الهاتف رداً فارغاً. أغلق هذا وحاول مجدداً.",
+"The helper on the TV is not answering (":"المساعد على التلفاز لا يستجيب (",
+"1. Phone on the same Wi-Fi.  2. Scan the code or open ":"١. الهاتف على نفس شبكة Wi-Fi.  ٢. امسح الرمز أو افتح ",
+"1. Connect your phone to the same Wi-Fi as this TV.":"١. وصّل هاتفك بنفس شبكة Wi-Fi لهذا التلفاز.","2. Scan the code (or open the address below).":"٢. امسح الرمز (أو افتح العنوان أدناه).",
+/* performance and playback */
+"Light (fastest)":"خفيف (الأسرع)","Balanced":"متوازن","Focused card zoom":"تكبير البطاقة المحددة","Focused card glow":"توهج البطاقة المحددة","Smooth motion":"حركة سلسة",
+"Cinematic backgrounds are not offered: your provider list does not include landscape artwork we can rely on.":"الخلفيات السينمائية غير متاحة: قائمة المزود لا تتضمن صوراً عرضية يمكن الاعتماد عليها.",
+"Player for streams":"مشغل القنوات","Mimo player (recommended)":"مشغل Mimo (موصى به)","TV built-in player":"مشغل التلفاز المدمج","Player engine:   ":"محرك التشغيل:   ",
+"Fit (original shape)":"ملاءمة (الشكل الأصلي)","Fill screen (crop the edges)":"ملء الشاشة (قص الأطراف)","Stretch to screen":"تمدد على الشاشة","Zoom 125%":"تكبير 125%",
+"Live TV style":"نمط البث المباشر","Off":"إيقاف","Turn off":"إيقاف","Turn on":"تشغيل","On":"تشغيل","Mode":"الوضع","Player":"المشغل",
+/* parental */
+"Choose a 4 digit PIN":"اختر رمز PIN من 4 أرقام","PIN to turn off":"رمز PIN للإيقاف","Use 4 to 8 digits.":"استخدم من 4 إلى 8 أرقام.","Wrong PIN.":"رمز PIN خاطئ.",
+"It works by words in names, so it cannot catch everything. The PIN is stored on this TV only.":"يعمل بالكلمات في الأسماء، لذا لا يمكنه الإمساك بكل شيء. يُخزَّن رمز PIN على هذا التلفاز فقط.",
+/* speed test */
+"Internet speed on this TV":"سرعة الإنترنت على هذا التلفاز","Downloads a 10 MB test file from Cloudflare (free, no account).":"يحمّل ملف اختبار 10 ميغابايت من Cloudflare (مجاني، بلا حساب).",
+"Run test":"تشغيل الاختبار","Not run yet.":"لم يُشغَّل بعد.","Testing...":"جارٍ الاختبار...","Testing... (about 10 to 30 seconds)":"جارٍ الاختبار... (حوالي 10 إلى 30 ثانية)",
+"Test failed. The TV may be offline or the test site is blocked.":"فشل الاختبار. قد يكون التلفاز غير متصل أو موقع الاختبار محجوب.",
+"This measures your internet, not your provider. Provider servers can be slower or faster.":"هذا يقيس اتصالك بالإنترنت وليس المزود. خوادم المزود قد تكون أبطأ أو أسرع.",
+"Fine for 4K.":"مناسب لـ 4K.","Fine for Full HD.":"مناسب لـ Full HD.","Fine for HD, Full HD may stutter.":"مناسب لـ HD، وقد يتقطع Full HD.","Too slow for HD. Try cable or move closer to the router.":"بطيء جداً لـ HD. جرّب الكابل أو الاقتراب من الراوتر.",
+/* about and exit */
+"Bring your own playlist. This app includes no channels.":"أحضر قائمتك الخاصة. هذا التطبيق لا يتضمن أي قنوات.","Version ":"الإصدار ","Developed by Mohamed A. Hassan":"تطوير Mohamed A. Hassan",
+"Helper service: ":"الخدمة المساعدة: ","available (fetches with other User-Agents, phone entry)":"متوفرة (جلب بوكلاء مستخدم آخرين، إدخال من الهاتف)","not available":"غير متوفرة",
+"Exit Mimo IPTV?":"الخروج من Mimo IPTV؟","Exit app":"الخروج من التطبيق","Stay":"البقاء","You can come back any time from the TV home screen.":"يمكنك العودة في أي وقت من الشاشة الرئيسية للتلفاز.",
+/* categories and live */
+"Manage / find categories":"إدارة / البحث عن فئات","Find category":"البحث عن فئة","Choose a category":"اختر فئة","No category matches.":"لا توجد فئة مطابقة.",
+"Press OK on a category to hide or show it. Hidden ones are kept under Hidden at the bottom.":"اضغط OK على فئة لإخفائها أو إظهارها. المخفية تبقى تحت «مخفي» في الأسفل.",
+"All channels":"كل القنوات","Recently watched":"شوهد مؤخراً","No favourite channels yet. Hold OK on a channel to add one.":"لا قنوات مفضلة بعد. اضغط مطولاً OK على قناة لإضافتها.","Nothing watched yet.":"لم تُشاهد شيئاً بعد.","No channels match.":"لا قنوات مطابقة.",
+"No live events from this source. Events show here when a provider supplies them.":"لا فعاليات مباشرة من هذا المصدر. تظهر الفعاليات هنا عندما يوفرها المزود.",
+"OK  Watch      Hold OK  Options":"OK  مشاهدة      ضغطة مطولة OK  خيارات","OK  Watch      Hold OK  Favourite":"OK  مشاهدة      ضغطة مطولة OK  مفضلة",
+"OK  Play        BACK  Return":"OK  تشغيل        BACK  رجوع",
+"Choose channel":"اختيار قناة","Choose channel for tile ":"اختيار قناة للبلاطة ","Empty":"فارغ","Full":"ملء الشاشة","Audio":"الصوت","Back":"رجوع","Close":"إغلاق",
+"Arabic":"العربية","Sports":"رياضة","Movies and series":"أفلام ومسلسلات","News":"أخبار","Countries and more":"دول وأخرى",
+"Could not play this channel here":"تعذر تشغيل هذه القناة هنا","Starting...":"جارٍ البدء...",
+"Added to favourites: ":"أضيف إلى المفضلة: ","Removed from favourites: ":"أزيل من المفضلة: ",
+"♡  Add to favourites":"♡  إضافة إلى المفضلة","♥  In favourites (OK to remove)":"♥  في المفضلة (OK للإزالة)",
+/* player, tracks, subtitles */
+"Subtitles":"الترجمة","Audio language":"لغة الصوت","Subtitles from a link (.srt or .vtt)":"ترجمة من رابط (.srt أو .vtt)","Load subtitles":"تحميل الترجمة","Find subtitles / player settings":"البحث عن ترجمة / إعدادات المشغل",
+"SubDL key: ":"مفتاح SubDL: ","This stream has no subtitle tracks. You can load a .srt or .vtt file from a link below.":"هذا البث بلا مسارات ترجمة. يمكنك تحميل ملف .srt أو .vtt من رابط أدناه.",
+"No audio choice reported: the stream has one audio track, or this TV's player does not expose track switching.":"لا خيار صوت متاح: البث له مسار صوتي واحد، أو مشغل هذا التلفاز لا يتيح تبديل المسارات.",
+"Your audio and subtitle language choice is remembered for next time. Back closes this panel.":"يُحفظ اختيارك للغة الصوت والترجمة للمرة القادمة. زر الرجوع يغلق هذه اللوحة.",
+"Subtitles on a title only show if the provider or playlist supplies them. In the player you can also search subtitles.":"تظهر ترجمة العنوان فقط إذا وفرها المزود أو القائمة. ويمكنك أيضاً البحث عن ترجمة داخل المشغل.",
+"English":"الإنجليزية","French":"الفرنسية","German":"الألمانية","Italian":"الإيطالية","Spanish":"الإسبانية","Turkish":"التركية",
+"Watch fullscreen":"مشاهدة بملء الشاشة","Watch free channels":"مشاهدة القنوات المجانية","Official free stream":"بث مجاني رسمي",
+/* misc states and messages */
+"Loading...":"جارٍ التحميل...","Nothing in this section.":"لا شيء في هذا القسم.","Nothing here.":"لا شيء هنا.","Could not load: ":"تعذر التحميل: ","Could not start: ":"تعذر البدء: ","Retry now":"إعادة المحاولة الآن",
+"Added.":"تمت الإضافة.","Press again to remove":"اضغط مجدداً للإزالة","No episodes listed.":"لا حلقات معروضة.","Title":"العنوان","OK":"OK","Cancel":"إلغاء","http://...":"http://...",
+"Enter a link starting with http:// or https://":"أدخل رابطاً يبدأ بـ http:// أو https://",
+"No login reply. User \"":"لا رد من تسجيل الدخول. المستخدم \"","\" (upper/lower case matters), password ":"\" (حالة الأحرف مهمة)، كلمة المرور "," chars. Press Save and load for the full list of what was tried.":" حرفاً. اضغط حفظ وتحميل لقائمة كل ما جُرّب.",
+"S":"م",
+"Sources":"المصادر","Choose a channel":"اختر قناة",
+"Interface language. English stays the fallback for anything not yet translated.":"لغة الواجهة. تبقى الإنجليزية بديلاً لأي نص لم يُترجم بعد.",
+"Hold OK on a title to add or remove a favourite":"ضغطة مطولة OK على عنوان لإضافته أو إزالته من المفضلة",
+"Movies and Culture":"أفلام وثقافة",
+"▶  Play":"▶  تشغيل","▶  Resume":"▶  متابعة","▶  Episodes":"▶  الحلقات",
+"Play":"تشغيل","Pause":"إيقاف مؤقت","Episodes":"الحلقات","Resume":"متابعة",
+"Top rated movies":"الأفلام الأعلى تقييماً","Top rated series":"المسلسلات الأعلى تقييماً",
+"Recently added movies":"أفلام أضيفت حديثاً","Recently added series":"مسلسلات أضيفت حديثاً",
+"Start of your list · movies":"بداية قائمتك · أفلام","Start of your list · series":"بداية قائمتك · مسلسلات",
+" channels":" قناة","♥ In favourites":"♥ في المفضلة","♡ Add to favourites":"♡ إضافة إلى المفضلة","Remove from favourites":"إزالة من المفضلة",
+"Small groups":"مجموعات صغيرة"," groups with fewer than 5 channels":" مجموعات بأقل من 5 قنوات",
+/* playlist file import */
+"Playlist file":"ملف قائمة تشغيل","Choose file":"اختر ملفاً","Choose a playlist file from this device":"اختر ملف قائمة من هذا الجهاز",
+"An .m3u or .m3u8 file saved on this device. Pick it here instead of typing a link.":"ملف m3u أو m3u8 محفوظ على هذا الجهاز. اختره هنا بدلاً من كتابة رابط.",
+"This device has no file picker. Add a playlist link instead.":"هذا الجهاز لا يوفر منتقي ملفات. أضف رابط قائمة بدلاً من ذلك.",
+"That file does not look like an M3U playlist.":"هذا الملف لا يبدو قائمة M3U.","Could not read that file.":"تعذر قراءة هذا الملف.",
+"Imported from a file on this device. No account details.":"مستورد من ملف على هذا الجهاز. لا بيانات حساب.",
+"Choose a different file":"اختر ملفاً آخر","Save name":"حفظ الاسم","Name saved.":"تم حفظ الاسم.",
+"Saving the file...":"جارٍ حفظ الملف...",
+"The playlist file is not on this device any more. Import it again.":"ملف القائمة لم يعد على هذا الجهاز. استورده مرة أخرى.",
+"That file is a single stream, not a channel list.":"هذا الملف بث واحد وليس قائمة قنوات.",
+"This device could not keep the file. It plays now, but import it again after restarting.":"لم يستطع الجهاز حفظ الملف. يعمل الآن، لكن استورده مرة أخرى بعد إعادة التشغيل.",
+/* language names for the setting itself */
+"العربية":"العربية",
+/* stalker portal */
+"Stalker portal":"بوابة Stalker","Stalker portal (portal URL + MAC)":"بوابة Stalker (عنوان البوابة + MAC)",
+"Portal address (http://host:port/c)":"عنوان البوابة (http://host:port/c)","MAC address (as registered with your provider)":"عنوان MAC (كما هو مسجل عند المزود)",
+"Add Stalker portal":"إضافة بوابة Stalker",
+"Portal address and the MAC address your provider registered. LG and Android only: a browser cannot send the portal's cookie.":"عنوان البوابة وعنوان MAC المسجل عند المزود. على LG وأندرويد فقط: المتصفح لا يستطيع إرسال كوكي البوابة.",
+"Portal login needs the LG or Android app. On this device add the provider's M3U link instead.":"تسجيل الدخول بالبوابة يحتاج تطبيق LG أو أندرويد. على هذا الجهاز استخدم رابط M3U من المزود.",
+"That MAC address does not look right. It looks like 00:1A:79:12:34:56.":"عنوان MAC غير صحيح. مثاله 00:1A:79:12:34:56.",
+"Enter the portal address first.":"أدخل عنوان البوابة أولاً.",
+"Add source (playlist link, Xtream login or portal)":"إضافة مصدر (رابط قائمة أو تسجيل Xtream أو بوابة)",
+};
+/* Added for 0.9.14: the strings that were still falling back to English. */
+var AR2={
+/* add-source form */
+"Add source":"إضافة مصدر","Edit account":"تعديل الحساب","Save and load":"حفظ وتحميل","Name":"الاسم","Server (host or http://host)":"السيرفر (اسم المضيف أو http://host)","Port (optional, e.g. 8080)":"المنفذ (اختياري، مثل 8080)","Username":"اسم المستخدم","Password":"كلمة المرور","Playlist link (M3U)":"رابط قائمة (M3U)","Xtream login (server, username, password)":"دخول Xtream (سيرفر، مستخدم، كلمة مرور)","Stalker portal (portal URL + MAC)":"بوابة Stalker (رابط البوابة + MAC)","MAC address (as registered with your provider)":"عنوان MAC (كما هو مسجَّل عند مزوّدك)","Portal address (http://host:port/c)":"عنوان البوابة (http://host:port/c)","Playlist link (http...)":"رابط قائمة التشغيل (http...)","My provider":"مزوّدي","My playlist":"قائمتي",
+
+/* quran section */
+"Quran":"القرآن","Reciters":"القرّاء","Quran radio":"إذاعة القرآن","Choose a reciter, then a surah. Audio comes from mp3quran.net.":"اختر القارئ ثم السورة. الصوت من mp3quran.net.",
+"Loading the Quran lists...":"جارٍ تحميل قوائم القرآن...","Could not load the Quran lists.":"تعذّر تحميل قوائم القرآن.","Try again":"حاول مرة أخرى",
+"This reciter has no surah list on the server.":"لا توجد قائمة سور لهذا القارئ على الخادم.","Back":"رجوع","← Back":"← رجوع","← Reciters":"← القرّاء",
+"Live recitation streams from mp3quran.net. Press OK to listen, Back to stop.":"بث مباشر للتلاوة من mp3quran.net. اضغط OK للاستماع، وزر الرجوع للإيقاف.",
+"No radio streams came back from the server.":"لم تصل أي إذاعات من الخادم.","Reciters and radio streams from the mp3quran.net public API. Nothing here is recorded or re-hosted by Mimo.":"القرّاء والإذاعات من واجهة mp3quran.net العامة. لا شيء هنا مسجَّل أو مُستضاف عند ميمو.",
+
+"Active":"نشط","An M3U link from your provider.":"رابط M3U من مزوّدك.",
+"Applied when a title has a matching track. You can still switch while playing.":"يُطبَّق عندما يحتوي العنوان على مسار مطابق. يمكنك التبديل أثناء التشغيل.",
+"Applies to Home rows, categories and lists.":"ينطبق على صفوف الرئيسية والتصنيفات والقوائم.",
+"Audio & subtitles":"الصوت والترجمة","Close Mimo IPTV":"إغلاق Mimo IPTV","Default languages":"اللغات الافتراضية",
+"Fetch the library again from your provider.":"إعادة جلب المكتبة من مزوّدك.",
+"Free channels is its own account":"القنوات المجانية حساب مستقل",
+"Free playlist":"قائمة مجانية",
+"Helper service: not available":"خدمة المساعدة غير متاحة",
+"Hide adult content":"إخفاء المحتوى للبالغين",
+"Mimo IPTV · Developed by Mohamed A. Hassan":"Mimo IPTV · تطوير محمد أ. حسن",
+"Next episode":"الحلقة التالية",
+"Off. Hides categories and titles with adult words in the name.":"مغلق. يخفي التصنيفات والعناوين التي تحتوي كلمات للبالغين.",
+"On":"مفتوح","Open Free channels":"فتح القنوات المجانية",
+"Paste or type the SubDL key":"الصق أو اكتب مفتاح SubDL",
+"Reload":"إعادة التحميل","Reload now":"إعادة التحميل الآن",
+"Return to the TV home screen.":"العودة إلى شاشة التلفاز الرئيسية.",
+"Server, port, username and password from your provider.":"السيرفر والمنفذ واسم المستخدم وكلمة المرور من مزوّدك.",
+"Sort titles":"ترتيب العناوين","Speed and looks":"السرعة والمظهر",
+"SubDL key: not set":"مفتاح SubDL: غير مضبوط","Subtitle search":"البحث عن ترجمة",
+"User:":"المستخدم:","View all":"عرض الكل","Two":"اثنان","Pilot":"الحلقة التجريبية",
+"Free channels":"القنوات المجانية","Xtream login":"دخول Xtream",
+"✓ VALID":"✓ صالح","✓ Active":"✓ نشط",
+"Playlist link":"رابط القائمة","Choose file":"اختيار ملف",
+"An M3U link from your provider":"رابط M3U من مزوّدك",
+"Settings":"الإعدادات","About":"حول","Exit":"خروج","Exit app":"إغلاق التطبيق",
+"Pause":"إيقاف مؤقت","Remove":"إزالة","Full":"ملء الشاشة","Audio":"الصوت",
+"Fullscreen":"ملء الشاشة","Exit fullscreen":"إنهاء ملء الشاشة","Surah":"سورة","End of the surah list. Back to stop.":"نهاية قائمة السور. اضغط رجوع للإيقاف.","Loading...":"جارٍ التحميل...","Episode":"حلقة","This episode is not answering yet. Press Back and open it again.":"هذه الحلقة لا تستجيب حتى الآن. اضغط رجوع وافتحها مرة أخرى.",
+"Choose a channel":"اختر قناة","Empty":"فارغ","Channels":"القنوات","Events":"الأحداث",
+"Guide":"الدليل","Favourites":"المفضلة","No programme guide for this channel":"لا يوجد دليل برامج لهذه القناة",
+"Search channels, movies and series":"ابحث في القنوات والأفلام والمسلسلات",
+"Recently added":"أُضيف حديثًا","Recently watched":"شوهد حديثًا","Recently added series":"مسلسلات أُضيفت حديثًا",
+"Top rated series":"أعلى المسلسلات تقييمًا","Featured movie":"فيلم مميز","Featured series":"مسلسل مميز",
+"More like this":"مشابه لهذا","Built in, no login needed":"مدمج، لا يحتاج تسجيل دخول",
+"Connections":"الاتصالات","Days left":"الأيام المتبقية","Last checked":"آخر فحص",
+"Refresh details":"تحديث البيانات","Edit":"تعديل","Add account":"إضافة حساب",
+"Performance":"الأداء","Playback":"التشغيل","Library and sorting":"المكتبة والترتيب",
+"Parental control":"رقابة الأهل","Speed test":"اختبار السرعة","Language":"اللغة",
+"Mode":"الوضع","Sort by":"الترتيب حسب","Default languages":"اللغات الافتراضية",
+"Subtitle search":"البحث عن ترجمة","Free playlist":"قائمة مجانية",
+"Downloads a 10 MB test file from Cloudflare (free, no account).":"يُنزّل ملف اختبار بحجم 10 ميجابايت من Cloudflare (مجانًا، بدون حساب).",
+"Not run yet.":"لم يُشغَّل بعد.","Just now":"الآن","No end":"بلا نهاية",
+"Focused card glow":"توهج البطاقة المحددة","Focused card zoom":"تكبير البطاقة المحددة",
+"Smooth motion":"حركة سلسة","Applies to Home rows, categories and lists":"ينطبق على صفوف الرئيسية والتصنيفات والقوائم",
+"New search":"بحث جديد","Turn on":"تشغيل","Season":"الموسم",
+"Action":"أكشن","Comedy":"كوميديا","Drama":"دراما","Kids":"أطفال","News":"أخبار","Sports":"رياضة",
+"Documentary":"وثائقي","Music":"موسيقى","Family":"عائلة","Horror":"رعب","Romance":"رومانسي",
+"Thriller":"إثارة","Animation":"رسوم متحركة","Reality":"واقعي","Other":"أخرى","Movies":"أفلام",
+"Series":"مسلسلات","All":"الكل","None":"بدون","Automatic":"تلقائي","Balanced":"متوازن",
+"Categories and list (default)":"التصنيفات والقائمة (افتراضي)","Mimo player (recommended)":"مشغّل Mimo (موصى به)",
+"Provider order":"ترتيب المزوّد","English":"الإنجليزية","On  ":"مفتوح",
+"Light":"خفيف","High quality":"جودة عالية","Best":"الأفضل","Always":"دائمًا","Never":"أبدًا",
+"Wide list":"قائمة عريضة","Poster grid":"شبكة ملصقات","Categories and list":"التصنيفات والقائمة"
+};
+for(var k in AR2){if(!(k in AR))AR[k]=AR2[k];}
+AR["{n} official free channels (news, sports, documentary, kids, culture, religion). Its own user: separate home, favourites and history. Streams can go offline."]="{n} قناة مجانية رسمية (أخبار، رياضة، وثائقي، أطفال، ثقافة، دين). لها حسابها المستقل: رئيسية ومفضلة وسجل مشاهدة منفصلة. قد تتوقف البثوث أحيانًا.";
+
+
+var DAYS_AR=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+var MONS_AR=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+var DAYS_EN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+var MONS_EN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function lang(){try{return (window.Store&&Store.prefs().lang)||"en";}catch(e){return "en";}}
+function norm(s){return String(s).replace(/\s+/g," ").replace(/^ | $/g,"");}
+function pat(s){
+  var m;
+  if((m=/^Season (\d+)$/.exec(s)))return "الموسم "+m[1];
+  if((m=/^(\d+) min$/.exec(s)))return m[1]+" دقيقة";
+  if((m=/^(\d+) h ago$/.exec(s)))return "قبل "+m[1]+" ساعة";
+  if((m=/^(\d+) d ago$/.exec(s)))return "قبل "+m[1]+" يوم";
+  if((m=/^Version ([\d.]+)$/.exec(s)))return "الإصدار "+m[1];
+  if((m=/^(\d+) channels?, (\d+) movies?, (\d+) series? loaded\.$/.exec(s)))return "تم تحميل "+m[1]+" قناة، "+m[2]+" فيلم، "+m[3]+" مسلسل.";
+  if((m=/^(\d+) live, (\d+) movies?, (\d+) series?\. (.*)$/.exec(s)))return m[1]+" مباشر، "+m[2]+" أفلام، "+m[3]+" مسلسلات. "+t(m[4]);
+  if((m=/^All free channels\s*\((\d+)\)(.*)$/.exec(s)))return "كل القنوات المجانية ("+m[1]+")"+m[2];
+  if((m=/^All channels\s*·\s*(\d+) channels?$/.exec(s)))return "كل القنوات · "+m[1]+" قناة";
+  if((m=/^(\d+) channels$/.exec(s)))return m[1]+" قناة";
+  if((m=/^(\d+) movies$/.exec(s)))return m[1]+" فيلم";
+  if((m=/^(\d+) series$/.exec(s)))return m[1]+" مسلسل";
+  if((m=/^(\d+) free official channels\.?$/.exec(s)))return m[1]+" قناة مجانية رسمية.";
+  if((m=/^Xtream login\s*·\s*(.+)$/.exec(s)))return "دخول Xtream · "+m[1];
+  return null;
+}
+function t(s){
+  if(s==null||lang()!=="ar")return s;
+  var r=AR[s];if(r!=null)return r;
+  var n=norm(s);
+  if(n!==s){r=AR[n];if(r!=null)return r;}
+  /* a drop-down label carries a trailing arrow: translate the label, keep it */
+  var m=/^(.*?)(\s*[▾▴▼⏷]\s*)$/.exec(s);
+  if(m){r=AR[norm(m[1])];if(r!=null)return r+m[2];}
+  var p=pat(n);
+  if(p!=null)return p;
+  return s;
+}
+function apply(){var l=lang(),rtl=l==="ar";
+  /* The page root stays LTR: the 1920x1080 canvas is positioned and scaled from
+     the top-left corner. Right-to-left text and row order are set on #app, so an
+     Arabic layout never flips the outer box and shifts the whole screen. */
+  document.documentElement.lang=l;document.documentElement.dir="ltr";
+  var a=document.getElementById("app");if(a)a.setAttribute("dir",rtl?"rtl":"ltr");
+  if(document.body){document.body.classList.toggle("rtl",rtl);document.body.setAttribute("dir",rtl?"rtl":"ltr");}}
+window.t=t;
+window.I18N={t:t,lang:lang,apply:apply,isRTL:function(){return lang()==="ar";},
+  days:function(){return lang()==="ar"?DAYS_AR:DAYS_EN;},
+  months:function(){return lang()==="ar"?MONS_AR:MONS_EN;}};
+apply();
+})();
