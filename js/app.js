@@ -25,6 +25,20 @@ function allSources(){return Store.sources().concat([FREE_SRC]);}
 function activeSource(){var id=Store.active();if(id==="free")return FREE_SRC;return Store.sources().filter(function(s){return s.id===id;})[0]||null;}
 
 /* ---------- playlist files kept on the device ---------- */
+var _libQ={};
+/* hls.js (624K) and qr.js (57K) are not parsed at startup. They preload when
+   the UI is idle, and the first use awaits them if it beats the preload. */
+function loadLib(src,test,cb){
+  if(test()){if(cb)cb();return;}
+  if(_libQ[src]){_libQ[src].push(cb);return;}
+  _libQ[src]=[cb];
+  var s=document.createElement("script");s.src=src;s.async=true;
+  var fin=function(){var q=_libQ[src]||[];delete _libQ[src];q.forEach(function(f){if(f)f();});};
+  s.onload=fin;s.onerror=fin;
+  document.head.appendChild(s);
+}
+function ensureHls(cb){loadLib("js/hls.min.js",function(){return !!window.Hls;},cb);}
+function ensureQr(cb){loadLib("js/qr.js",function(){return typeof qrcode==="function";},cb);}
 var fileMem={};   /* text for this session, so a large file is read once */
 function hasFilePicker(){
   try{
@@ -1054,8 +1068,27 @@ function nameKey(x){
 function byName(a,b){var x=nameKey(a&&a.name),y=nameKey(b&&b.name);return x<y?-1:x>y?1:0;}
 
 function normIndex(){
-  var key=st.data.live.length+"|"+st.data.movies.length+"|"+st.data.series.length+"|"+(st.data.live[0]&&st.data.live[0].id);if(normFor===key&&normCache)return normCache;
-  normCache={};["movies","series","live"].forEach(function(t){normCache[t]=st.data[t].map(function(i){return norm(i.name);});});
+  var key=st.data.live.length+"|"+st.data.movies.length+"|"+st.data.series.length+"|"+(st.data.live[0]&&st.data.live[0].id)+"|"+(window.Meta?Meta.rev():0);if(normFor===key&&normCache)return normCache;
+  /* alternate titles already fetched from TMDB (the original English title for
+     foreign productions), keyed by cleaned provider title, so a search in
+     English finds a title the provider lists only in Arabic - from cache only,
+     search never touches the network */
+  var alt=null;
+  if(window.Meta){
+    alt={};
+    try{
+      for(var i=0;i<localStorage.length;i++){
+        var k=localStorage.key(i);
+        if(!k||(k.indexOf("meta1:movie:")!==0&&k.indexOf("meta1:series:")!==0))continue;
+        var o=null;try{o=JSON.parse(localStorage.getItem(k));}catch(e2){}
+        if(o&&o.m&&o.m.titleAr&&Date.now()-o.at<7*24*3600*1000)alt[k.slice(k.indexOf(":",6)+1)]=norm(o.m.titleAr);
+      }
+    }catch(e){}
+  }
+  normCache={};["movies","series","live"].forEach(function(t){normCache[t]=st.data[t].map(function(it){
+    var n=norm(it.name);
+    if(alt&&t!=="live"){var a=alt[Meta.clean(it.name).toLowerCase()];if(a&&n.indexOf(a)<0)n+=" "+a;}
+    return n;});});
   normFor=key;return normCache;
 }
 function searchGroups(q){
@@ -1239,7 +1272,8 @@ function msPlay(t,it){
   if(!it)return;
   var v=t.v;v.muted=true;
   var url=it.url;
-  if(/\.m3u8(\?|$)/i.test(url)&&window.Hls&&Hls.isSupported()){
+  if(/\.m3u8(\?|$)/i.test(url)&&!window.Hls){t.msg.textContent=I18N.t("Loading...");ensureHls(function(){if(t.it===it)msPlay(t,it);});return;}
+  if(/\.m3u8(\?|$)/i.test(url)&&Hls.isSupported()){
     t.hls=new Hls({capLevelToPlayerSize:true,startLevel:0,maxBufferLength:8,maxMaxBufferLength:12,autoStartLoad:true});
     t.hls.loadSource(url);t.hls.attachMedia(v);
     t.hls.on(Hls.Events.ERROR,function(_,d){if(d&&d.fatal)t.msg.textContent=I18N.t("Could not play this channel here");});
@@ -1329,7 +1363,8 @@ function livePageC(c){
     if(pvP.it===it)return;
     pvStop();pvP.it=it;pvP.fb=false;markPlaying(it);
     var url=it.url;if(!url)return;
-    if(/\.m3u8(\?|$)/i.test(url)&&window.Hls&&Hls.isSupported()){
+    if(/\.m3u8(\?|$)/i.test(url)&&!window.Hls){ensureHls(function(){var cur=pvP.it;pvP.it=null;if(cur)pvStart(cur);});return;}
+    if(/\.m3u8(\?|$)/i.test(url)&&Hls.isSupported()){
       pvP.hls=new Hls({capLevelToPlayerSize:true,startLevel:0,maxBufferLength:8,maxMaxBufferLength:12,autoStartLoad:true});
       pvP.hls.loadSource(url);pvP.hls.attachMedia(pvV);
       pvP.hls.on(Hls.Events.ERROR,function(_,d){
@@ -1808,7 +1843,7 @@ function phoneDialog(mode,onkey,label){
     if(!svcOK()){msg.textContent=I18N.t("This needs the Mimo helper service, which is not available in this install. Type the details here instead.");return;}
     luna("phoneStart",{mode:mode||"",label:label||""},12000).then(function(r){
       var img=document.createElement("img");img.className="qr";
-      try{var q=qrcode(0,"M");q.addData(r.url);q.make();img.src=q.createDataURL(8,16);}catch(e){}
+      ensureQr(function(){try{var q=qrcode(0,"M");q.addData(r.url);q.make();img.src=q.createDataURL(8,16);}catch(e){}});
       box.textContent="";box.appendChild(img);
       var t=el("div","qrtext","");t.appendChild(el("p","","1. Connect your phone to the same Wi-Fi as this TV."));t.appendChild(el("p","","2. Scan the code (or open the address below)."));t.appendChild(el("p","",mode==="key"?"3. Paste it and press Send to TV.":"3. Fill in the form and press Send to TV."));t.appendChild(el("p","qrurl",r.url.replace(/\?t=.*/,"")+"  (private code in the QR)"));box.appendChild(t);
       st.phoneTimer=setInterval(function(){
@@ -2259,7 +2294,8 @@ function play(items,idx){
      its own audio element and gets a simple listening screen, so the video
      player's "cannot play" path never runs for it. */
   if(it.quran){playAudio(it);return;}
-  if(isHls&&eng!=="native"&&window.Hls&&Hls.isSupported()){
+  if(isHls&&eng!=="native"&&!window.Hls){osd(I18N.t("Loading..."),true);ensureHls(function(){play(items,idx);});return;}
+  if(isHls&&eng!=="native"&&Hls.isSupported()){
     player.hls=new Hls({capLevelToPlayerSize:true,startLevel:0,maxBufferLength:8,maxMaxBufferLength:12});player.hls.loadSource(url);player.hls.attachMedia(v);
     player.hls.on(Hls.Events.ERROR,function(_,d){
       if(!d.fatal)return;
@@ -2593,7 +2629,7 @@ function renderPage(t,keep){
     else luna("phoneStart",{mode:"key",label:"Subtitle link (.srt or .vtt)"},12000).then(function(r){
       if(tpage!=="phone")return;
       pm.textContent=I18N.t("1. Phone on the same Wi-Fi.  2. Scan the code or open ")+r.url.replace(/\?t=.*/,"")+"  3. Paste the link and press Send to TV.";
-      var img=document.createElement("img");img.className="qr";try{var q=qrcode(0,"M");q.addData(r.url);q.make();img.src=q.createDataURL(6,12);}catch(e){}
+      var img=document.createElement("img");img.className="qr";ensureQr(function(){try{var q=qrcode(0,"M");q.addData(r.url);q.make();img.src=q.createDataURL(6,12);}catch(e){}});
       t.insertBefore(img,pb2);
       clearInterval(player.phoneT);
       player.phoneT=setInterval(function(){luna("phonePoll",{token:r.token},8000).then(function(x){
@@ -2867,6 +2903,8 @@ function hideSplash(){var sp=$("splash");if(!sp||sp.classList.contains("out"))re
 setTimeout(hideSplash,45000);
 function start(){
   render();
+  var pre=function(){ensureHls();ensureQr();};
+  if(window.requestIdleCallback)requestIdleCallback(pre,{timeout:4000});else setTimeout(pre,2000);
   var s=activeSource()||Store.sources()[0];
   if(s){Store.setActive(s.id);var lp=loadSource(s);if(lp&&lp.then)lp.then(hideSplash,hideSplash);else hideSplash();var t=document.querySelector(".tab.on");if(t)t.focus({preventScroll:true});}
   else{hideSplash();setStatus("Welcome. Press OK on Add your source.");setTimeout(function(){var b=document.querySelector("#content .hero .btn");if(b)b.focus({preventScroll:true});},50);}
