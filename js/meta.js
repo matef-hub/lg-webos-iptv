@@ -68,7 +68,10 @@ function pick(j,kind,k){
   var r=j&&j.results&&j.results[0];if(!r)return null;
   var m={poster:r.poster_path?("https://image.tmdb.org/t/p/w342"+r.poster_path):null,
     backdrop:r.backdrop_path?("https://image.tmdb.org/t/p/w780"+r.backdrop_path):null,
-    plot:r.overview||"",titleAr:r.name||r.title||"",
+    plot:r.overview||"",
+    /* keep the original title for non-Arabic productions; Arabic title only
+       when the production itself is Arabic */
+    titleAr:(r.original_language==="ar"?(r.name||r.title):(r.original_title||r.original_name||r.name||r.title))||"",
     year:((r.release_date||r.first_air_date||"")+"").slice(0,4),
     rating:r.vote_average>0?+r.vote_average.toFixed(1):0,id:r.id,src:"tmdb"};
   if(m.plot)return m;
