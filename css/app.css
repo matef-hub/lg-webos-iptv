@@ -629,3 +629,7 @@ body.rtl .sedge.l .sg:after{transform:rotate(45deg);margin:-13px 0 0 -15px}
 .aphead h2{font-size:36px;margin:0}
 .apnote{color:#9b93b8;font-size:22px;padding:12px 0}
 .apgrid{margin-top:10px}
+
+/* light mode: a fullscreen 30px blur behind every details page is one of the
+   heaviest paints on a TV GPU; brightness alone keeps the dimming */
+.pf-light .det .bg{filter:brightness(.4)}
