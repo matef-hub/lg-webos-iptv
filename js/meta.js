@@ -4,7 +4,7 @@
    Everything stays on the TV: no keys are shipped, the user pastes their own
    free API keys in Settings -> Metadata. With no keys the layer is inert. */
 (function(){
-var TTL=7*24*3600*1000, NS="meta1:", MAXQ=2;
+var TTL=7*24*3600*1000, NS="meta1:", MAXQ=2, rev=0;
 
 function keys(){var p=Store.prefs();return {tmdb:p.tmdbKey||"",omdb:p.omdbKey||""};}
 function enabled(){var k=keys();return !!(k.tmdb||k.omdb);}
@@ -32,11 +32,11 @@ function cacheGet(title,type){
     var o=JSON.parse(v);if(!o||Date.now()-o.at>TTL)return null;return o.m||null;}catch(e){return null;}
 }
 function cacheSet(title,type,m){
-  try{localStorage.setItem(ck(title,type),JSON.stringify({at:Date.now(),m:m}));}catch(e){
+  try{localStorage.setItem(ck(title,type),JSON.stringify({at:Date.now(),m:m}));rev++;}catch(e){
     /* quota full: drop oldest metadata entries and retry once */
     try{var ks=[],i;for(i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf(NS)===0)ks.push(k);}
       ks.sort();for(i=0;i<Math.min(50,ks.length);i++)localStorage.removeItem(ks[i]);
-      localStorage.setItem(ck(title,type),JSON.stringify({at:Date.now(),m:m}));}catch(e2){}
+      localStorage.setItem(ck(title,type),JSON.stringify({at:Date.now(),m:m}));rev++;}catch(e2){}
   }
 }
 
@@ -180,5 +180,5 @@ function personWorks(personId,cb){
     cb(works);
   }).catch(function(){cb(null);});
 }
-window.Meta={clean:clean,yearOf:yearOf,enabled:enabled,keys:keys,cached:cached,warm:warm,warmPage:warmPage,castOf:castOf,personWorks:personWorks};
+window.Meta={clean:clean,yearOf:yearOf,enabled:enabled,keys:keys,cached:cached,warm:warm,warmPage:warmPage,castOf:castOf,personWorks:personWorks,rev:function(){return rev;}};
 })();
