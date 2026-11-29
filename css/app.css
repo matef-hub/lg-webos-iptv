@@ -16,7 +16,7 @@ html,body{width:1920px;height:1080px;background:#0c0d12;color:#eceef5;font-famil
 .hero{position:relative;height:640px;overflow:hidden;background:#12141c}
 .hero .bg{position:absolute;top:-40px;right:-40px;bottom:-40px;left:-40px;background-size:cover;background-position:center 20%;transform:scale(1.05)}
 .hero .shade{position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(90deg,#0c0d12 5%,rgba(12,13,18,0.00) 70%),linear-gradient(0deg,#0c0d12 2%,rgba(12,13,18,0.00) 45%)}
-.hero .art{position:absolute;right:140px;top:100px;width:330px;height:495px;border-radius:12px;background-size:cover;background-position:center;box-shadow:0 20px 60px rgba(0,0,0,0.80);background-color:#1b1e29}
+.hero .art{position:absolute;right:140px;top:100px;width:330px;height:495px;border-radius:12px;background-size:cover;background-position:center;box-shadow:0 12px 28px rgba(0,0,0,0.60);background-color:#1b1e29}
 .hero .info{position:absolute;left:56px;top:190px;width:1000px}
 .hero .tag{font-size:22px;letter-spacing:3px;color:#33d6c5;text-transform:uppercase;margin-bottom:14px}
 .hero h1{font-size:68px;line-height:76px;max-height:152px;overflow:hidden;margin-bottom:16px}
@@ -39,6 +39,8 @@ html,body{width:1920px;height:1080px;background:#0c0d12;color:#eceef5;font-famil
 .card.land .t{opacity:1;padding:20px 12px 10px;text-align:center}
 .card:focus .t,.card.focus .t{opacity:1}
 .card .heart{position:absolute;top:8px;right:10px;font-size:28px;color:#ff6b8a;text-shadow:0 0 6px #000}
+.card,.btn{transition:transform .15s ease-out}
+.card:focus,.card.focus,.btn:focus,.btn.focus{will-change:transform}
 .card:focus,.card.focus{outline:5px solid #fff;transform:scale(1.1);z-index:5;}
 .seeall{display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;background:#1b1e29;white-space:normal;text-align:center;padding:20px}
 /* grid view */
@@ -58,9 +60,9 @@ html,body{width:1920px;height:1080px;background:#0c0d12;color:#eceef5;font-famil
 #dialog p.note{color:#868ca1;font-size:22px;margin-top:22px}
 #dialog.detail{padding:0}
 .det{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden}
-.det .bg{position:absolute;top:-40px;right:-40px;bottom:-40px;left:-40px;background-size:cover;background-position:center;filter:blur(30px) brightness(.4)}
+.det .bg{position:absolute;top:-40px;right:-40px;bottom:-40px;left:-40px;background-size:cover;background-position:center;filter:brightness(.4)}
 .det .shade{position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(90deg,rgba(12,13,18,0.94) 25%,rgba(12,13,18,0.60))}
-.det .art{position:absolute;left:120px;top:150px;width:400px;height:600px;border-radius:14px;background-size:cover;background-position:center;background-color:#1b1e29;box-shadow:0 20px 70px #000}
+.det .art{position:absolute;left:120px;top:150px;width:400px;height:600px;border-radius:14px;background-size:cover;background-position:center;background-color:#1b1e29;box-shadow:0 14px 30px rgba(0,0,0,0.75)}
 .det .txt{position:absolute;left:620px;top:150px;width:1100px}
 .det h1{font-size:62px;line-height:70px;margin-bottom:16px}
 .det .meta{font-size:26px;color:#33d6c5;margin-bottom:22px}
@@ -113,7 +115,7 @@ body.rtl #dialog.compact .switch .btn{margin:0 0 10px 10px}
 /* v0.4 layout: floating pill menu, full-bleed hero, clock */
 #top{background:none;height:110px;padding:0 48px;overflow:visible;justify-content:center}
 #brand{position:absolute;left:48px;top:34px;font-size:26px;margin:0}
-#tabs{display:flex;align-items:center;background:rgba(22,24,36,0.80);border:1px solid rgba(255,255,255,0.13);border-radius:40px;padding:8px 12px;box-shadow:0 8px 30px rgba(0,0,0,0.53)}
+#tabs{display:flex;align-items:center;background:rgba(22,24,36,0.80);border:1px solid rgba(255,255,255,0.13);border-radius:40px;padding:8px 12px;box-shadow:0 6px 16px rgba(0,0,0,0.45)}
 .tab{font-size:21px;padding:9px 22px;margin:0 2px}
 .tab.on{background:#8d6bff;color:#fff}
 .tab:focus,.tab.focus{background:#fff;color:#0c0d12;outline:3px solid #8d6bff}
@@ -222,8 +224,8 @@ body.rtl #dialog.compact .switch .btn{margin:0 0 10px 10px}
 .btn.danger:focus{outline:4px solid #fff}
 
 .det .art{display:block;left:1380px;top:120px;width:360px;height:540px}
-.det .bg{filter:blur(30px) brightness(.4)}
-.det.sharp .bg{filter:blur(34px) brightness(.42)}
+.det .bg{filter:brightness(.4)}
+.det.sharp .bg{filter:brightness(.42)}
 .det .shade{background:linear-gradient(90deg,rgba(12,13,18,0.97) 0%,rgba(12,13,18,0.95) 42%,rgba(12,13,18,0.55) 72%,rgba(12,13,18,0.30) 100%),linear-gradient(0deg,rgba(12,13,18,0.97) 10%,rgba(12,13,18,0.00) 55%)}
 .det .txt{left:90px;top:110px;width:1150px}
 .det .plot{max-height:144px;margin-bottom:26px}
@@ -622,7 +624,7 @@ body.rtl .sedge.l .sg:after{transform:rotate(45deg);margin:-13px 0 0 -15px}
 .actor .aname{display:block;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .actor .achar{display:block;font-size:16px;color:#9b93b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .actor.f:focus{outline:none}
-.actor.f:focus img,.actor.f:focus .noph{box-shadow:0 0 0 3px #8b5cf6,0 0 24px #8b5cf6aa}
+.actor.f:focus img,.actor.f:focus .noph{box-shadow:0 0 0 3px #8b5cf6,0 0 12px #8b5cf688}
 #actorpage{position:fixed;inset:0;background:#0d0b12;z-index:70;padding:36px 60px;overflow-y:auto}
 #actorpage.hidden{display:none}
 .aphead{display:flex;align-items:center;gap:30px;margin-bottom:10px}
@@ -630,6 +632,3 @@ body.rtl .sedge.l .sg:after{transform:rotate(45deg);margin:-13px 0 0 -15px}
 .apnote{color:#9b93b8;font-size:22px;padding:12px 0}
 .apgrid{margin-top:10px}
 
-/* light mode: a fullscreen 30px blur behind every details page is one of the
-   heaviest paints on a TV GPU; brightness alone keeps the dimming */
-.pf-light .det .bg{filter:brightness(.4)}
