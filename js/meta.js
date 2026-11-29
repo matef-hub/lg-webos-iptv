@@ -1,0 +1,181 @@
+/* Mimo IPTV - optional TMDB/OMDb metadata layer (added for matef-hub fork).
+   Cleans provider titles, queries TMDB for posters and Arabic synopsis and
+   OMDb for IMDb ratings, and caches results in localStorage for 7 days.
+   Everything stays on the TV: no keys are shipped, the user pastes their own
+   free API keys in Settings -> Metadata. With no keys the layer is inert. */
+(function(){
+var TTL=7*24*3600*1000, NS="meta1:", MAXQ=2;
+
+function keys(){var p=Store.prefs();return {tmdb:p.tmdbKey||"",omdb:p.omdbKey||""};}
+function enabled(){var k=keys();return !!(k.tmdb||k.omdb);}
+
+/* Strip years, quality tags, release-group noise and Arabic tags so the title
+   matches what TMDB/OMDb expect. */
+function clean(title){
+  var s=String(title||"");
+  s=s.replace(/\[[^\]]*\]|\{[^}]*\}/g," ");
+  s=s.replace(/\((?:19|20)\d{2}\)/g," ");
+  s=s.replace(/\b(19|20)\d{2}\b/g," ");
+  s=s.replace(/(?:(?:^|[\s.\-_])(?:480|576|720|1080|2160|4320)p)\b/gi," ");
+  s=s.replace(/[\s.\-_](?:4k|8k|uhd|fhd|hd|sd|hdr10\+?|hdr|sdr|dv|dolby|vision|atmos)(?=[\s.\-_]|$)/gi," ");
+  s=s.replace(/[\s.\-_](?:blu[\s.\-_]?ray|bdrip|brrip|web[\s.\-_]?dl|webrip|web|hdrip|hdtv|dvdrip|dvdscr|r5|cam|ts|telesync|hc|xvid|divx|x264|x265|h\.?264|h\.?265|hevc|avc|aac|ac3|eac3|dts|mp3|10bit|8bit|remux|proper|repack|extended|uncut|directors?[\s.\-_]?cut|imax|open[\s.\-_]?matte|nf|amzn|dsnp|hmax|hulu|atvp)(?=[\s.\-_]|$)/gi," ");
+  s=s.replace(/[\s.\-_](?:مترجم|مدبلج|عربي|حصري|كامل|جودة|عالية|نسخة|اصلية|الحلقة|مسلسل|فيلم)(?=[\s.\-_]|$)/g," ");
+  s=s.replace(/\bS\d{1,2}(?:\s*E\d{1,3})?\b/gi," ");
+  s=s.replace(/[._]+/g," ").replace(/[-–—]+/g," ").replace(/\s+/g," ").trim();
+  return s;
+}
+function yearOf(title){var m=/\b(19|20)\d{2}\b/.exec(String(title||""));return m?+m[0]:0;}
+
+function ck(title,type){return NS+type+":"+clean(title).toLowerCase();}
+function cacheGet(title,type){
+  try{var v=localStorage.getItem(ck(title,type));if(!v)return null;
+    var o=JSON.parse(v);if(!o||Date.now()-o.at>TTL)return null;return o.m||null;}catch(e){return null;}
+}
+function cacheSet(title,type,m){
+  try{localStorage.setItem(ck(title,type),JSON.stringify({at:Date.now(),m:m}));}catch(e){
+    /* quota full: drop oldest metadata entries and retry once */
+    try{var ks=[],i;for(i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf(NS)===0)ks.push(k);}
+      ks.sort();for(i=0;i<Math.min(50,ks.length);i++)localStorage.removeItem(ks[i]);
+      localStorage.setItem(ck(title,type),JSON.stringify({at:Date.now(),m:m}));}catch(e2){}
+  }
+}
+
+function jget(url,ms){
+  return new Promise(function(res,rej){
+    var x=new XMLHttpRequest(),t=setTimeout(function(){try{x.abort();}catch(e){}rej(new Error("timeout"));},ms||12000);
+    x.open("GET",url,true);
+    x.onload=function(){clearTimeout(t);if(x.status>=200&&x.status<300){try{res(JSON.parse(x.responseText));}catch(e){rej(e);}}else rej(new Error("http "+x.status));};
+    x.onerror=function(){clearTimeout(t);rej(new Error("net"));};
+    x.send();
+  });
+}
+
+function tmdbPart(title,type,k){
+  if(!k.tmdb)return Promise.resolve(null);
+  var kind=type==="series"?"tv":"movie",q=encodeURIComponent(clean(title)),y=yearOf(title);
+  var u="https://api.themoviedb.org/3/search/"+kind+"?api_key="+encodeURIComponent(k.tmdb)+"&query="+q+"&language=ar&include_adult=false"+(y?(kind==="tv"?"&first_air_date_year=":"&year=")+y:"");
+  return jget(u).then(function(j){
+    var r=j&&j.results&&j.results[0];
+    if(!r&&!y)return null;
+    if(!r&&y){ /* retry without the year */
+      var u2="https://api.themoviedb.org/3/search/"+kind+"?api_key="+encodeURIComponent(k.tmdb)+"&query="+q+"&language=ar&include_adult=false";
+      return jget(u2).then(function(j2){return pick(j2,kind,k);});
+    }
+    return pick(j,kind,k);
+  }).catch(function(){return null;});
+}
+function pick(j,kind,k){
+  var r=j&&j.results&&j.results[0];if(!r)return null;
+  var m={poster:r.poster_path?("https://image.tmdb.org/t/p/w342"+r.poster_path):null,
+    backdrop:r.backdrop_path?("https://image.tmdb.org/t/p/w780"+r.backdrop_path):null,
+    plot:r.overview||"",titleAr:r.name||r.title||"",
+    year:((r.release_date||r.first_air_date||"")+"").slice(0,4),
+    rating:r.vote_average>0?+r.vote_average.toFixed(1):0,id:r.id,src:"tmdb"};
+  if(m.plot)return m;
+  /* Arabic overview missing: fall back to the English one */
+  var id=r.id,u="https://api.themoviedb.org/3/"+kind+"/"+id+"?api_key="+encodeURIComponent(k.tmdb)+"&language=en";
+  return jget(u).then(function(d){if(d&&d.overview)m.plot=d.overview;if(!m.poster&&d&&d.poster_path)m.poster="https://image.tmdb.org/t/p/w342"+d.poster_path;return m;}).catch(function(){return m;});
+}
+function omdbPart(title,type,k){
+  if(!k.omdb)return Promise.resolve(null);
+  var y=yearOf(title);
+  var u="https://www.omdbapi.com/?apikey="+encodeURIComponent(k.omdb)+"&t="+encodeURIComponent(clean(title))+"&type="+(type==="series"?"series":"movie")+(y?"&y="+y:"")+"&plot=short&r=json";
+  return jget(u).then(function(j){
+    if(!j||j.Response==="False")return null;
+    return {rating:j.imdbRating&&j.imdbRating!=="N/A"?+j.imdbRating:0,
+      genre:j.Genre&&j.Genre!=="N/A"?j.Genre:"",
+      year:j.Year?String(j.Year).slice(0,4):"",
+      plot:j.Plot&&j.Plot!=="N/A"?j.Plot:"",
+      poster:j.Poster&&j.Poster!=="N/A"?j.Poster:null,src:"omdb"};
+  }).catch(function(){return null;});
+}
+
+function merge(a,b){
+  if(!a)return b;if(!b)return a;
+  return {poster:a.poster||b.poster,backdrop:a.backdrop||null,
+    plot:a.plot||b.plot,titleAr:a.titleAr||"",
+    year:a.year||b.year,genre:b.genre||"",id:a.id||null, /* OMDb carries the clean genre list */
+    rating:(b.src==="omdb"&&b.rating)||a.rating||b.rating||0, /* IMDb rating wins when present */
+    src:"tmdb+omdb"};
+}
+
+var queue=[],active=0,doneCbs={};
+function pump(){
+  while(active<MAXQ&&queue.length){
+    var job=queue.shift();active++;
+    (function(job){
+      var k=keys();
+      Promise.all([tmdbPart(job.title,job.type,k),omdbPart(job.title,job.type,k)]).then(function(r){
+        var m=merge(r[0],r[1]);
+        if(m&&(m.poster||m.plot||m.rating))cacheSet(job.title,job.type,m);
+        active--;job.cbs.forEach(function(f){try{f(m);}catch(e){}});pump();
+      });
+    })(job);
+  }
+}
+/* Fetch metadata for a title, calling cb(meta) once (meta may be null). */
+function warm(title,type,cb){
+  if(!enabled()||!title)return;
+  var c=cacheGet(title,type);if(c){cb(c);return;}
+  var key=type+":"+clean(title).toLowerCase();
+  for(var i=0;i<queue.length;i++)if(queue[i]._k===key){queue[i].cbs.push(cb);return;}
+  var job={title:title,type:type,cbs:[cb],_k:key};queue.push(job);pump();
+}
+/* Synchronous read for rendering: cached meta or null. */
+function cached(title,type){return enabled()?cacheGet(title,type):null;}
+/* Prefetch a page of items (bounded by the 24-item pagination). */
+function warmPage(items,type){
+  if(!enabled())return;
+  var seen={};
+  items.forEach(function(it){
+    var n=it&&(it.name||it.title);if(!n||it.type==="live")return;var k=clean(n).toLowerCase();
+    if(seen[k])return;seen[k]=1;
+    var itype=type||(it.type==="series"?"series":"movie");
+    warm(n,itype,function(m){if(!m)return;
+      /* update any rendered card for this item */
+      try{Array.prototype.forEach.call(document.querySelectorAll(".card"),function(cd){
+        if(!cd._item)return;var cn=cd._item.name||cd._item.title;
+        if(clean(cn).toLowerCase()!==k)return;
+        if(m.poster&&cd._img){cd._img.src=m.poster;cd._src=m.poster;}
+        if(m.rating){var bg=cd.querySelector(".badge");if(bg)bg.textContent="★ "+(+m.rating).toFixed(1);
+          else if(cd._item.type!=="live")cd.appendChild(el("div","badge","★ "+(+m.rating).toFixed(1)));}
+      });}catch(e){}
+    });
+  });
+}
+
+function castOf(tmdbId,kind,cb){
+  var k=keys();if(!k.tmdb||!tmdbId){cb([]);return;}
+  var key=NS+"cast:"+kind+":"+tmdbId;
+  try{var v=localStorage.getItem(key);if(v){var o=JSON.parse(v);if(Date.now()-o.at<TTL){cb(o.m);return;}}}catch(e){}
+  var u="https://api.themoviedb.org/3/"+kind+"/"+tmdbId+"/credits?api_key="+encodeURIComponent(k.tmdb)+"&language=ar";
+  jget(u).then(function(j){
+    var cast=(j&&j.cast||[]).slice(0,14).map(function(c){
+      return {id:c.id,name:c.name,character:c.character||"",
+        photo:c.profile_path?("https://image.tmdb.org/t/p/w185"+c.profile_path):null};});
+    try{localStorage.setItem(key,JSON.stringify({at:Date.now(),m:cast}));}catch(e){}
+    cb(cast);
+  }).catch(function(){cb([]);});
+}
+function personWorks(personId,cb){
+  var k=keys();if(!k.tmdb||!personId){cb(null);return;}
+  var key=NS+"person:"+personId;
+  try{var v=localStorage.getItem(key);if(v){var o=JSON.parse(v);if(Date.now()-o.at<TTL){cb(o.m);return;}}}catch(e){}
+  var u="https://api.themoviedb.org/3/person/"+personId+"/combined_credits?api_key="+encodeURIComponent(k.tmdb)+"&language=ar";
+  jget(u).then(function(j){
+    var seen={},works=(j&&j.cast||[]).filter(function(c){
+      if(!c.poster_path||seen[c.media_type+c.id])return false;seen[c.media_type+c.id]=1;
+      return (c.vote_count||0)>=5;
+    }).map(function(c){
+      return {tmdbId:c.id,kind:c.media_type==="tv"?"series":"movie",
+        title:c.title||c.name||"",poster:"https://image.tmdb.org/t/p/w342"+c.poster_path,
+        year:String(c.release_date||c.first_air_date||"").slice(0,4),
+        rating:c.vote_average>0?+c.vote_average.toFixed(1):0,pop:c.popularity||0};});
+    works.sort(function(a,b){return b.pop-a.pop;});
+    works=works.slice(0,72);
+    try{localStorage.setItem(key,JSON.stringify({at:Date.now(),m:works}));}catch(e){}
+    cb(works);
+  }).catch(function(){cb(null);});
+}
+window.Meta={clean:clean,yearOf:yearOf,enabled:enabled,keys:keys,cached:cached,warm:warm,warmPage:warmPage,castOf:castOf,personWorks:personWorks};
+})();
