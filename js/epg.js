@@ -44,6 +44,7 @@ function parse(text){
 }
 
 function fetchText(url){
+  if(window.EpgFetch)return window.EpgFetch(url);
   return new Promise(function(res,rej){
     var done=false,c=(typeof AbortController!=="undefined")?new AbortController():null;
     var t=setTimeout(function(){if(done)return;done=true;if(c){try{c.abort();}catch(e){}}rej(new Error("The guide server took too long."));},60000);
