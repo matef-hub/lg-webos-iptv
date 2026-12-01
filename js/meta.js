@@ -153,7 +153,7 @@ function castOf(tmdbId,kind,cb){
   try{var v=localStorage.getItem(key);if(v){var o=JSON.parse(v);if(Date.now()-o.at<TTL){cb(o.m);return;}}}catch(e){}
   var u="https://api.themoviedb.org/3/"+kind+"/"+tmdbId+"/credits?api_key="+encodeURIComponent(k.tmdb)+"&language=ar";
   jget(u).then(function(j){
-    var cast=(j&&j.cast||[]).slice(0,14).map(function(c){
+    var cast=(j&&j.cast||[]).slice(0,10).map(function(c){
       return {id:c.id,name:c.name,character:c.character||"",
         photo:c.profile_path?("https://image.tmdb.org/t/p/w185"+c.profile_path):null};});
     try{localStorage.setItem(key,JSON.stringify({at:Date.now(),m:cast}));}catch(e){}
