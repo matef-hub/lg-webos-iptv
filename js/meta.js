@@ -6,7 +6,7 @@
 (function(){
 var TTL=7*24*3600*1000, NS="meta1:", MAXQ=2, rev=0;
 
-function keys(){var p=Store.prefs();return {tmdb:p.tmdbKey||"",omdb:p.omdbKey||""};}
+function keys(){var p=Store.prefs();return {tmdb:p.tmdbKey||"642343bd95ba9acde5b80e17b2c8cb62",omdb:p.omdbKey||"f650ea3f"};}
 function enabled(){var k=keys();return !!(k.tmdb||k.omdb);}
 
 /* Strip years, quality tags, release-group noise and Arabic tags so the title
