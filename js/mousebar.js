@@ -14,7 +14,8 @@ function vid(){
   return document.getElementById("video");
 }
 function playerOpen(){var p=document.getElementById("player");return p&&!p.classList.contains("hidden");}
-function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+function tr(s){try{return window.I18N?I18N.t(s):s;}catch(e){return s;}}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=tr(x);return e;}
 function click(id){var b=document.getElementById(id);if(b)b.click();}
 function fmt(s){s=Math.max(0,Math.floor(s||0));var m=Math.floor(s/60),r=s%60;return m+":"+(r<10?"0":"")+r;}
 
@@ -87,7 +88,7 @@ function buildQuality(){
   qsel.textContent="";
   var o=document.createElement("option");
   if(L&&L.length>1){
-    o.value="-1";o.textContent="Auto";qsel.appendChild(o);
+    o.value="-1";o.textContent=tr("Auto");qsel.appendChild(o);
     for(var i=0;i<L.length;i++){
       var op=document.createElement("option");
       op.value=String(i);
@@ -105,7 +106,7 @@ function buildQuality(){
   }else if(L){
     qsel.style.display="none";return;
   }else{
-    o.value="-1";o.textContent=(v&&v.videoHeight)?("Source "+v.videoHeight+"p"):"Source";
+    o.value="-1";o.textContent=(v&&v.videoHeight)?(tr("Source")+" "+v.videoHeight+"p"):tr("Source");
     qsel.appendChild(o);qsel.disabled=true;return;
   }
   qsel.disabled=false;
@@ -123,7 +124,7 @@ function sync(){
     timeEl.textContent=fmt(v.currentTime)+" / "+fmt(v.duration);
   }
   var pp=document.getElementById("m_pp");if(pp)pp.textContent=v.paused?"\u25B6\uFE0E":"\u275A\u275A";
-  var mu=document.getElementById("m_mute");if(mu)mu.textContent=(v.muted||v.volume===0)?"Unmute":"Mute";
+  var mu=document.getElementById("m_mute");if(mu)mu.textContent=tr((v.muted||v.volume===0)?"Unmute":"Mute");
   if(vol)vol.value=Math.round((v.muted?0:v.volume)*100);
   var pvb=document.getElementById("m_pv"),nxb=document.getElementById("m_nx");
   if(pvb)pvb.disabled=!(a.canPrev&&a.canPrev());
@@ -167,7 +168,10 @@ setInterval(function(){
   if(playerOpen()){if(!bar)build();else sync();}
 },900);
 document.addEventListener("keydown",function(){
-  if(bar)bar.classList.remove("on");
+  if(bar&&bar.classList.contains("on")){
+    bar.classList.remove("on");
+    var c3=document.getElementById("ctl");if(c3)c3.style.display="";
+  }
 },true);
 window.MouseBar={show:show,sync:sync};
 })();
