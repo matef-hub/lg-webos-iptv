@@ -130,7 +130,7 @@ function drawSub(){
   if(S.v&&S.cur&&S.cur.cues){
     var t=(S.v.currentTime||0)-S.delay,cs=S.cur.cues,parts=[];
     for(var i=0;i<cs.length;i++){var c=cs[i];if(c.startTime<=t&&t<c.endTime)parts.push(c.text);else if(c.startTime>t+1)break;}
-    txt=parts.join("\n").replace(/<[^>]*>/g,"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">");
+    txt=parts.join("\n").replace(/<[^>]*>/g,"").replace(/&nbsp;/g,"\u00A0").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&");
   }
   if(txt!==S.shown){S.shown=txt;if(o.firstChild)o.firstChild.textContent=txt;o.style.display=txt?"block":"none";}
 }
