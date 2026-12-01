@@ -5,7 +5,15 @@
 (function(){
 var MY="https://www.mysubs.org/api/v1";
 var CINE="https://v3-cinemeta.strem.io";
-function jget(url){return fetch(url).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();});}
+/* fetch with a timeout, so a stuck server cannot freeze the search forever */
+function tfetch(url,ms){
+  return new Promise(function(res,rej){
+    var done=false,c=(typeof AbortController!=="undefined")?new AbortController():null;
+    var t=setTimeout(function(){if(done)return;done=true;if(c){try{c.abort();}catch(e){}}rej(new Error("The server took too long to answer."));},ms||15000);
+    fetch(url,c?{signal:c.signal}:{}).then(function(r){if(!done){done=true;clearTimeout(t);res(r);}},function(e){if(!done){done=true;clearTimeout(t);rej(e);}});
+  });
+}
+function jget(url){return tfetch(url).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();});}
 function b64ToBuf(b){var s=atob(b),n=s.length,u=new Uint8Array(n);for(var i=0;i<n;i++)u[i]=s.charCodeAt(i);return u.buffer;}
 function cleanTitle(n){
   n=String(n||"").replace(/^(S\d+\s*E\d+)\s+/i,"");
@@ -42,7 +50,7 @@ function mapSubs(j,q){
   return ((j&&j.data)||[]).map(function(s){
     var u=s.urls&&(s.urls.srt||s.urls.download);
     return {src:"MySubs",lang:(s.language&&s.language.code)||q.lang,label:(s.title&&s.title.name||"")+(s.title&&s.title.year?" ("+s.title.year+")":"")+(s.file&&s.file.name?" \u00B7 "+String(s.file.name).split("/").pop():""),
-      votes:(s.votes&&(s.votes.up-s.votes.down))||0,dl:s.download_count||0,get:function(){return fetch(u).then(function(r){if(!r.ok)throw new Error("Subtitle server answered "+r.status);return r.arrayBuffer();});}};
+      votes:(s.votes&&(s.votes.up-s.votes.down))||0,dl:s.download_count||0,get:function(){return tfetch(u,30000).then(function(r){if(!r.ok)throw new Error("Subtitle server answered "+r.status);return r.arrayBuffer();});}};
   }).filter(function(x){return x.lang===q.lang;});
 }
 /* provider 1: MySubs, called straight from the TV's browser (open CORS) */
