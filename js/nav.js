@@ -3,6 +3,10 @@ var KEY={LEFT:37,UP:38,RIGHT:39,DOWN:40,ENTER:13,BACK:461,ESC:27,BKSP:8,YELLOW:4
 function scope(){
   var tp=document.getElementById("tracks");
   if(tp&&!tp.classList.contains("hidden"))return tp;
+  /* 0.9.39: while the actor page is open it owns the remote; without this the
+     arrows could land on cards behind the overlay and nothing seemed to move */
+  var ap=document.getElementById("actorpage");
+  if(ap&&!ap.classList.contains("hidden"))return ap;
   var d=document.getElementById("dialog");
   if(d.classList.contains("hidden")){var mu=document.getElementById("multi");return mu||document;}
   return d;
