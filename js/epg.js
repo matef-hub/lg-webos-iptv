@@ -15,11 +15,11 @@ function urlFor(id){try{return (Store.prefs()||{})[prefKey(id)]||"";}catch(e){re
 function xtime(s){
   var m=/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})\s*([+-]\d{4})?/.exec(String(s||""));
   if(!m)return 0;
-  var off=m[7]?(+m[7].slice(0,3))*3600+(+m[7].slice(3))*60:0;
+  var off=0;if(m[7]){var sgn=m[7][0]==="-"?-1:1;off=sgn*((+m[7].slice(1,3))*3600+(+m[7].slice(3))*60);} /* 0.9.38: -0330 is minus 3h30, not -3h+30m */
   return Math.floor(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+m[6])/1000)-off;
 }
 function stripTags(s){
-  return String(s||"").replace(/<[^>]*>/g,"").replace(/&nbsp;/g," ").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&").trim();
+  return String(s||"").replace(/<!\[CDATA\[|\]\]>/g,"").replace(/<[^>]*>/g,"").replace(/&nbsp;/g," ").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&").trim();
 }
 
 /* One pass over the file; keeps every programme in the time window, sorts,
