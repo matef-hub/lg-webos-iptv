@@ -1,6 +1,6 @@
 {
   "name": "otto-webos",
-  "version": "0.9.36",
+  "version": "0.9.37",
   "private": true,
   "description": "oTTo: a bring-your-own-playlist IPTV player for LG webOS TVs. No channels included.",
   "scripts": {
