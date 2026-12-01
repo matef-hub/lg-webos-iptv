@@ -14,10 +14,11 @@ function attr(line,key){
   return m?m[1]:"";
 }
 function parseM3U(text){
-  var out=[], lines=String(text).replace(/^\uFEFF/,"").split(/\r\n|\n|\r/), cur=null, n=0, plain=[];
+  var out=[], lines=String(text).replace(/^\uFEFF/,"").split(/\r\n|\n|\r/), cur=null, n=0, plain=[], epg="";
   for(var i=0;i<lines.length;i++){
     var l=lines[i].trim();
     if(!l) continue;
+    if(l.indexOf("#EXTM3U")===0){ epg=attr(l,"url-tvg")||attr(l,"x-tvg-url")||epg; continue; }
     if(l.indexOf("#EXTINF")===0){
       var comma=-1;(function(){var q=false;for(var ci=0;ci<l.length;ci++){var ch=l.charAt(ci);if(ch==='"')q=!q;else if(ch===','&&!q){comma=ci;break;}}})();
       cur={
@@ -41,6 +42,7 @@ function parseM3U(text){
     if(/#EXT-X-STREAM-INF|#EXT-X-TARGETDURATION/.test(text)) return [{id:"m0",name:"Stream",logo:"",cat:"Other",url:null,type:"live",_single:true}];
     plain.forEach(function(u,i){var nm=decodeURIComponent((u.split("?")[0].split("/").pop()||"Stream"))||"Stream";out.push({id:"m"+i,name:nm,logo:"",cat:"Other",url:u,type:classify("",u,nm)});});
   }
+  out.epgUrl=epg;  /* url-tvg from the #EXTM3U header, for the XMLTV guide */
   return out;
 }
 function rate(r){var x=parseFloat(r);return (x>0&&x<=10)?x:0;}

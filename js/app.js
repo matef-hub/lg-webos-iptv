@@ -408,7 +408,11 @@ function loadSource(src,force){
   }
   var p;
   if(src.kind==="stalker"){
-    p=Stalker.load(src).then(function(r){r.items.forEach(function(i){st.data.live.push(i);});});
+    p=Stalker.load(src).then(function(r){
+      r.items.forEach(function(i){st.data.live.push(i);});
+      (r.movies||[]).forEach(function(i){st.data.movies.push(i);});
+      (r.series||[]).forEach(function(i){st.data.series.push(i);});
+    });
   } else if(src.kind==="file"){
     p=new Promise(function(res,rej){
       var go=function(text){
@@ -417,6 +421,7 @@ function loadSource(src,force){
           var items=Parse.parseM3U(text);
           if(!items.length){rej(new Error("No channels found in "+(src.fileName||"that file")+"."));return;}
           if(items.length===1&&items[0]._single){rej(new Error("That file is a single stream, not a channel list."));return;}
+          if(items.epgUrl)Store.setPref("epg."+src.id,items.epgUrl);
           items.forEach(function(i){st.data[i.type].push(i);});
           res();
         }catch(e){rej(e);}
@@ -429,6 +434,7 @@ function loadSource(src,force){
     var viaM3U=function(){return getDiag(src.url).then(function(d){
       var items=Parse.parseM3U(d.text);
       if(!items.length) throw new Error("No channels found. "+explainBad(d,"playlist"));
+      if(items.epgUrl)Store.setPref("epg."+src.id,items.epgUrl);
       items.forEach(function(i){if(i._single)i.url=src.url;st.data[i.type].push(i);});
     });};
     if(xs){ /* provider link with username/password: use the Xtream API, it is more reliable */
@@ -1236,8 +1242,14 @@ function liveTile(it,list){
 }
 function epgFor(it,cb){
   var src=activeSource();
-  if(!src||src.kind!=="xtream"||!/^l\d+$/.test(String(it.id||"")))return;
+  if(!src)return;
   if(epgC.hasOwnProperty(it.id)){cb(epgC[it.id]);return;}
+  if(src.kind!=="xtream"||!/^l\d+$/.test(String(it.id||""))){
+    /* XMLTV guide from the playlist's url-tvg link (matef fork): lazy,
+       device-cached, only the hours around now are kept. */
+    if(window.Epg&&it.tvgId&&Epg.has(src.id)){Epg.nowNext(src.id,it.tvgId,function(r){epgC[it.id]=r;cb(r);});}
+    return;
+  }
   var cd=0;try{cd=+localStorage.getItem("mimo.cool")||0;}catch(e){}
   if(Date.now()<cd)return;
   var wait=Math.max(0,1500-(Date.now()-epgLast));
@@ -1979,8 +1991,7 @@ function lookupEpTitles(showName,done){
 function epFallbackTitle(seriesName,e){var t=seriesName+" - S"+e.season+" E"+(e.ep<10?"0":"")+e.ep;return t;}
 function episodesDialog(it){
   var src=activeSource();setStatus("Loading episodes...");
-  fetchT(Parse.xtreamApi(src,"get_series_info","&series_id="+encodeURIComponent(it.seriesId))).then(function(r){return r.json();}).then(function(info){
-    var eps=Parse.mapEpisodes(src,info);setStatus(st.hint);var ii=(info&&info.info)||{};eps.forEach(function(e){e.show=it.name;if(!e.logo)e.logo=it.logo||"";e.tmdb=ii.tmdb||ii.tmdb_id||it.tmdb||"";e.imdb=ii.imdb_id||it.imdb||"";});
+  var openEps=function(eps){
     var seasons=[];eps.forEach(function(e){if(seasons.indexOf(e.season)<0)seasons.push(e.season);});
     var cur=seasons.length?seasons[0]:0, redraw=null;
     showDialog(function(d){
@@ -2032,6 +2043,19 @@ function episodesDialog(it){
         if(changed&&dlg&&!dlg.classList.contains("hidden")&&dlg.classList.contains("eps")&&redraw)redraw();
       });
     }
+  };
+  /* Stalker portal series: episodes come from the portal itself. */
+  if(it._sk&&window.Stalker&&Stalker.seriesEpisodes){
+    Stalker.seriesEpisodes(it).then(function(eps){
+      setStatus(st.hint);
+      eps.forEach(function(e){e.show=it.name;if(!e.logo)e.logo=it.logo||"";});
+      openEps(eps);
+    }).catch(function(){setStatus("Could not load episodes.");});
+    return;
+  }
+  fetchT(Parse.xtreamApi(src,"get_series_info","&series_id="+encodeURIComponent(it.seriesId))).then(function(r){return r.json();}).then(function(info){
+    var eps=Parse.mapEpisodes(src,info);setStatus(st.hint);var ii=(info&&info.info)||{};eps.forEach(function(e){e.show=it.name;if(!e.logo)e.logo=it.logo||"";e.tmdb=ii.tmdb||ii.tmdb_id||it.tmdb||"";e.imdb=ii.imdb_id||it.imdb||"";});
+    openEps(eps);
   }).catch(function(){setStatus("Could not load episodes.");});
 }
 function similarTo(it,genre){
@@ -2281,6 +2305,14 @@ function playAudio(it){
 /* ---------- play ---------- */
 function play(items,idx){
   if(idx<0||!items[idx])return;
+  /* Stalker portal titles carry no direct URL: ask the portal to sign a
+     playable link (create_link) first, then play it like anything else. */
+  var itsk=items[idx];
+  if(itsk._sk&&!itsk.url&&window.Stalker&&Stalker.resolveUrl){
+    osd(I18N.t("Loading..."),true);
+    Stalker.resolveUrl(itsk).then(function(u){itsk.url=u;play(items,idx);},function(){osd("The portal did not give a playable link for this title.",true);});
+    return;
+  }
   if(window.__pvStop)window.__pvStop();
   player.items=items;player.idx=idx;stopNextUp();
   var it=items[idx],v=$("video");
