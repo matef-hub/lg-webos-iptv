@@ -30,6 +30,17 @@ function move(dir){
     var s=prim+sec*3;
     if(s<bs){bs=s;best=el;}
   });
+  if(!best&&(dir==="up"||dir==="down")){
+    /* No overlapping candidate: fall back to the nearest item in that direction
+       so focus never gets stuck between sections that do not line up. */
+    list.forEach(function(el){
+      if(el===cur) return;
+      var b=el.getBoundingClientRect(), by=b.top+b.height/2, dy=by-ay;
+      if(dir==="up"?dy>=-2:dy<=2) return;
+      var s=Math.abs(dy)+Math.abs((b.left+b.width/2)-ax)*3;
+      if(s<bs){bs=s;best=el;}
+    });
+  }
   if(best){ try{best.focus({preventScroll:true});}catch(e){best.focus();} }
 }
 window.Nav={KEY:KEY,move:move,focusables:focusables};
