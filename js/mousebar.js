@@ -29,7 +29,7 @@ function build(){
   var pp=el("button",null,"\u275A\u275A");pp.id="m_pp";pp.tabIndex=-1;row.appendChild(pp);
   var nx=el("button","mnav","Next");nx.id="m_nx";nx.tabIndex=-1;row.appendChild(nx);
   var rw=el("button",null,"\u21BA 10");rw.id="m_rw";rw.tabIndex=-1;row.appendChild(rw);
-  var ff=el("button",null,"10 \u21BB");ff.id="m_ff";ff.tabIndex=-1;row.appendChild(ff);
+  var ff=el("button",null,"10 \u00BB");ff.id="m_ff";ff.tabIndex=-1;row.appendChild(ff);
   liveEl=el("span","mlive","LIVE");liveEl.style.display="none";row.appendChild(liveEl);
   timeEl=el("span","mtime","0:00 / 0:00");row.appendChild(timeEl);
   var mute=el("button",null,"Mute");mute.id="m_mute";mute.tabIndex=-1;row.appendChild(mute);
@@ -38,7 +38,7 @@ function build(){
   var sl=el("button",null,"Sleep");sl.id="m_sleep";sl.tabIndex=-1;row.appendChild(sl);
   var cc=el("button",null,"CC");cc.id="m_cc";cc.tabIndex=-1;row.appendChild(cc);
   var asp=el("button",null,"Aspect");asp.id="m_asp";asp.tabIndex=-1;row.appendChild(asp);
-  var fs=el("button",null,"\u26F6");fs.id="m_fs";fs.tabIndex=-1;row.appendChild(fs);
+  var fs=el("button",null,"[ ]");fs.id="m_fs";fs.tabIndex=-1;row.appendChild(fs);
   row.appendChild(el("span","msp"));
   var cl=el("button",null,"\u2715");cl.id="m_close";cl.tabIndex=-1;
   bar.appendChild(row);
