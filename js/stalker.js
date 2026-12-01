@@ -110,13 +110,13 @@ function channelList(base,mac,token,ms){
 function genres(base,mac,token,ms){
   return api(base,"type=itv&action=get_genres",authed(base,mac,token),ms).catch(function(){return [];});
 }
-function playUrl(base,ch,token){
+function playUrl(base,ch,token,mac){
   var cmd=String(ch.cmd||"").replace(/^(ffmpeg|auto)\s+/i,"").trim();
   if(cmd){
     if(/^https?:\/\//i.test(cmd))return cmd;
     if(cmd.charAt(0)==="/")return base.replace(/\/c$/i,"")+cmd;
   }
-  return base+"/play/live.php?mac=&stream="+encodeURIComponent(ch.id||"")+"&play_token="+encodeURIComponent(token||"");
+  return base+"/play/live.php?mac="+encodeURIComponent(mac||"")+"&stream="+encodeURIComponent(ch.id||"")+"&play_token="+encodeURIComponent(token||"");
 }
 function load(src){
   return new Promise(function(res,rej){
@@ -137,7 +137,7 @@ function load(src){
             var items=[];
             data.forEach(function(c){
               if(!c||c.id==null)return;
-              var url=playUrl(base,c,token);
+              var url=playUrl(base,c,token,mac);
               if(!/^https?:\/\//i.test(url))return;
               var name=String(c.name||c.title||("Channel "+c.id));
               items.push({id:"sk-"+c.id,name:name,logo:String(c.logo||""),cat:gmap[String(c.tv_genre_id)]||"Portal channels",type:"live",url:url});
