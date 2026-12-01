@@ -685,6 +685,11 @@ function card(it,list,lazy){
 }
 var IQ={pending:[],active:[],max:8};
 function imgPri(c){
+  /* 0.9.39: cards on overlays (actor page, dialogs) are measured against their own
+     scroller; #content's scroll position is meaningless for them and used to
+     throw every load into the abort-requeue loop (posters flashing forever) */
+  var ap=c.closest?c.closest("#actorpage"):null;
+  if(ap)return Math.abs((c.offsetTop||0)-ap.scrollTop-200);
   var row=c.closest?c.closest(".row"):null,ct=$("content"),dy=row?Math.abs(row.offsetTop-ct.scrollTop-150):Math.abs((c.offsetTop||0)-ct.scrollTop-200),st0=c.parentNode,dx=st0?Math.max(0,c.offsetLeft-(st0.scrollLeft||0)-1800):0;
   return dy+dx*0.5;
 }
@@ -696,7 +701,7 @@ function pumpImgs(){
   IQ.active.slice().forEach(function(c){
     if(!document.body.contains(c)){try{c._img.removeAttribute("src");}catch(e){}imgDone(c);return;}
     /* abort a far-away load only when closer cards are waiting, then re-queue it so it is never lost */
-    if(c._img.src&&!c._img.complete&&imgPri(c)>5000&&IQ.pending.length){try{c._img.removeAttribute("src");}catch(e){}var i=IQ.active.indexOf(c);if(i>=0)IQ.active.splice(i,1);clearTimeout(c._qt);queueImg(c);}
+    if(c._img.src&&!c._img.complete&&imgPri(c)>5000&&IQ.pending.length&&$("content").contains(c)){try{c._img.removeAttribute("src");}catch(e){}var i=IQ.active.indexOf(c);if(i>=0)IQ.active.splice(i,1);clearTimeout(c._qt);queueImg(c);}
   });
   while(IQ.active.length<IQ.max&&IQ.pending.length){
     var bi=0,bp=1e9;
@@ -2312,6 +2317,7 @@ function actorPage(person){
     draw();
   });
 }
+(function(){var ap=$("actorpage");ap.addEventListener("focusin",function(e){var f=e.target;if(!f||!f.classList||!f.classList.contains("card"))return;var t=f.offsetTop,h=f.offsetHeight;if(t<ap.scrollTop+20)ap.scrollTop=Math.max(0,t-40);else if(t+h>ap.scrollTop+ap.clientHeight-20)ap.scrollTop=t+h-ap.clientHeight+40;});})();
 function closeActorPage(){var ap=$("actorpage");ap.classList.add("hidden");ap.textContent="";window.__actorOpen=false;restoreFocus();}
 function openItem(it,list){
   if(it.type==="episode"){play([it],0);return;}
@@ -3103,5 +3109,6 @@ start();
   },true);
   document.addEventListener("mousewheel",function(e){if(!("onwheel" in document))onWheel(e);},false);
 })();
+
 
 
