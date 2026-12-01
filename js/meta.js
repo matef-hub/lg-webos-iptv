@@ -139,7 +139,15 @@ function warmPage(items,type){
       try{Array.prototype.forEach.call(document.querySelectorAll(".card"),function(cd){
         if(!cd._item)return;var cn=cd._item.name||cd._item.title;
         if(clean(cn).toLowerCase()!==k)return;
-        if(m.poster&&cd._img){cd._img.src=m.poster;cd._src=m.poster;}
+        if(m.poster&&cd._img){
+          cd._src=m.poster;
+          /* 0.9.38: a fresh page of posters goes through the 8-concurrent image
+             queue instead of all loading at once; a card already showing an
+             image swaps directly (single load, keeps old behavior) */
+          var ap=window.__app;
+          if(ap&&ap.queueImg&&!cd._img.src){ap.queueImg(cd);ap.pumpImgs();}
+          else{cd._img.src=m.poster;}
+        }
         if(m.rating){var bg=cd.querySelector(".badge");if(bg)bg.textContent="★ "+(+m.rating).toFixed(1);
           else if(cd._item.type!=="live")cd.appendChild(el("div","badge","★ "+(+m.rating).toFixed(1)));}
       });}catch(e){}
