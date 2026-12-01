@@ -133,6 +133,11 @@ function fetchT(url,ms,raw){
   var ctl=window.AbortController?new AbortController():null, t=setTimeout(function(){if(ctl)ctl.abort();},ms||40000);
   return fetch(url,ctl?{signal:ctl.signal}:{}).then(function(r){clearTimeout(t);if(!r.ok&&!raw)throw new Error("Server answered "+r.status);if(raw==="keep")return r;if(!r.ok){return r.text().then(function(tx){throw new Error("Server answered HTTP "+r.status+(tx?": "+tx.replace(/\s+/g," ").trim().slice(0,70):"")+" (wrong login, expired account, or blocked).");});}return r;});
 }
+/* Guide (XMLTV) download for epg.js: browser fetch first; if the guide server blocks it (CORS) or the file is .gz the TV cannot unpack, the helper service fetches and unpacks it. */
+window.EpgFetch=function(url){
+  var viaSvc=function(){if(!(svcOK()||andOK()))return Promise.reject(new Error("no helper"));return svcFetch(url,UAS[0],60000).then(function(r){return r.text;});};
+  return fetchT(url,60000,"keep").then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.arrayBuffer();}).then(bytesToText).then(function(x){if(!/<(tv|\?xml)/i.test(String(x).slice(0,400)))throw new Error("not xmltv");return x;}).catch(viaSvc);
+};
 function bytesToText(buf){
   var u=new Uint8Array(buf);
   var done=function(b){try{return new TextDecoder("utf-8").decode(b).replace(/^\uFEFF/,"");}catch(e){var o="";for(var i=0;i<b.length;i++)o+=String.fromCharCode(b[i]);return o;}};
@@ -2396,9 +2401,14 @@ function play(items,idx){
   if(it.quran){playAudio(it);return;}
   if(isHls&&eng!=="native"&&!window.Hls){ensureHls(function(){play(items,idx);});return;}
   if(isHls&&eng!=="native"&&Hls.isSupported()){
-    player.hls=new Hls({capLevelToPlayerSize:true,startLevel:0,maxBufferLength:8,maxMaxBufferLength:12});player.hls.loadSource(url);player.hls.attachMedia(v);
+    player.hls=new Hls({capLevelToPlayerSize:true,startLevel:0,maxBufferLength:8,maxMaxBufferLength:12,backBufferLength:10});player.rec=0;player.hls.loadSource(url);player.hls.attachMedia(v);
     player.hls.on(Hls.Events.ERROR,function(_,d){
       if(!d.fatal)return;
+      /* standard hls.js recovery first (twice at most), then the TV player */
+      if(player.hls&&(player.rec||0)<2){
+        if(d.type===Hls.ErrorTypes.NETWORK_ERROR){player.rec=(player.rec||0)+1;try{player.hls.startLoad();return;}catch(e){}}
+        else if(d.type===Hls.ErrorTypes.MEDIA_ERROR){player.rec=(player.rec||0)+1;try{player.hls.recoverMediaError();return;}catch(e){}}
+      }
       if(!player.fellBack&&player.hls){ // hls.js could not play it: try the TV's built-in player once
         player.fellBack=true;try{player.hls.destroy();}catch(e){}player.hls=null;Tracks.end();
         v.src=url;Tracks.begin(v,null,it,function(){if(!$("tracks").classList.contains("hidden"))renderTracks(true);});
@@ -2429,7 +2439,7 @@ function play(items,idx){
       if(vv&&vv.readyState<2)osd(I18N.t("This episode is not answering yet. Press Back and open it again."),true);
     },15000);
   }
-  v.onerror=function(){clearTimeout(player.loadT);osd(I18N.t("Cannot play this stream."),true);};
+  v.onerror=function(){clearTimeout(player.loadT);var ec=v.error&&v.error.code;osd(I18N.t(ec===4||ec===3?"This TV cannot play this video format.":"Cannot play this stream."),true);};
 }
 function saveProgress(){
   var it=player.items[player.idx],v=$("video");
