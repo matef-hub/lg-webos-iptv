@@ -234,6 +234,8 @@ function t(s){
   if(p!=null)return p;
   return s;
 }
+AR["Live"]="مباشر";
+AR["Aspect ratio"]="نسبة العرض";
 function apply(){var l=lang(),rtl=l==="ar";
   /* The page root stays LTR: the 1920x1080 canvas is positioned and scaled from
      the top-left corner. Right-to-left text and row order are set on #app, so an
