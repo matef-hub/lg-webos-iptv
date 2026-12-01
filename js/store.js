@@ -13,7 +13,7 @@ var S={
   sources:function(){return load("sources",[]);},
   saveSources:function(a){save("sources",a);},
   addSource:function(s){var a=S.sources();s.id="src"+Date.now();a.push(s);S.saveSources(a);S.setActive(s.id);return s;},
-  removeSource:function(id){S.saveSources(S.sources().filter(function(s){return s.id!==id;}));if(S.active()===id)S.setActive((S.sources()[0]||{}).id||"");},
+  removeSource:function(id){S.saveSources(S.sources().filter(function(s){return s.id!==id;}));if(S.active()===id)S.setActive((S.sources()[0]||{}).id||"");var p=id+"|";["favs","history"].forEach(function(tbl){var d=load(tbl,{}),ch=false;Object.keys(d).forEach(function(k){if(k.indexOf(p)===0){delete d[k];ch=true;}});if(ch)save(tbl,d);});},
   active:function(){return load("active","");},
   setActive:function(id){save("active",id);},
   favs:function(){return load("favs",{});},

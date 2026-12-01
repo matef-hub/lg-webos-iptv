@@ -1,6 +1,6 @@
 {
-  "name": "Mimo IPTV",
-  "short_name": "Mimo IPTV",
+  "name": "oTTo",
+  "short_name": "oTTo",
   "description": "Bring your own playlist. Live TV, movies and series.",
   "start_url": "index.html",
   "scope": ".",

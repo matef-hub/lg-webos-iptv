@@ -1,10 +1,10 @@
 {
   "id": "io.byoplayer.tv",
-  "version": "0.9.32",
+  "version": "0.9.33",
   "vendor": "Owner",
   "type": "web",
   "main": "index.html",
-  "title": "Mimo IPTV",
+  "title": "oTTo",
   "icon": "assets/icon.png",
   "largeIcon": "assets/largeIcon.png",
   "bgColor": "#0b0d12",

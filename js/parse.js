@@ -19,11 +19,12 @@ function parseM3U(text){
     var l=lines[i].trim();
     if(!l) continue;
     if(l.indexOf("#EXTINF")===0){
-      var comma=l.lastIndexOf(",");
+      var comma=-1;(function(){var q=false;for(var ci=0;ci<l.length;ci++){var ch=l.charAt(ci);if(ch==='"')q=!q;else if(ch===','&&!q){comma=ci;break;}}})();
       cur={
         name:(comma>=0?l.slice(comma+1).trim():"")||attr(l,"tvg-name")||"Untitled",
         logo:attr(l,"tvg-logo"),
-        cat:attr(l,"group-title")||"Other"
+        cat:attr(l,"group-title")||"Other",
+        tvgId:attr(l,"tvg-id")
       };
     } else if(l.indexOf("#EXTVLCOPT:")===0 && cur){
       var mm=/^#EXTVLCOPT:sub-file=(.+)$/i.exec(l);
@@ -73,7 +74,8 @@ function mapXtream(src,kind,cats,streams){
 function mapEpisodes(src,info){
   var base=normServer(src.server), out=[], eps=(info&&info.episodes)||{};
   Object.keys(eps).sort(function(a,b){return a-b;}).forEach(function(season){
-    eps[season].forEach(function(e){
+    var arr=eps[season];if(!Array.isArray(arr)){arr=Object.keys(arr||{}).map(function(k){return arr[k];});}
+    arr.forEach(function(e){
       var ei=e.info||{};
       /* 0.9.31: providers differ. Some send no episode_num, some no title, some
          no container_extension, and some expect their direct_source URL to be

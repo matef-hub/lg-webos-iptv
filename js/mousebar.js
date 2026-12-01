@@ -54,7 +54,7 @@ function build(){
   cl.onclick=function(){var a=A();if(a.closePlayer)a.closePlayer();};
   sl.onclick=function(){click("c_st");};
   cc.onclick=function(){click("c_cc");};
-  asp.onclick=function(){click("c_st");};
+  asp.onclick=function(){var a=A();if(a.cycleAspect)a.cycleAspect();};
   fs.onclick=function(){
     try{
       if(document.fullscreenElement||document.webkitFullscreenElement){

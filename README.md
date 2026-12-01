@@ -1,4 +1,4 @@
-# Mimo IPTV — نسخة matef-hub (للاستخدام الشخصي)
+# oTTo — نسخة matef-hub (للاستخدام الشخصي)
 
 تطبيق IPTV خفيف لشاشات LG webOS، مبني على مشروع **Mimo IPTV** مفتوح المصدر
 ([mhassan9021/Mimo-IPTV-Lg-webos-tv-](https://github.com/mhassan9021/Mimo-IPTV-Lg-webos-tv-))
@@ -38,7 +38,7 @@
 4. التغليف والتثبيت:
    ```
    ares-package . -o dist
-   ares-install --device mytv dist/io.byoplayer.tv_0.9.32_all.ipk
+   ares-install --device mytv dist/io.byoplayer.tv_0.9.33_all.ipk
    ```
 5. من داخل التطبيق: الإعدادات ← إضافة حساب ← Xtream أو رابط M3U.
 6. (اختياري) الإعدادات ← البيانات الوصفية: أدخل مفتاح TMDB مجاني

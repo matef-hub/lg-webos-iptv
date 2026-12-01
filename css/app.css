@@ -448,7 +448,9 @@ body.rtl .det .art{left:120px}
 body.rtl .det .more{left:auto;right:0}
 body.rtl .hero .info{left:auto;right:56px}
 body.rtl .hero .art{right:auto;left:140px}
-body.rtl .msbar,body.ltr .msbar{display:flex;align-items:center;gap:10px;overflow:hidden}
+body.rtl .msbar,body.ltr .msbar{display:flex;align-items:center;overflow:hidden}
+.msbar>*+*{margin-left:10px}
+body.rtl .msbar>*+*{margin-left:0;margin-right:10px}
 .msbar .btn{flex:0 1 auto;min-width:0;padding:10px 18px;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* ---- Quran section ---- */
 /* 0.9.30: fill the canvas height instead of 78vh, which shrank with the window
@@ -610,14 +612,17 @@ body.rtl .sedge.l .sg:after{transform:rotate(45deg);margin:-13px 0 0 -15px}
 #player>#m_close:hover{background:rgba(60,64,80,0.92)}
 #mbar.on~#m_close,#player:hover>#m_close{display:block}
 /* 24-item pagination (matef fork) */
-.pager{display:flex;align-items:center;justify-content:center;gap:28px;margin:18px 0 26px;direction:ltr}
+.pager{display:flex;align-items:center;justify-content:center;margin:18px 0 26px;direction:ltr}
+.pager>*+*{margin-left:28px!important}
 .pager .pginfo{font-size:26px;color:#c9c4d8;min-width:220px;text-align:center}
 .pager .btn.sm{font-size:24px;padding:10px 26px}
 .pager .btn:disabled{opacity:.35;pointer-events:none}
 /* cast strip + actor page (matef fork) */
 .castblk{margin-top:16px}
 .castblk h3{font-size:24px;color:#c9c4d8;margin:0 0 10px}
-.caststrip{display:flex;gap:18px;overflow-x:auto;padding:6px 2px;scrollbar-width:none}
+.caststrip{display:flex;overflow-x:auto;padding:6px 2px;scrollbar-width:none}
+.caststrip>*+*{margin-left:18px}
+body.rtl .caststrip>*+*{margin-left:0;margin-right:18px}
 .actor{background:none;border:none;text-align:center;width:110px;flex:0 0 auto;color:#e8e6f0;cursor:pointer}
 .actor img,.actor .noph{width:84px;height:84px;border-radius:50%;object-fit:cover;margin:0 auto 8px;display:block;background:#241f33}
 .actor .noph{font-size:34px;line-height:84px;color:#9b93b8}
@@ -627,8 +632,9 @@ body.rtl .sedge.l .sg:after{transform:rotate(45deg);margin:-13px 0 0 -15px}
 .actor.f:focus img,.actor.f:focus .noph{box-shadow:0 0 0 3px #8b5cf6,0 0 12px #8b5cf688}
 #actorpage{position:fixed;inset:0;background:#0d0b12;z-index:70;padding:36px 60px;overflow-y:auto}
 #actorpage.hidden{display:none}
-.aphead{display:flex;align-items:center;gap:30px;margin-bottom:10px}
+.aphead{display:flex;align-items:center;margin-bottom:10px}
+.aphead>*+*{margin-left:30px}
+body.rtl .aphead>*+*{margin-left:0;margin-right:30px}
 .aphead h2{font-size:36px;margin:0}
 .apnote{color:#9b93b8;font-size:22px;padding:12px 0}
 .apgrid{margin-top:10px}
-

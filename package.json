@@ -1,8 +1,8 @@
 {
-  "name": "mimo-iptv-webos",
-  "version": "0.2.0",
+  "name": "otto-webos",
+  "version": "0.9.33",
   "private": true,
-  "description": "Mimo IPTV: a bring-your-own-playlist IPTV player for LG webOS TVs. No channels included.",
+  "description": "oTTo: a bring-your-own-playlist IPTV player for LG webOS TVs. No channels included.",
   "scripts": {
     "mock": "PORT=8099 node test/mock.js",
     "serve": "python3 -m http.server 8100",
