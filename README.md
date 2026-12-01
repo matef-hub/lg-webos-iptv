@@ -37,7 +37,7 @@
 3. سجّل التلفزيون: `ares-setup-device --add mytv -i "host=TV_IP" -i "port=9922" -i "username=prisoner"` ثم `ares-novacom --device mytv --getkey`
 4. التغليف والتثبيت:
    ```
-   ares-package . -o dist
+   ares-package . services/io.byoplayer.tv.service -o dist --exclude test --exclude node_modules
    ares-install --device mytv dist/io.byoplayer.tv_0.9.33_all.ipk
    ```
 5. من داخل التطبيق: الإعدادات ← إضافة حساب ← Xtream أو رابط M3U.
