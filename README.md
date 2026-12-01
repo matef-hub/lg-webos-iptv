@@ -38,7 +38,7 @@
 4. التغليف والتثبيت:
    ```
    ares-package . services/io.byoplayer.tv.service -o dist --exclude test --exclude node_modules
-   ares-install --device mytv dist/io.byoplayer.tv_0.9.35_all.ipk
+   ares-install --device mytv dist/io.byoplayer.tv_0.9.36_all.ipk
    ```
 5. من داخل التطبيق: الإعدادات ← إضافة حساب ← Xtream أو رابط M3U.
 6. (اختياري) الإعدادات ← البيانات الوصفية: أدخل مفتاح TMDB مجاني

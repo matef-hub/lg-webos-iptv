@@ -290,6 +290,7 @@ AR["None of this actor's works are in your library"]="لا تتوفر أعمال
 AR["Start over"]="من البداية";AR["More info"]="المزيد";
 AR["Previous"]="السابق";AR["Next"]="التالي";AR["Snooze 1 hour"]="غفوة ساعة";AR["15 more minutes"]="15 دقيقة إضافية";AR["Play now"]="شغّل الآن";AR["Cancel"]="إلغاء";AR["Live recitation"]="تلاوة مباشرة";AR["Press Back to stop"]="اضغط رجوع للإيقاف";
 AR["Manage lists"]="إدارة القوائم";AR["Done"]="تم";AR["Show all and reset order"]="إظهار الكل وإعادة الترتيب";AR["Move mode: Up/Down to move, OK to confirm, Back to cancel"]="وضع التحريك: ▲▼ للتحريك، OK للتأكيد، رجوع للإلغاء";AR["OK on a list name to move it. OK on the tick to show or hide it."]="OK على اسم القائمة لتحريكها. OK على العلامة لإظهارها أو إخفائها.";AR["Top rated"]="الأعلى تقييماً";AR["Recently added"]="أضيف حديثاً";AR["Start of your list"]="بداية قائمتك";AR["\u2665 My favourites"]="\u2665 مفضلتي";
+AR["Mute"]="كتم";AR["Unmute"]="تشغيل الصوت";AR["Sleep"]="مؤقت النوم";AR["Aspect"]="العرض";AR["LIVE"]="مباشر";AR["Source"]="الأصلية";AR["Auto"]="تلقائي";AR["This TV cannot play this video format."]="هذا التلفاز لا يدعم صيغة هذا الفيديو.";
 AR["Aspect ratio"]="نسبة العرض";
 function apply(){var l=lang(),rtl=l==="ar";
   /* The page root stays LTR: the 1920x1080 canvas is positioned and scaled from
