@@ -22,8 +22,10 @@ function stripTags(s){
   return String(s||"").replace(/<[^>]*>/g,"").replace(/&nbsp;/g," ").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&").trim();
 }
 
-/* One pass over the file; keeps at most 8 programmes per channel inside the
-   time window, then the raw text is dropped for garbage collection. */
+/* One pass over the file; keeps every programme in the time window, sorts,
+   then trims to at most 12 per channel around now, so current+next always
+   survive even with half-hour shows or an unsorted file. The raw text is
+   dropped for garbage collection afterwards. */
 function parse(text){
   var now=Math.floor(Date.now()/1000),lo=now-WIN_BEFORE,hi=now+WIN_AFTER,map={};
   var re=/<programme\b([^>]*)>([\s\S]*?)<\/programme>/g,m;
@@ -37,9 +39,17 @@ function parse(text){
     if(st>hi)continue;
     var t=(/<title[^>]*>([\s\S]*?)<\/title>/.exec(m[2])||[])[1];
     var arr=map[cid]||(map[cid]=[]);
-    if(arr.length<8)arr.push({title:stripTags(t),s:st,e:en});
+    arr.push({title:stripTags(t),s:st,e:en});
   }
-  for(var k in map)map[k].sort(function(x,y){return x.s-y.s;});
+  for(var k in map){
+    var a2=map[k];a2.sort(function(x,y){return x.s-y.s;});
+    if(a2.length>12){
+      var idx=0;
+      while(idx<a2.length-1&&a2[idx].e&&a2[idx].e<=now)idx++;
+      var from=Math.max(0,Math.min(idx-2,a2.length-12));
+      map[k]=a2.slice(from,from+12);
+    }
+  }
   return map;
 }
 
