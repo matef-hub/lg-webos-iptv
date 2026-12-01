@@ -526,7 +526,7 @@ function welcomeHome(c,needSource){
   var h=el("div","hero welcome");
   h.appendChild(el("div","bg wbg",""));h.appendChild(el("div","shade",""));
   var info=el("div","info");
-  info.appendChild(el("div","tag","Mimo IPTV"));
+  info.appendChild(el("div","tag","oTTo"));
   info.appendChild(el("h1","",needSource?"Your TV, your library":"Loading your library"));
   info.appendChild(el("div","meta",needSource?"Add your own provider login or playlist to fill this screen with channels, movies and series.":"Fetching channels and artwork from your provider..."));
   if(needSource){var b=el("button","btn f primary","Add your source");b.onclick=function(){addDialog("xtream");};info.appendChild(b);var fb2=el("button","btn f","Watch free channels");fb2.onclick=function(){Store.setActive("free");loadSource(FREE_SRC);};info.appendChild(fb2);}
@@ -747,7 +747,7 @@ function refreshAccount(src,done){
   var finish=function(){
     if(lastStatus){acctInfo[src.id]={ui:old.ui,at:old.at,note:noteFor()};return done();}
     probe().then(function(){
-      acctInfo[src.id]={ui:old.ui,at:old.at,note:withVersion("The server answers, but it refused this app's request (no CORS headers). The login itself may be fine. Try the browser version of Mimo IPTV, or ask the provider to allow it.")};
+      acctInfo[src.id]={ui:old.ui,at:old.at,note:withVersion("The server answers, but it refused this app's request (no CORS headers). The login itself may be fine. Try the browser version of oTTo, or ask the provider to allow it.")};
       done();
     },function(){
       acctInfo[src.id]={ui:old.ui,at:old.at,note:noteFor()};done();
@@ -912,7 +912,7 @@ function settingsPane(sec,pane){
     cycle(c,"Audio language",LANGS,pr.audioLang||"",function(v){Store.setPref("audioLang",v);});
     cycle(c,"Subtitles",[["off","Off"],["","Automatic"]].concat(LANGS.slice(1)),(pr.subLang===undefined?"":pr.subLang),function(v){Store.setPref("subLang",v);});
     cycle(c,"Live TV style",[["list","Categories and list (default)"],["grid","Tile grid (old)"]],pr.liveStyle||"list",function(v){Store.setPref("liveStyle",v);});
-    cycle(c,"Player for streams",[["hlsjs","Mimo player (recommended)"],["native","TV built-in player"]],pr.engine||"hlsjs",function(v){Store.setPref("engine",v);});
+    cycle(c,"Player for streams",[["hlsjs","oTTo player (recommended)"],["native","TV built-in player"]],pr.engine||"hlsjs",function(v){Store.setPref("engine",v);});
     c.appendChild(el("p","ssub","Subtitles on a title only show if the provider or playlist supplies them. In the player you can also search subtitles."));
     var ck=setCard(pane,"Subtitle search","MySubs works without a key. SubDL adds far more subtitles and needs your own free key from subdl.com (create it there yourself).");
     var hasKey=!!(Store.prefs().subdlKey||"").trim();
@@ -949,7 +949,7 @@ function settingsPane(sec,pane){
     (window.FREE_CHANNELS||[]).forEach(function(c){fc.appendChild(el("p","ssub",c.name+"  ("+c.src+")"));});
   } else if(sec==="exit"){
     pane.appendChild(el("h2","","Exit"));
-    var ec=setCard(pane,"Close Mimo IPTV","Return to the TV home screen.");
+    var ec=setCard(pane,"Close oTTo","Return to the TV home screen.");
     sbtn(ec,"Exit app",exitApp,"primary");
   } else if(sec==="speed"){
     pane.appendChild(el("h2","","Speed test"));
@@ -1769,7 +1769,7 @@ function confirmExit(){
   showDialog(function(d){
     d.classList.add("confirm");
     var box=el("div","cbox");d.appendChild(box);
-    box.appendChild(el("h2","","Exit Mimo IPTV?"));
+    box.appendChild(el("h2","","Exit oTTo?"));
     box.appendChild(el("p","","You can come back any time from the TV home screen."));
     var row=el("div","crow");box.appendChild(row);
     var ex=el("button","btn f danger","Exit");ex.onclick=exitApp;row.appendChild(ex);
@@ -1840,7 +1840,7 @@ function phoneDialog(mode,onkey,label){
     var box=el("div","phonebox");d.appendChild(box);
     var msg=el("p","note","Starting...");box.appendChild(msg);
     var cancel=btn(d,"Cancel",function(){closeDialog();});
-    if(!svcOK()){msg.textContent=I18N.t("This needs the Mimo helper service, which is not available in this install. Type the details here instead.");return;}
+    if(!svcOK()){msg.textContent=I18N.t("This needs the oTTo helper service, which is not available in this install. Type the details here instead.");return;}
     luna("phoneStart",{mode:mode||"",label:label||""},12000).then(function(r){
       var img=document.createElement("img");img.className="qr";
       ensureQr(function(){try{var q=qrcode(0,"M");q.addData(r.url);q.make();img.src=q.createDataURL(8,16);}catch(e){}});
@@ -2533,7 +2533,7 @@ function renderPage(t,keep){
     cyc("Position",S2.POSS,cur.pos[0],function(x){Store.setPref("subPos",x);Tracks.applyStyle();});
     cyc("Background",S2.BGS,cur.bg[0],function(x){Store.setPref("subBg",x);Tracks.applyStyle();});
     var sm2=Tracks.styleMode();
-    note(sm2==="own"?"Style is applied: Mimo draws the subtitle itself.":sm2==="native"?"This track is drawn by the TV's own player, which ignores size, colour, position, background and delay. Pick another subtitle, or load one with Find subtitles, to use these options.":"Pick a subtitle first (Audio and subtitles). Style and delay apply to subtitles Mimo draws: loaded, searched and embedded tracks.");
+    note(sm2==="own"?"Style is applied: oTTo draws the subtitle itself.":sm2==="native"?"This track is drawn by the TV's own player, which ignores size, colour, position, background and delay. Pick another subtitle, or load one with Find subtitles, to use these options.":"Pick a subtitle first (Audio and subtitles). Style and delay apply to subtitles oTTo draws: loaded, searched and embedded tracks.");
   } else if(tpage==="delay"){
     head("Subtitle delay");
     var dl=Tracks.getDelay();
@@ -2548,7 +2548,7 @@ function renderPage(t,keep){
     rows.push("Type: "+(player.live?"Live channel":(it.type==="episode"?"Episode":"Movie")));
     if(v.videoWidth)rows.push("Picture: "+v.videoWidth+" x "+v.videoHeight);else rows.push("Picture: not reported yet");
     if(ext)rows.push("Container: "+ext.toUpperCase());
-    rows.push("Player: "+(player.hls?"Mimo player (hls.js)":"TV built-in player"));
+    rows.push("Player: "+(player.hls?"oTTo player (hls.js)":"TV built-in player"));
     try{if(player.hls&&player.hls.levels&&player.hls.currentLevel>=0){var lv=player.hls.levels[player.hls.currentLevel];if(lv&&lv.bitrate)rows.push("Bitrate: "+(lv.bitrate/1e6).toFixed(1)+" Mbps");}}catch(e){}
     if(isFinite(v.duration)&&v.duration>0)rows.push("Length: "+fmt(v.duration));
     try{if(v.buffered&&v.buffered.length){rows.push("Buffered ahead: "+Math.max(0,Math.round(v.buffered.end(v.buffered.length-1)-v.currentTime))+" s");}}catch(e){}
@@ -2607,7 +2607,7 @@ function renderPage(t,keep){
       var alt=(findS.alt||[]);
       if(!findS.busy&&alt.length){
         head("English only  ("+alt.length+")");
-        note("There is no "+Tracks.langName(findS.lang)+" subtitle in the sources checked. These English ones were found. Mimo cannot translate them on the TV, so they stay English.");
+        note("There is no "+Tracks.langName(findS.lang)+" subtitle in the sources checked. These English ones were found. oTTo cannot translate them on the TV, so they stay English.");
         alt.slice(0,30).forEach(function(r){subRow(r,"English");});
       }
       if(!subEnv().key)opt("Add a SubDL key (Settings > Playback)",function(){gotoSettings("playback");});
@@ -2626,7 +2626,7 @@ function renderPage(t,keep){
     head("Send a subtitle link from your phone");
     var pm=el("div","note","Starting...");t.appendChild(pm);
     var pb2=opt("Back",function(){stopPhonePoll();tpage="tracks";renderTracks(false);});
-    if(!svcOK()){pm.textContent=I18N.t("This needs the Mimo helper service on the TV, which is not available in this install.");}
+    if(!svcOK()){pm.textContent=I18N.t("This needs the oTTo helper service on the TV, which is not available in this install.");}
     else luna("phoneStart",{mode:"key",label:"Subtitle link (.srt or .vtt)"},12000).then(function(r){
       if(tpage!=="phone")return;
       pm.textContent=I18N.t("1. Phone on the same Wi-Fi.  2. Scan the code or open ")+r.url.replace(/\?t=.*/,"")+"  3. Paste the link and press Send to TV.";
@@ -2678,8 +2678,8 @@ function renderTracks(keep){
   if(player.isHls){
     var eng=Store.prefs().engine||"hlsjs",usingHls=!!player.hls||(eng!=="native"&&!player.fellBack);
     t.appendChild(el("h3","","Player"));
-    var eb=el("button","opt f","Player engine:   "+(player.hls?"Mimo player (hls.js)":"TV built-in player")+"   \u25BE");
-    eb.onclick=function(){pickS={title:"Player engine",list:[["hlsjs","Mimo player (hls.js, switches tracks)"],["native","TV built-in player"]],cur:player.hls?"hlsjs":"native",back:"tracks",set:function(v){if(v!==(player.hls?"hlsjs":"native")){Store.setPref("engine",v);play(player.items,player.idx);}}};tpage="pick";renderTracks(false);};t.appendChild(eb);
+    var eb=el("button","opt f","Player engine:   "+(player.hls?"oTTo player (hls.js)":"TV built-in player")+"   \u25BE");
+    eb.onclick=function(){pickS={title:"Player engine",list:[["hlsjs","oTTo player (hls.js, switches tracks)"],["native","TV built-in player"]],cur:player.hls?"hlsjs":"native",back:"tracks",set:function(v){if(v!==(player.hls?"hlsjs":"native")){Store.setPref("engine",v);play(player.items,player.idx);}}};tpage="pick";renderTracks(false);};t.appendChild(eb);
   }
   var more=el("button","opt f","Find subtitles / player settings");more.onclick=function(){tpage="find";renderTracks(false);};t.appendChild(more);
   var bk=el("button","opt f","Back");bk.onclick=function(){closeTracks();};t.appendChild(bk);
