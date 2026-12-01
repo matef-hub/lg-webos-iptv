@@ -12,16 +12,17 @@ function enabled(){var k=keys();return !!(k.tmdb||k.omdb);}
 /* Strip years, quality tags, release-group noise and Arabic tags so the title
    matches what TMDB/OMDb expect. */
 function clean(title){
-  var s=String(title||"");
+  var s=String(title||""),orig=s; /* 0.9.38: never clean a title down to nothing (2012, 1917, Web) */
   s=s.replace(/\[[^\]]*\]|\{[^}]*\}/g," ");
   s=s.replace(/\((?:19|20)\d{2}\)/g," ");
   s=s.replace(/\b(19|20)\d{2}\b/g," ");
   s=s.replace(/(?:(?:^|[\s.\-_])(?:480|576|720|1080|2160|4320)p)\b/gi," ");
   s=s.replace(/[\s.\-_](?:4k|8k|uhd|fhd|hd|sd|hdr10\+?|hdr|sdr|dv|dolby|vision|atmos)(?=[\s.\-_]|$)/gi," ");
-  s=s.replace(/[\s.\-_](?:blu[\s.\-_]?ray|bdrip|brrip|web[\s.\-_]?dl|webrip|web|hdrip|hdtv|dvdrip|dvdscr|r5|cam|ts|telesync|hc|xvid|divx|x264|x265|h\.?264|h\.?265|hevc|avc|aac|ac3|eac3|dts|mp3|10bit|8bit|remux|proper|repack|extended|uncut|directors?[\s.\-_]?cut|imax|open[\s.\-_]?matte|nf|amzn|dsnp|hmax|hulu|atvp)(?=[\s.\-_]|$)/gi," ");
+  s=s.replace(/[\s.\-_](?:blu[\s.\-_]?ray|bdrip|brrip|web[\s.\-_]?dl|webrip|hdrip|hdtv|dvdrip|dvdscr|r5|cam|ts|telesync|hc|xvid|divx|x264|x265|h\.?264|h\.?265|hevc|avc|aac|ac3|eac3|dts|mp3|10bit|8bit|remux|proper|repack|extended|uncut|directors?[\s.\-_]?cut|imax|open[\s.\-_]?matte|nf|amzn|dsnp|hmax|hulu|atvp)(?=[\s.\-_]|$)/gi," ");
   s=s.replace(/[\s.\-_](?:مترجم|مدبلج|عربي|حصري|كامل|جودة|عالية|نسخة|اصلية|الحلقة|مسلسل|فيلم)(?=[\s.\-_]|$)/g," ");
   s=s.replace(/\bS\d{1,2}(?:\s*E\d{1,3})?\b/gi," ");
   s=s.replace(/[._]+/g," ").replace(/[-–—]+/g," ").replace(/\s+/g," ").trim();
+  if(!s.trim())s=orig.replace(/\[[^\]]*\]|\{[^}]*\}/g," ");
   return s;
 }
 function yearOf(title){var m=/\b(19|20)\d{2}\b/.exec(String(title||""));return m?+m[0]:0;}
@@ -139,7 +140,15 @@ function warmPage(items,type){
       try{Array.prototype.forEach.call(document.querySelectorAll(".card"),function(cd){
         if(!cd._item)return;var cn=cd._item.name||cd._item.title;
         if(clean(cn).toLowerCase()!==k)return;
-        if(m.poster&&cd._img){cd._img.src=m.poster;cd._src=m.poster;}
+        if(m.poster&&cd._img){
+          cd._src=m.poster;
+          /* 0.9.38: a fresh page of posters goes through the 8-concurrent image
+             queue instead of all loading at once; a card already showing an
+             image swaps directly (single load, keeps old behavior) */
+          var ap=window.__app;
+          if(ap&&ap.queueImg&&!cd._img.src){ap.queueImg(cd);ap.pumpImgs();}
+          else{cd._img.src=m.poster;}
+        }
         if(m.rating){var bg=cd.querySelector(".badge");if(bg)bg.textContent="★ "+(+m.rating).toFixed(1);
           else if(cd._item.type!=="live")cd.appendChild(el("div","badge","★ "+(+m.rating).toFixed(1)));}
       });}catch(e){}

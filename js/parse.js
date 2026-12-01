@@ -4,6 +4,7 @@ function classify(group,url,name){
   var u=(url||"").toLowerCase(), g=(group||"").toLowerCase();
   if(/\/movie\//.test(u)) return "movies";
   if(/\/series\//.test(u)) return "series";
+  if(/\.(m3u8|ts)(\?|$)/.test(u)) return "live"; /* 0.9.38: a stream URL stays live even in a VOD-named group */
   if(/\b(movie|movies|film|films|vod|cinema)\b/.test(g)) return "movies";
   if(/\b(series|show|shows|tv shows|episodes)\b/.test(g)) return "series";
   if(/\.(mp4|mkv|avi)(\?|$)/.test(u)) return "movies";
@@ -27,6 +28,8 @@ function parseM3U(text){
         cat:attr(l,"group-title")||"Other",
         tvgId:attr(l,"tvg-id")
       };
+    } else if(l.indexOf("#EXTGRP:")===0 && cur){
+      if(!cur.cat||cur.cat==="Other")cur.cat=l.slice(8).trim()||cur.cat; /* 0.9.38 */
     } else if(l.indexOf("#EXTVLCOPT:")===0 && cur){
       var mm=/^#EXTVLCOPT:sub-file=(.+)$/i.exec(l);
       if(mm){(cur.subs=cur.subs||[]).push({url:mm[1].trim()});}
@@ -40,7 +43,7 @@ function parseM3U(text){
   }
   if(!out.length&&plain.length){
     if(/#EXT-X-STREAM-INF|#EXT-X-TARGETDURATION/.test(text)) return [{id:"m0",name:"Stream",logo:"",cat:"Other",url:null,type:"live",_single:true}];
-    plain.forEach(function(u,i){var nm=decodeURIComponent((u.split("?")[0].split("/").pop()||"Stream"))||"Stream";out.push({id:"m"+i,name:nm,logo:"",cat:"Other",url:u,type:classify("",u,nm)});});
+    plain.forEach(function(u,i){var raw=(u.split("?")[0].split("/").pop()||"Stream"),nm;try{nm=decodeURIComponent(raw)||"Stream";}catch(e){nm=raw;} /* 0.9.38: a bad % in one URL must not kill the whole list */out.push({id:"m"+i,name:nm,logo:"",cat:"Other",url:u,type:classify("",u,nm)});});
   }
   out.epgUrl=epg;  /* url-tvg from the #EXTM3U header, for the XMLTV guide */
   return out;

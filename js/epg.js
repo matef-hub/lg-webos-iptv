@@ -15,15 +15,17 @@ function urlFor(id){try{return (Store.prefs()||{})[prefKey(id)]||"";}catch(e){re
 function xtime(s){
   var m=/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})\s*([+-]\d{4})?/.exec(String(s||""));
   if(!m)return 0;
-  var off=m[7]?(+m[7].slice(0,3))*3600+(+m[7].slice(3))*60:0;
+  var off=0;if(m[7]){var sgn=m[7][0]==="-"?-1:1;off=sgn*((+m[7].slice(1,3))*3600+(+m[7].slice(3))*60);} /* 0.9.38: -0330 is minus 3h30, not -3h+30m */
   return Math.floor(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+m[6])/1000)-off;
 }
 function stripTags(s){
-  return String(s||"").replace(/<[^>]*>/g,"").replace(/&nbsp;/g," ").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&").trim();
+  return String(s||"").replace(/<!\[CDATA\[|\]\]>/g,"").replace(/<[^>]*>/g,"").replace(/&nbsp;/g," ").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&").trim();
 }
 
-/* One pass over the file; keeps at most 8 programmes per channel inside the
-   time window, then the raw text is dropped for garbage collection. */
+/* One pass over the file; keeps every programme in the time window, sorts,
+   then trims to at most 12 per channel around now, so current+next always
+   survive even with half-hour shows or an unsorted file. The raw text is
+   dropped for garbage collection afterwards. */
 function parse(text){
   var now=Math.floor(Date.now()/1000),lo=now-WIN_BEFORE,hi=now+WIN_AFTER,map={};
   var re=/<programme\b([^>]*)>([\s\S]*?)<\/programme>/g,m;
@@ -37,9 +39,17 @@ function parse(text){
     if(st>hi)continue;
     var t=(/<title[^>]*>([\s\S]*?)<\/title>/.exec(m[2])||[])[1];
     var arr=map[cid]||(map[cid]=[]);
-    if(arr.length<8)arr.push({title:stripTags(t),s:st,e:en});
+    arr.push({title:stripTags(t),s:st,e:en});
   }
-  for(var k in map)map[k].sort(function(x,y){return x.s-y.s;});
+  for(var k in map){
+    var a2=map[k];a2.sort(function(x,y){return x.s-y.s;});
+    if(a2.length>12){
+      var idx=0;
+      while(idx<a2.length-1&&a2[idx].e&&a2[idx].e<=now)idx++;
+      var from=Math.max(0,Math.min(idx-2,a2.length-12));
+      map[k]=a2.slice(from,from+12);
+    }
+  }
   return map;
 }
 

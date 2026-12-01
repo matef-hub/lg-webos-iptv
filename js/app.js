@@ -25,17 +25,23 @@ function allSources(){return Store.sources().concat([FREE_SRC]);}
 function activeSource(){var id=Store.active();if(id==="free")return FREE_SRC;return Store.sources().filter(function(s){return s.id===id;})[0]||null;}
 
 /* ---------- playlist files kept on the device ---------- */
-var _libQ={};
+var _libQ={},_libFail={};
 /* hls.js (624K) and qr.js (57K) are not parsed at startup. They preload when
    the UI is idle, and the first use awaits them if it beats the preload. */
 function loadLib(src,test,cb){
   if(test()){if(cb)cb();return;}
   if(_libQ[src]){_libQ[src].push(cb);return;}
+  if(_libFail[src]){if(cb)cb();return;} /* 0.9.38: failed once already this session; never loop */
   _libQ[src]=[cb];
-  var s=document.createElement("script");s.src=src;s.async=true;
   var fin=function(){var q=_libQ[src]||[];delete _libQ[src];q.forEach(function(f){if(f)f();});};
-  s.onload=fin;s.onerror=fin;
-  document.head.appendChild(s);
+  var tries=0;
+  var go=function(){
+    var s=document.createElement("script");s.src=src;s.async=true;
+    s.onload=fin;
+    s.onerror=function(){tries++;if(tries<2)setTimeout(go,800);else{_libFail[src]=1;fin();}};
+    document.head.appendChild(s);
+  };
+  go();
 }
 function ensureHls(cb){loadLib("js/hls.min.js",function(){return !!window.Hls;},cb);}
 function ensureQr(cb){loadLib("js/qr.js",function(){return typeof qrcode==="function";},cb);}
@@ -679,6 +685,11 @@ function card(it,list,lazy){
 }
 var IQ={pending:[],active:[],max:8};
 function imgPri(c){
+  /* 0.9.39: cards on overlays (actor page, dialogs) are measured against their own
+     scroller; #content's scroll position is meaningless for them and used to
+     throw every load into the abort-requeue loop (posters flashing forever) */
+  var ap=c.closest?c.closest("#actorpage"):null;
+  if(ap)return Math.abs((c.offsetTop||0)-ap.scrollTop-200);
   var row=c.closest?c.closest(".row"):null,ct=$("content"),dy=row?Math.abs(row.offsetTop-ct.scrollTop-150):Math.abs((c.offsetTop||0)-ct.scrollTop-200),st0=c.parentNode,dx=st0?Math.max(0,c.offsetLeft-(st0.scrollLeft||0)-1800):0;
   return dy+dx*0.5;
 }
@@ -690,7 +701,7 @@ function pumpImgs(){
   IQ.active.slice().forEach(function(c){
     if(!document.body.contains(c)){try{c._img.removeAttribute("src");}catch(e){}imgDone(c);return;}
     /* abort a far-away load only when closer cards are waiting, then re-queue it so it is never lost */
-    if(c._img.src&&!c._img.complete&&imgPri(c)>5000&&IQ.pending.length){try{c._img.removeAttribute("src");}catch(e){}var i=IQ.active.indexOf(c);if(i>=0)IQ.active.splice(i,1);clearTimeout(c._qt);queueImg(c);}
+    if(c._img.src&&!c._img.complete&&imgPri(c)>5000&&IQ.pending.length&&$("content").contains(c)){try{c._img.removeAttribute("src");}catch(e){}var i=IQ.active.indexOf(c);if(i>=0)IQ.active.splice(i,1);clearTimeout(c._qt);queueImg(c);}
   });
   while(IQ.active.length<IQ.max&&IQ.pending.length){
     var bi=0,bp=1e9;
@@ -1348,7 +1359,7 @@ function msPlay(t,it){
   if(!it)return;
   var v=t.v;v.muted=true;
   var url=it.url;
-  if(/\.m3u8(\?|$)/i.test(url)&&!window.Hls){t.msg.textContent=I18N.t("Loading...");ensureHls(function(){if(t.it===it)msPlay(t,it);});return;}
+  if(/\.m3u8(\?|$)/i.test(url)&&!window.Hls){t.msg.textContent=I18N.t("Loading...");ensureHls(function(){if(t.it!==it)return;if(window.Hls)msPlay(t,it);else t.msg.textContent=I18N.t("Could not play this channel here");});return;}
   if(/\.m3u8(\?|$)/i.test(url)&&Hls.isSupported()){
     t.hls=new Hls({capLevelToPlayerSize:true,startLevel:0,maxBufferLength:8,maxMaxBufferLength:12,autoStartLoad:true});
     t.hls.loadSource(url);t.hls.attachMedia(v);
@@ -1439,7 +1450,7 @@ function livePageC(c){
     if(pvP.it===it)return;
     pvStop();pvP.it=it;pvP.fb=false;markPlaying(it);
     var url=it.url;if(!url)return;
-    if(/\.m3u8(\?|$)/i.test(url)&&!window.Hls){ensureHls(function(){var cur=pvP.it;pvP.it=null;if(cur)pvStart(cur);});return;}
+    if(/\.m3u8(\?|$)/i.test(url)&&!window.Hls){ensureHls(function(){if(!window.Hls)return;var cur=pvP.it;pvP.it=null;if(cur)pvStart(cur);});return;}
     if(/\.m3u8(\?|$)/i.test(url)&&Hls.isSupported()){
       pvP.hls=new Hls({capLevelToPlayerSize:true,startLevel:0,maxBufferLength:8,maxMaxBufferLength:12,autoStartLoad:true});
       pvP.hls.loadSource(url);pvP.hls.attachMedia(pvV);
@@ -2306,6 +2317,7 @@ function actorPage(person){
     draw();
   });
 }
+(function(){var ap=$("actorpage");ap.addEventListener("focusin",function(e){var f=e.target;if(!f||!f.classList||!f.classList.contains("card"))return;var t=f.offsetTop,h=f.offsetHeight;if(t<ap.scrollTop+20)ap.scrollTop=Math.max(0,t-40);else if(t+h>ap.scrollTop+ap.clientHeight-20)ap.scrollTop=t+h-ap.clientHeight+40;});})();
 function closeActorPage(){var ap=$("actorpage");ap.classList.add("hidden");ap.textContent="";window.__actorOpen=false;restoreFocus();}
 function openItem(it,list){
   if(it.type==="episode"){play([it],0);return;}
@@ -2387,10 +2399,11 @@ function play(items,idx){
     return;
   }
   if(window.__pvStop)window.__pvStop();
-  player.items=items;player.idx=idx;stopNextUp();
+  stopNextUp();stopMedia(); /* 0.9.38: save the current item's progress before switching */
+  player.items=items;player.idx=idx;
   var it=items[idx],v=$("video");
   $("player").classList.remove("hidden");
-  stopMedia();applyAspect();try{v.playbackRate=1;}catch(e){}
+  applyAspect();try{v.playbackRate=1;}catch(e){}
   player.live=(it.type==="live");
   osd(cleanName(it.name)+(player.live?(items.length>1?"   (Up/Down: channel, Info: audio and subtitles)":"   (Info: audio and subtitles)"):"   (Up: audio and subtitles)"));
   var url=it.url,isHls=/\.m3u8(\?|$)/i.test(url),eng=Store.prefs().engine||"hlsjs";
@@ -2401,7 +2414,8 @@ function play(items,idx){
   if(it.quran){playAudio(it);return;}
   if(isHls&&eng!=="native"&&!window.Hls){ensureHls(function(){play(items,idx);});return;}
   if(isHls&&eng!=="native"&&Hls.isSupported()){
-    player.hls=new Hls({capLevelToPlayerSize:true,startLevel:0,maxBufferLength:8,maxMaxBufferLength:12,backBufferLength:10});player.rec=0;player.hls.loadSource(url);player.hls.attachMedia(v);
+    player.hls=new Hls({capLevelToPlayerSize:true,startLevel:0,maxBufferLength:8,maxMaxBufferLength:12,backBufferLength:10});player.rec=0;player.hls.on(Hls.Events.FRAG_LOADED,function(){player.rec=0;}); /* 0.9.38: healthy stream resets the recovery budget */
+    player.hls.loadSource(url);player.hls.attachMedia(v);
     player.hls.on(Hls.Events.ERROR,function(_,d){
       if(!d.fatal)return;
       /* standard hls.js recovery first (twice at most), then the TV player */
@@ -2417,7 +2431,7 @@ function play(items,idx){
     });
   } else v.src=url;
   Tracks.begin(v,player.hls,it,function(){if(!$("tracks").classList.contains("hidden"))renderTracks(true);});
-  Store.touch(it);
+  if(!player.live)Store.touch(it); /* 0.9.38: zapping live channels must not wipe Continue watching */
   if(!player.live){
     var pr=Store.progressOf(it);
     if(pr&&pr.pos>20&&pr.dur>0&&pr.pos<pr.dur-60){
@@ -3050,7 +3064,7 @@ var sw15=$("sw_15");if(sw15)sw15.onclick=function(){hideSleepWarn();setSleep(15)
 var ngo=$("n_go");if(ngo)ngo.onclick=function(){stopNextUp();if(hasNext())play(player.items,player.idx+1);};
 var nno=$("n_no");if(nno)nno.onclick=function(){stopNextUp();};$("c_cc").onclick=function(){openTracks();};$("c_st").onclick=function(){openTracks("menu");};
 document.addEventListener("focusin",function(e){var t=e.target;if(t&&t.tagName==="INPUT"&&$("dialog").contains(t)){$("dialog").scrollTop=0;}});
-window.__app={cleanName:cleanName,st:st,byName:byName,nameKey:nameKey,loadSource:loadSource,norm:norm,render:render,openCat:openCat,el:el,play:play,player:player,closePlayer:closePlayer,osd:osd,aspects:function(){return ASPECTS;},cycleAspect:cycleAspect,addDialog:addDialog,closeDialog:closeDialog,canPrev:canPrev,canNext:canNext,prevItem:playPrev,nextItem:playNextItem};
+window.__app={cleanName:cleanName,queueImg:queueImg,pumpImgs:pumpImgs,st:st,byName:byName,nameKey:nameKey,loadSource:loadSource,norm:norm,render:render,openCat:openCat,el:el,play:play,player:player,closePlayer:closePlayer,osd:osd,aspects:function(){return ASPECTS;},cycleAspect:cycleAspect,addDialog:addDialog,closeDialog:closeDialog,canPrev:canPrev,canNext:canNext,prevItem:playPrev,nextItem:playNextItem};
 start();
 })();
 
@@ -3095,5 +3109,6 @@ start();
   },true);
   document.addEventListener("mousewheel",function(e){if(!("onwheel" in document))onWheel(e);},false);
 })();
+
 
 
