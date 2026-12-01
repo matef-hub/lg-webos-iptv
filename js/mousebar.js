@@ -4,7 +4,7 @@
    subtitles, aspect and fullscreen. It never takes keyboard focus, so remote
    and keyboard navigation on a TV behave exactly as before. */
 (function(){
-var bar=null,seek=null,vol=null,qsel=null,timeEl=null,liveEl=null,hideT=0,lastFocus=null,active=false;
+var bar=null,seek=null,vol=null,qsel=null,timeEl=null,liveEl=null,titleEl=null,metaEl=null,hideT=0,lastFocus=null,active=false;
 var hasMouse=false;
 
 function A(){return window.__app||{};}
@@ -23,6 +23,9 @@ function build(){
   if(bar)return bar;
   var p=document.getElementById("player");if(!p)return null;
   bar=el("div");bar.id="mbar";bar.setAttribute("tabindex","-1");
+  /* 0.9.37: same fields as the remote bar (#ctl): title, category, then seek and buttons */
+  titleEl=el("div","mtitle");titleEl.id="m_title";bar.appendChild(titleEl);
+  metaEl=el("div","mmeta");metaEl.id="m_meta";bar.appendChild(metaEl);
   seek=document.createElement("input");seek.type="range";seek.className="mseek";seek.min=0;seek.max=1000;seek.value=0;seek.tabIndex=-1;
   bar.appendChild(seek);
   var row=el("div","mrow");
@@ -30,14 +33,14 @@ function build(){
   var pp=el("button",null,"\u275A\u275A");pp.id="m_pp";pp.tabIndex=-1;row.appendChild(pp);
   var nx=el("button","mnav","Next");nx.id="m_nx";nx.tabIndex=-1;row.appendChild(nx);
   var rw=el("button",null,"\u21BA 10");rw.id="m_rw";rw.tabIndex=-1;row.appendChild(rw);
-  var ff=el("button",null,"10 \u00BB");ff.id="m_ff";ff.tabIndex=-1;row.appendChild(ff);
+  var ff=el("button",null,"10 \u21BB");ff.id="m_ff";ff.tabIndex=-1;row.appendChild(ff);
   liveEl=el("span","mlive","LIVE");liveEl.style.display="none";row.appendChild(liveEl);
   timeEl=el("span","mtime","0:00 / 0:00");row.appendChild(timeEl);
   var mute=el("button",null,"Mute");mute.id="m_mute";mute.tabIndex=-1;row.appendChild(mute);
   vol=document.createElement("input");vol.type="range";vol.className="mvol";vol.id="mvol";vol.min=0;vol.max=100;vol.value=100;vol.tabIndex=-1;row.appendChild(vol);
   qsel=document.createElement("select");qsel.id="m_q";qsel.tabIndex=-1;row.appendChild(qsel);
   var sl=el("button",null,"Sleep");sl.id="m_sleep";sl.tabIndex=-1;row.appendChild(sl);
-  var cc=el("button",null,"CC");cc.id="m_cc";cc.tabIndex=-1;row.appendChild(cc);
+  var cc=el("button",null,"Audio & subtitles");cc.id="m_cc";cc.tabIndex=-1;row.appendChild(cc);
   var asp=el("button",null,"Aspect");asp.id="m_asp";asp.tabIndex=-1;row.appendChild(asp);
   var fs=el("button",null,"[ ]");fs.id="m_fs";fs.tabIndex=-1;row.appendChild(fs);
   row.appendChild(el("span","msp"));
@@ -116,6 +119,19 @@ function sync(){
   var v=vid(),a=A(),pl=a.player;
   if(!v)return;
   var live=!!(pl&&pl.live);
+  /* 0.9.37: re-translate on every sync so switching the UI language flips this bar too */
+  var pv2=document.getElementById("m_pv");if(pv2)pv2.textContent=tr("Previous");
+  var nx2=document.getElementById("m_nx");if(nx2)nx2.textContent=tr("Next");
+  var sl2=document.getElementById("m_sleep");if(sl2)sl2.textContent=tr("Sleep");
+  var cc2=document.getElementById("m_cc");if(cc2)cc2.textContent=tr("Audio & subtitles");
+  var asp2=document.getElementById("m_asp");if(asp2)asp2.textContent=tr("Aspect");
+  liveEl.textContent=tr("LIVE");
+  var it=(pl&&pl.items)?pl.items[pl.idx]||{}:{};
+  var cn=a.cleanName||function(s){return s;};
+  var mct=cn(it.name||"");
+  if(!mct&&it.type==="episode")mct=tr("Episode");
+  if(titleEl)titleEl.textContent=mct;
+  if(metaEl)metaEl.textContent=live?tr("Live"):((it.cat&&it.type!=="episode")?it.cat:"");
   liveEl.style.display=live?"":"none";
   timeEl.style.display=live?"none":"";
   seek.className="mseek"+(live||!isFinite(v.duration)||v.duration<=0?" off":"");
