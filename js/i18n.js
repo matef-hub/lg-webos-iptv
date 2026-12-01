@@ -66,7 +66,7 @@ var AR={
 "This measures your internet, not your provider. Provider servers can be slower or faster.":"هذا يقيس اتصالك بالإنترنت وليس المزود. خوادم المزود قد تكون أبطأ أو أسرع.",
 "Fine for 4K.":"مناسب لـ 4K.","Fine for Full HD.":"مناسب لـ Full HD.","Fine for HD, Full HD may stutter.":"مناسب لـ HD، وقد يتقطع Full HD.","Too slow for HD. Try cable or move closer to the router.":"بطيء جداً لـ HD. جرّب الكابل أو الاقتراب من الراوتر.",
 /* about and exit */
-"Bring your own playlist. This app includes no channels.":"أحضر قائمتك الخاصة. هذا التطبيق لا يتضمن أي قنوات.","Version ":"الإصدار ","Developed by Mohamed A. Hassan":"تطوير Mohamed A. Hassan",
+"Bring your own playlist. This app includes no channels.":"أحضر قائمتك الخاصة. هذا التطبيق لا يتضمن أي قنوات.","Version ":"الإصدار ","done by Mohamed atef":"done by Mohamed atef",
 "Helper service: ":"الخدمة المساعدة: ","available (fetches with other User-Agents, phone entry)":"متوفرة (جلب بوكلاء مستخدم آخرين، إدخال من الهاتف)","not available":"غير متوفرة",
 "Exit oTTo?":"الخروج من oTTo؟","Exit app":"الخروج من التطبيق","Stay":"البقاء","You can come back any time from the TV home screen.":"يمكنك العودة في أي وقت من الشاشة الرئيسية للتلفاز.",
 /* categories and live */
@@ -150,7 +150,7 @@ var AR2={
 "Free playlist":"قائمة مجانية",
 "Helper service: not available":"خدمة المساعدة غير متاحة",
 "Hide adult content":"إخفاء المحتوى للبالغين",
-"oTTo · Developed by Mohamed A. Hassan":"oTTo · تطوير محمد أ. حسن",
+"oTTo · done by Mohamed atef":"oTTo · done by Mohamed atef",
 "Next episode":"الحلقة التالية",
 "Off. Hides categories and titles with adult words in the name.":"مغلق. يخفي التصنيفات والعناوين التي تحتوي كلمات للبالغين.",
 "On":"مفتوح","Open Free channels":"فتح القنوات المجانية",
@@ -202,7 +202,7 @@ var DAYS_AR=["الأحد","الاثنين","الثلاثاء","الأربعاء"
 var MONS_AR=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 var DAYS_EN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 var MONS_EN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-function lang(){try{return (window.Store&&Store.prefs().lang)||"en";}catch(e){return "en";}}
+function lang(){try{return (window.Store&&Store.prefs().lang)||"ar";}catch(e){return "ar";}}
 function norm(s){return String(s).replace(/\s+/g," ").replace(/^ | $/g,"");}
 function pat(s){
   var m;
@@ -220,6 +220,40 @@ function pat(s){
   if((m=/^(\d+) series$/.exec(s)))return m[1]+" مسلسل";
   if((m=/^(\d+) free official channels\.?$/.exec(s)))return m[1]+" قناة مجانية رسمية.";
   if((m=/^Xtream login\s*·\s*(.+)$/.exec(s)))return "دخول Xtream · "+m[1];
+  /* 0.9.35: error and playback notices */
+  if((m=/^(.*?\.) Trying once more automatically in a few seconds\.$/.exec(s)))return t(m[1])+" ستُعاد المحاولة تلقائياً بعد ثوانٍ.";
+  if((m=/^Could not load: (.*)$/.exec(s)))return "تعذر التحميل: "+t(m[1]);
+  if((m=/^Could not start: (.*)$/.exec(s)))return "تعذر البدء: "+t(m[1]);
+  if((m=/^Server answered HTTP (\d+)(?:: (.*))? \(wrong login, expired account, or blocked\)\.$/.exec(s)))return "رد الخادم HTTP "+m[1]+(m[2]?": "+m[2]:"")+" (بيانات دخول خاطئة أو حساب منتهٍ أو محظور).";
+  if((m=/^Server answered HTTP (\d+) \(too many requests, the provider is rate limiting\)\.$/.exec(s)))return "رد الخادم HTTP "+m[1]+" (طلبات كثيرة جداً، المزوّد يقيّد المعدل).";
+  if((m=/^Server answered HTTP (\d+) and rejected the login\. .*$/.exec(s)))return "رد الخادم HTTP "+m[1]+" ورفض الدخول. تحقّق من اسم المستخدم (الأحرف الكبيرة مهمّة) وكلمة المرور، أو قد يكون الحساب منتهياً.";
+  if((m=/^Server answered HTTP (\d+) but not with a login reply\. .*$/.exec(s)))return "رد الخادم HTTP "+m[1]+" لكن ليس بردّ دخول. قد يكون العنوان أو المنفذ خاطئاً.";
+  if((m=/^Server answered HTTP (\d+)$/.exec(s)))return "رد الخادم HTTP "+m[1];
+  if((m=/^Server answered (\d+)$/.exec(s)))return "رد الخادم "+m[1];
+  if((m=/^(.*) \(helper service not installed on this TV\)\.$/.exec(s)))return t(m[1])+" (خدمة المساعد غير مثبّتة على هذا التلفاز).";
+  if((m=/^(.*); helper: (.*)\.$/.exec(s)))return t(m[1])+"؛ المساعد: "+m[2]+".";
+  if((m=/^Could not connect$/.exec(s)))return "تعذّر الاتصال";
+  if((m=/^Account status is (.*)\.$/.exec(s)))return "حالة الحساب: "+m[1]+".";
+  if((m=/^No channels found in (.*)\.$/.exec(s)))return "لم يُعثر على قنوات في "+m[1]+".";
+  if((m=/^No channels found\. (.*)$/.exec(s)))return "لم يُعثر على قنوات. "+t(m[1]);
+  if((m=/^Cannot play this stream \((.*)\)$/.exec(s)))return "تعذّر تشغيل هذا البث ("+m[1]+").";
+  if((m=/^(.*?)   \(using the TV's built-in player\)$/.exec(s)))return m[1]+"   (باستخدام مشغّل التلفاز المدمج)";
+  if((m=/^(.*?)   \(resumed at (.*)\)$/.exec(s)))return m[1]+"   (استئناف من "+m[2]+")";
+  if((m=/^(.*?)   \(Up\/Down: channel, Info: audio and subtitles\)$/.exec(s)))return m[1]+"   (▲▼: القناة · Info: الصوت والترجمة)";
+  if((m=/^(.*?)   \(Info: audio and subtitles\)$/.exec(s)))return m[1]+"   (Info: الصوت والترجمة)";
+  if((m=/^(.*?)   \(Up: audio and subtitles\)$/.exec(s)))return m[1]+"   (▲: الصوت والترجمة)";
+  if((m=/^Loading (.*)\.\.\.$/.exec(s)))return "جارٍ تحميل "+m[1]+"...";
+  if((m=/^Imported (.*)\. Loading\.\.\.$/.exec(s)))return "تم استيراد "+m[1]+". جارٍ التحميل...";
+  if((m=/^Unknown error \((.*)\)\.$/.exec(s)))return "خطأ غير معروف ("+m[1]+").";
+  if((m=/^The portal did not answer like a Stalker portal \(HTTP (\d+)\)\.$/.exec(s)))return "البوابة لم تردّ كبوابة Stalker (HTTP "+m[1]+").";
+  if((m=/^The server sent an empty reply\. The provider may block this app or the login is wrong or expired\.( \[.*\])?$/.exec(s)))return "الخادم أرسل ردّاً فارغاً. قد يكون المزوّد يحظر هذا التطبيق أو بيانات الدخول خاطئة أو منتهية."+(m[1]||"");
+  if((m=/^The server sent a web page, not a (.*)\. Likely a login page, a block page or a wrong address\.( \[.*\])?$/.exec(s)))return "الخادم أرسل صفحة ويب وليس "+(m[1]==="playlist"?"قائمة تشغيل":m[1])+". على الأرجح صفحة دخول أو حظر أو عنوان خاطئ."+(m[2]||"");
+  if((m=/^This looks like an Xtream login reply, not a playlist\. Use the Xtream login option\.( \[.*\])?$/.exec(s)))return "هذا يبدو ردّ دخول Xtream وليس قائمة تشغيل. استخدم خيار دخول Xtream."+(m[1]||"");
+  if((m=/^The server refused it: (.*)\.( \[.*\])?$/.exec(s)))return "الخادم رفضها: "+m[1]+"."+(m[2]||"");
+  if((m=/^The reply is not in a format this app understands\.( \[.*\])?$/.exec(s)))return "الردّ ليس بصيغة يفهمها التطبيق."+(m[1]||"");
+  if((m=/^The server answered but rejected the login \(wrong username or password, or expired account\)\. (.*)$/.exec(s)))return "الخادم أجاب لكنه رفض الدخول (اسم المستخدم أو كلمة المرور خاطئة، أو الحساب منتهٍ). "+m[1];
+  if((m=/^The provider is rate limiting this TV \(HTTP 429\)\. The app now waits 10 minutes before trying again\. (.*)$/.exec(s)))return "المزوّد يقيّد معدّل الطلبات من هذا التلفاز (HTTP 429). سينتظر التطبيق 10 دقائق قبل المحاولة مجدداً. "+m[1];
+  if((m=/^Could not log in\. (.*)$/.exec(s)))return "تعذّر تسجيل الدخول. "+m[1].replace("Tried:","تمت المحاولة:").replace("The server answered but not with a login reply. Check the host, port and spelling of the username and password, and compare with the address in your other app.","الخادم أجاب لكن ليس بردّ دخول. تحقّق من المضيف والمنفذ وتهجئة اسم المستخدم وكلمة المرور، وقارنها بالعنوان في تطبيقك الآخر.").replace("No address answered: no connection to the provider. Check that the TV is online (Wi-Fi or cable) and the host and port are right. The app will try again by itself.","لا يوجد عنوان يجيب: لا يوجد اتصال بالمزوّد. تحقّق أن التلفاز متصل بالإنترنت (واي فاي أو كابل) وأن المضيف والمنفذ صحيحان. سيعيد التطبيق المحاولة بنفسه.");
   return null;
 }
 function t(s){
@@ -235,6 +269,27 @@ function t(s){
   return s;
 }
 AR["Live"]="مباشر";
+AR["More"]="المزيد";AR["Back"]="رجوع";AR["Add to favourites"]="أضف إلى المفضلة";AR["\u2661 Add to favourites"]="\u2661 أضف إلى المفضلة";AR["\u2661  Add to favourites"]="\u2661  أضف إلى المفضلة";AR["\u2665 In favourites"]="\u2665 في المفضلة";AR["\u2665  In favourites (OK to remove)"]="\u2665  في المفضلة (OK للإزالة)";AR["Cannot play this stream."]="تعذر تشغيل هذا البث.";AR["This needs the oTTo helper service, which is not available in this install. Type the details here instead."]="هذا يحتاج خدمة oTTo المساعدة، وهي غير متوفرة في هذه النسخة. اكتب البيانات هنا بدلاً من ذلك.";AR["{n} official free channels (news, sports, documentary, kids, culture, religion). Its own user: separate home, favourites and history. Streams can go offline."]="{n} قناة مجانية رسمية (أخبار، رياضة، وثائقيات، أطفال، ثقافة، دين). لها مستخدمها الخاص: رئيسية ومفضلة وسجل منفصل. قد تتوقف القنوات أحياناً.";
+AR["Timed out after 40 seconds. The server is slow or blocked."]="انتهت المهلة بعد 40 ثانية. الخادم بطيء أو محظور.";
+AR["Could not reach the server. Either the address is wrong, the TV is offline, or the provider blocks requests from apps (browser CORS block). Check the address first."]="تعذّر الوصول إلى الخادم. إما أن العنوان خاطئ، أو التلفاز غير متصل، أو المزوّد يحظر طلبات التطبيقات (حظر CORS من المتصفح). تحقّق من العنوان أولاً.";
+AR["Could not reach the portal."]="تعذّر الوصول إلى البوابة.";
+AR["The portal did not give a login token."]="البوابة لم تُعطِ رمز دخول.";
+AR["The portal answered but returned no channels. The MAC may not be registered for this portal."]="البوابة أجابت لكنها لم تُرجع قنوات. قد يكون عنوان MAC غير مسجَّل في هذه البوابة.";
+AR["The portal did not return a playable link."]="البوابة لم تُرجع رابطاً قابلاً للتشغيل.";
+AR["Portal session is gone. Re-open the source."]="انتهت جلسة البوابة. أعد فتح المصدر.";
+AR["The portal did not give a playable link for this title."]="البوابة لم تُعطِ رابط تشغيل لهذا العنوان.";
+AR["This title has no stream link in the portal."]="هذا العنوان لا يملك رابط بث في البوابة.";
+AR["This series has no portal id."]="هذا المسلسل لا يملك معرّفاً في البوابة.";
+AR["The guide server took too long."]="خادم الدليل استغرق وقتاً طويلاً.";
+AR["Could not load episodes."]="تعذّر تحميل الحلقات.";
+AR["Login works but the account has no channels, movies or series listed."]="الدخول يعمل لكن الحساب لا يحتوي قنوات أو أفلاماً أو مسلسلات.";
+AR["Loading your library"]="جارٍ تحميل مكتبتك";
+AR["Nothing to show."]="لا شيء للعرض.";
+AR["No favourites yet. Hold OK on a title to add one."]="لا مفضلات بعد. اضغط مطوّلاً OK على عنوان لإضافته.";
+AR["None of this actor's works are in your library"]="لا تتوفر أعمال هذا الممثل في مكتبتك";
+AR["Start over"]="من البداية";AR["More info"]="المزيد";
+AR["Previous"]="السابق";AR["Next"]="التالي";AR["Snooze 1 hour"]="غفوة ساعة";AR["15 more minutes"]="15 دقيقة إضافية";AR["Play now"]="شغّل الآن";AR["Cancel"]="إلغاء";AR["Live recitation"]="تلاوة مباشرة";AR["Press Back to stop"]="اضغط رجوع للإيقاف";
+AR["Manage lists"]="إدارة القوائم";AR["Done"]="تم";AR["Show all and reset order"]="إظهار الكل وإعادة الترتيب";AR["Move mode: Up/Down to move, OK to confirm, Back to cancel"]="وضع التحريك: ▲▼ للتحريك، OK للتأكيد، رجوع للإلغاء";AR["OK on a list name to move it. OK on the tick to show or hide it."]="OK على اسم القائمة لتحريكها. OK على العلامة لإظهارها أو إخفائها.";AR["Top rated"]="الأعلى تقييماً";AR["Recently added"]="أضيف حديثاً";AR["Start of your list"]="بداية قائمتك";AR["\u2665 My favourites"]="\u2665 مفضلتي";
 AR["Aspect ratio"]="نسبة العرض";
 function apply(){var l=lang(),rtl=l==="ar";
   /* The page root stays LTR: the 1920x1080 canvas is positioned and scaled from
