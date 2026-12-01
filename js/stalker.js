@@ -6,6 +6,7 @@
 (function(){
 var MAG_UA="Mozilla/5.0 (QtEmbedded; U; Linux; C) AppleWebKit/533.3 (KHTML, like Gecko) MAG200 stbapp ver: 2 rev: 250 Safari/533.3";
 var andSeq=0;
+var lastSession=null;  /* {base,mac,token} of the portal that loaded last; create_link needs it at play time */
 
 function nativeOK(){return (typeof window.MimoNative!=="undefined"&&window.MimoNative&&window.MimoNative.fetchH)||(typeof window.PalmServiceBridge!=="undefined")||!!window.__portalTest;}
 function trimSlash(u){return String(u||"").replace(/\/+$/,"");}
@@ -110,6 +111,58 @@ function channelList(base,mac,token,ms){
 function genres(base,mac,token,ms){
   return api(base,"type=itv&action=get_genres",authed(base,mac,token),ms).catch(function(){return [];});
 }
+function fixUrl(base,u){
+  u=String(u||"");
+  if(!u)return "";
+  if(/^https?:\/\//i.test(u))return u;
+  if(u.charAt(0)==="/")return base.replace(/\/c$/i,"")+u;
+  return u;
+}
+/* create_link: the portal signs a temporary playable URL for a cmd */
+function createLink(base,mac,token,type,cmd){
+  return api(base,"type="+type+"&action=create_link&cmd="+encodeURIComponent(cmd)+"&JsHttpRequest=1-xml",authed(base,mac,token),15000).then(function(js){
+    var u=js&&js.cmds&&js.cmds[0]&&(js.cmds[0].url||js.cmds[0]);
+    u=String(u||"").replace(/^(ffmpeg|auto)\s+/i,"").trim();
+    if(!/^https?:\/\//i.test(u))throw new Error("The portal did not return a playable link.");
+    return u;
+  });
+}
+function catMap(list){
+  var m={};
+  (list||[]).forEach(function(c){if(c&&c.id!=null)m[String(c.id)]=String(c.title||c.name||"");});
+  return m;
+}
+/* VOD and series catalogues (Ministra). Either may be empty on a live-only portal. */
+function vodList(base,mac,token){
+  var h=authed(base,mac,token);
+  return api(base,"type=vod&action=get_categories",h,15000).catch(function(){return [];}).then(function(cats){
+    var cm=catMap(cats);
+    return api(base,"type=vod&action=get_ordered_list&category=*&sortby=added&JsHttpRequest=1-xml",h,20000).then(function(js){
+      var out=[],data=(js&&js.data)||[];
+      data.forEach(function(v){
+        if(!v||v.id==null)return;
+        var cmd=String(v.cmd||"");
+        if(!cmd)return;
+        out.push({id:"sv"+v.id,name:String(v.name||v.o_name||("Movie "+v.id)),logo:fixUrl(base,v.screenshot_uri||""),cat:cm[String(v.category_id)]||"Portal movies",type:"movies",added:+v.added||0,rating:(+v.rating_imdb>0&&+v.rating_imdb<=10)?+v.rating_imdb:0,url:"",_sk:{cmd:cmd}});
+      });
+      return out;
+    });
+  }).catch(function(){return [];});
+}
+function seriesList(base,mac,token){
+  var h=authed(base,mac,token);
+  return api(base,"type=series&action=get_categories",h,15000).catch(function(){return [];}).then(function(cats){
+    var cm=catMap(cats);
+    return api(base,"type=series&action=get_ordered_list&category=*&sortby=added&JsHttpRequest=1-xml",h,20000).then(function(js){
+      var out=[],data=(js&&js.data)||[];
+      data.forEach(function(v){
+        if(!v||v.id==null)return;
+        out.push({id:"ss"+v.id,name:String(v.name||v.o_name||("Series "+v.id)),logo:fixUrl(base,v.cover||v.screenshot_uri||""),cat:cm[String(v.category_id)]||"Portal series",type:"series",added:+v.added||+v.last_modified||0,url:"",_sk:{sid:v.id}});
+      });
+      return out;
+    });
+  }).catch(function(){return [];});
+}
 function playUrl(base,ch,token,mac){
   var cmd=String(ch.cmd||"").replace(/^(ffmpeg|auto)\s+/i,"").trim();
   if(cmd){
@@ -140,10 +193,16 @@ function load(src){
               var url=playUrl(base,c,token,mac);
               if(!/^https?:\/\//i.test(url))return;
               var name=String(c.name||c.title||("Channel "+c.id));
-              items.push({id:"sk-"+c.id,name:name,logo:String(c.logo||""),cat:gmap[String(c.tv_genre_id)]||"Portal channels",type:"live",url:url});
+              items.push({id:"sk-"+c.id,name:name,logo:fixUrl(base,String(c.logo||"")),cat:gmap[String(c.tv_genre_id)]||"Portal channels",type:"live",url:url});
             });
             if(!items.length)return rej(new Error("The portal listed channels but none had a playable address."));
-            res({items:items,base:base,token:token});
+            lastSession={base:base,mac:mac,token:token};
+            /* VOD and series ride along; a live-only portal answers empty. */
+            vodList(base,mac,token).then(function(movies){
+              seriesList(base,mac,token).then(function(series){
+                res({items:items,movies:movies,series:series,base:base,token:token});
+              });
+            });
           });
         });
       }).catch(function(e){lastErr=e;return tryNext();});
@@ -151,5 +210,43 @@ function load(src){
     tryNext();
   });
 }
-window.Stalker={load:load,nativeOK:nativeOK,withScheme:withScheme,bases:bases,playUrl:playUrl,cookieFor:cookieFor,MAG_UA:MAG_UA};
+/* Playable link for a VOD movie or a series episode, resolved at play time.
+   Falls back to a fresh handshake when the token expired, then to the raw
+   cmd URL for portals that accept it directly. */
+function resolveUrl(it){
+  var S=lastSession;
+  if(!S)return Promise.reject(new Error("Portal session is gone. Re-open the source."));
+  var cmd=(it._sk&&it._sk.cmd)||"";
+  var raw=cmd.replace(/^(ffmpeg|auto)\s+/i,"").trim();
+  var fallback=function(){
+    if(/^https?:\/\//i.test(raw))return raw;
+    if(raw.charAt(0)==="/")return S.base.replace(/\/c$/i,"")+raw;
+    throw new Error("The portal did not give a playable link for this title.");
+  };
+  if(!cmd)return Promise.reject(new Error("This title has no stream link in the portal."));
+  return createLink(S.base,S.mac,S.token,"vod",cmd).catch(function(){
+    return handshake(S.base,S.mac,10000).then(function(tok){S.token=tok;return createLink(S.base,S.mac,S.token,"vod",cmd);});
+  }).catch(fallback);
+}
+/* Episodes of a portal series, shaped like Parse.mapEpisodes output so the
+   existing episodes dialog renders them unchanged. */
+function seriesEpisodes(it){
+  var S=lastSession;
+  if(!S)return Promise.reject(new Error("Portal session is gone. Re-open the source."));
+  var sid=it._sk&&it._sk.sid;
+  if(sid==null)return Promise.reject(new Error("This series has no portal id."));
+  return api(S.base,"type=series&action=get_ordered_list&movie_id="+encodeURIComponent(sid)+"&JsHttpRequest=1-xml",authed(S.base,S.mac,S.token),20000).then(function(js){
+    var data=(js&&js.data)||[],eps=[];
+    data.forEach(function(e,i){
+      if(!e||e.id==null)return;
+      var sn=+(e.season_number||e.season_id||1)||1;
+      var epn=+(e.series||e.number||e.episode_num||(i+1));
+      var ttl=String(e.name||"").replace(/^\s*\d+\s*[.)\-]\s*/,"");
+      eps.push({id:"se"+e.id,season:sn,ep:epn,episode:epn,title:ttl,epName:ttl,thumb:fixUrl(S.base,e.screenshot_uri||""),plot:String(e.description||""),dur:"",name:("S"+sn+" E"+epn+(ttl?"  "+ttl:"")).replace(/\s+/g," "),logo:"",cat:"S"+sn,type:"episode",url:"",_sk:{cmd:String(e.cmd||"")}});
+    });
+    eps.sort(function(a,b){return a.season-b.season||a.ep-b.ep;});
+    return eps;
+  });
+}
+window.Stalker={load:load,nativeOK:nativeOK,withScheme:withScheme,bases:bases,playUrl:playUrl,cookieFor:cookieFor,MAG_UA:MAG_UA,resolveUrl:resolveUrl,seriesEpisodes:seriesEpisodes};
 })();
