@@ -26,7 +26,7 @@ function clean(title){
 }
 function yearOf(title){var m=/\b(19|20)\d{2}\b/.exec(String(title||""));return m?+m[0]:0;}
 
-function ck(title,type){return NS+type+":"+clean(title).toLowerCase();}
+function ck(title,type){var y=yearOf(title);return NS+type+":"+clean(title).toLowerCase()+(y?":"+y:"");}
 function cacheGet(title,type){
   try{var v=localStorage.getItem(ck(title,type));if(!v)return null;
     var o=JSON.parse(v);if(!o||Date.now()-o.at>TTL)return null;return o.m||null;}catch(e){return null;}
@@ -35,7 +35,7 @@ function cacheSet(title,type,m){
   try{localStorage.setItem(ck(title,type),JSON.stringify({at:Date.now(),m:m}));rev++;}catch(e){
     /* quota full: drop oldest metadata entries and retry once */
     try{var ks=[],i;for(i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf(NS)===0)ks.push(k);}
-      ks.sort();for(i=0;i<Math.min(50,ks.length);i++)localStorage.removeItem(ks[i]);
+      ks.sort(function(a,b){var ta=0,tb=0;try{ta=(JSON.parse(localStorage.getItem(a))||{}).at||0;}catch(e3){} try{tb=(JSON.parse(localStorage.getItem(b))||{}).at||0;}catch(e4){} return ta-tb;});for(i=0;i<Math.min(50,ks.length);i++)localStorage.removeItem(ks[i]);
       localStorage.setItem(ck(title,type),JSON.stringify({at:Date.now(),m:m}));rev++;}catch(e2){}
   }
 }
