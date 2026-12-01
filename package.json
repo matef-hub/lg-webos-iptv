@@ -1,6 +1,6 @@
 {
   "name": "mimo-iptv-webos",
-  "version": "0.2.0",
+  "version": "0.9.33",
   "private": true,
   "description": "Mimo IPTV: a bring-your-own-playlist IPTV player for LG webOS TVs. No channels included.",
   "scripts": {
