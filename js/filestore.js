@@ -17,7 +17,7 @@ function open(cb){
     if(!window.indexedDB){done(null);return;}
     var rq=indexedDB.open(DB,1);
     rq.onupgradeneeded=function(){var d=rq.result;try{if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE);}catch(e){}};
-    rq.onsuccess=function(){done(rq.result);};
+    rq.onsuccess=function(){var d=rq.result;try{d.onversionchange=function(){try{d.close();}catch(e){}if(db===d)db=null;};}catch(e){}done(d);};
     rq.onerror=function(){done(null);};
     rq.onblocked=function(){done(null);};
   }catch(e){done(null);}
@@ -29,13 +29,15 @@ function put(k,v,cb){
   cb=cb||function(){};
   open(function(d){
     if(!d){cb(putLS(k,v)?null:"save_failed");return;}
+    var answered=false;
+    function answer(e){if(answered)return;answered=true;cb(e||(putLS(k,v)?null:"save_failed"));}
     try{
       var tx=d.transaction(STORE,"readwrite");
       tx.objectStore(STORE).put(v,k);
-      tx.oncomplete=function(){cb(null);};
-      tx.onerror=function(){cb(putLS(k,v)?null:"save_failed");};
-      tx.onabort=function(){cb(putLS(k,v)?null:"save_failed");};
-    }catch(e){cb(putLS(k,v)?null:"save_failed");}
+      tx.oncomplete=function(){answered=true;cb(null);};
+      tx.onerror=function(){answer(null);};
+      tx.onabort=function(){answer(null);};
+    }catch(e){answer(null);}
   });
 }
 function get(k,cb){
@@ -57,13 +59,15 @@ function del(k,cb){
   try{localStorage.removeItem(lsKey(k));}catch(e){}
   open(function(d){
     if(!d){cb();return;}
+    var done=false;
+    function fin(){if(done)return;done=true;cb();}
     try{
       var tx=d.transaction(STORE,"readwrite");
       tx.objectStore(STORE).delete(k);
-      tx.oncomplete=function(){cb();};
-      tx.onerror=function(){cb();};
-      tx.onabort=function(){cb();};
-    }catch(e){cb();}
+      tx.oncomplete=fin;
+      tx.onerror=fin;
+      tx.onabort=fin;
+    }catch(e){fin();}
   });
 }
 window.FileStore={put:put,get:get,del:del};
