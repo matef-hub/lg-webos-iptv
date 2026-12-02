@@ -229,17 +229,18 @@ body.rtl #dialog.compact .switch .btn{margin:0 0 10px 10px}
 .btn.danger{background:#d9344a;color:#fff}
 .btn.danger:focus{outline:none;box-shadow:0 0 0 4px #fff}
 
-.det .art{display:block;left:1380px;top:120px;width:360px;height:540px}
+.det .art{display:block;left:1380px;top:100px;width:326px;height:489px}
 .det .bg{filter:brightness(.4)}
 .det.sharp .bg{filter:brightness(.42)}
 .det .shade{background:linear-gradient(90deg,rgba(12,13,18,0.97) 0%,rgba(12,13,18,0.95) 42%,rgba(12,13,18,0.55) 72%,rgba(12,13,18,0.30) 100%),linear-gradient(0deg,rgba(12,13,18,0.97) 10%,rgba(12,13,18,0.00) 55%)}
 .det .txt{left:90px;top:110px;width:1150px}
 .det .plot{max-height:144px;margin-bottom:26px}
-.more{position:absolute;left:0;top:640px;bottom:auto;width:1920px;display:none}
-.more h3{font-size:28px;margin:0 0 10px 90px}
-.mstrip{white-space:nowrap;overflow:hidden;padding:8px 90px 8px 90px;height:296px;font-size:0}
+.more{position:absolute;left:0;top:610px;bottom:auto;width:1920px;display:none}
+.more h3{font-size:28px;margin:0 0 0 90px;height:44px}
+.mstrip{white-space:nowrap;overflow:hidden;padding:32px 90px 32px 90px;height:364px;font-size:0}
 .mstrip .card{display:inline-block;vertical-align:top;margin-right:18px;width:200px;height:300px}
 .mstrip.short .card{width:168px;height:252px}
+.mstrip.xs .card{width:136px;height:204px}
 
 .hero .bg{transition:none}
 .hero .bg.sharp{opacity:.72}
@@ -446,7 +447,7 @@ body.pf-nomotion .lbars i{animation:none}
 
 /* Right-to-left: side spacing that is written as a physical margin has to
    follow the reading direction, or headings and counts sit against the edge. */
-body.rtl .more h3{margin:0 90px 10px 0}
+body.rtl .more h3{margin:0 90px 0 0}
 body.rtl .row h2 span{margin-left:0;margin-right:12px}
 body.rtl .mshd .mst,body.rtl .mshd .msn{margin-right:0;margin-left:30px}
 body.rtl .det .txt{left:auto;right:90px}
