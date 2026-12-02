@@ -24,8 +24,8 @@ function activeSource(){var id=Store.active();if(id==="free")return FREE_SRC;ret
 /* ---------- playlist files kept on the device ---------- */
 window.__storeFull=function(){try{setStatus("Storage is full: could not save. Clear data in Settings.");}catch(e){}};
 var _libQ={},_libFail={};
-/* hls.js (624K) and qr.js (57K) are not parsed at startup. They preload when
-the UI is idle, and the first use awaits them if it beats the preload. */
+/* hls.js (624K) and qr.js (57K) load only on first use: hls.js when an HLS
+stream starts, qr.js when a QR screen opens. Nothing is preloaded. */
 function loadLib(src,test,cb){
 if(test()){if(cb)cb();return;}
 if(_libQ[src]){_libQ[src].push(cb);return;}
@@ -366,8 +366,9 @@ if(probe)return r;
 if(info.user_info.status&&!/active/i.test(info.user_info.status)) throw {final:"Account status is "+info.user_info.status+"."};
 var api=function(a){return getDiag(Parse.xtreamApi(src,a),30000,1).then(function(d){try{return JSON.parse(d.text);}catch(e){return null;}}).catch(function(){return null;});};
 var seq=["get_live_categories","get_live_streams","get_vod_categories","get_vod_streams","get_series_categories","get_series"],res=[],k=0;
-var nxt=function(){if(k>=seq.length)return Promise.resolve();var a=seq[k++];return api(a).then(function(x){res.push(x);return nxt();});};
-return nxt().then(function(){
+/* 0.9.43: two requests at a time (was one by one), results kept in order */
+var lane=function(){if(k>=seq.length)return Promise.resolve();var i=k++;return api(seq[i]).then(function(x){res[i]=x;return lane();});};
+return Promise.all([lane(),lane()]).then(function(){
 var sk=loadSink||st.data;
 sk.live=Parse.mapXtream(src,"live",res[0],res[1]);
 sk.movies=Parse.mapXtream(src,"movies",res[2],res[3]);
@@ -724,6 +725,7 @@ b.onclick=function(){rememberFocus();openItem(it,list);};
 return b;
 }
 var IQ={pending:[],active:[],max:8};
+function imgMax(){return document.body.classList.contains("pf-light")?4:8;} /* 0.9.43: fewer parallel decodes in Light mode */
 function imgPri(c){
 /* 0.9.39: cards on overlays (actor page, dialogs) are measured against their own
 scroller; #content's scroll position is meaningless for them and used to
@@ -743,7 +745,7 @@ if(!document.body.contains(c)){try{c._img.removeAttribute("src");}catch(e){}imgD
 /* abort a far-away load only when closer cards are waiting, then re-queue it so it is never lost */
 if(c._img.src&&!c._img.complete&&imgPri(c)>5000&&IQ.pending.length&&$("content").contains(c)){try{c._img.removeAttribute("src");}catch(e){}var i=IQ.active.indexOf(c);if(i>=0)IQ.active.splice(i,1);clearTimeout(c._qt);queueImg(c);}
 });
-while(IQ.active.length<IQ.max&&IQ.pending.length){
+while(IQ.active.length<imgMax()&&IQ.pending.length){
 var bi=0,bp=1e9;
 for(var i=0;i<IQ.pending.length;i++){var p=imgPri(IQ.pending[i]);if(p<bp){bp=p;bi=i;}}
 var c=IQ.pending.splice(bi,1)[0];
@@ -771,6 +773,11 @@ c._img.src=c._src;
 }
 }
 function sLeft(strip){var l=strip.scrollLeft;return l<0?strip.scrollWidth-strip.clientWidth+l:l;}
+/* 0.9.43: distance scrolled from the start of the row in reading direction
+(works for both RTL and LTR; the old arrows bounced between two spots in RTL) */
+function sRtl(strip){try{return getComputedStyle(strip).direction==="rtl";}catch(e){return false;}}
+function sProg(strip){var l=strip.scrollLeft;return Math.max(0,sRtl(strip)?-l:l);}
+function sProgSet(strip,p){strip.scrollLeft=sRtl(strip)?-p:p;}
 function sLeftSet(strip,v){var m=strip.scrollWidth-strip.clientWidth;strip.scrollLeft=(window.I18N&&I18N.isRTL())?v-m:v;}
 function lazyLoad(strip,reach){
 var lim=Math.max(strip.clientWidth||1920,1920)+(reach||0)+sLeft(strip);
@@ -798,12 +805,16 @@ eR.appendChild(el("span","sg",""));eL.appendChild(el("span","sg",""));
 eR.title=I18N.t("More");eR.setAttribute("aria-label",I18N.t("More"));
 eL.title=I18N.t("Back");eL.setAttribute("aria-label",I18N.t("Back"));
 var upd=function(){
-var max=s.scrollWidth-s.clientWidth,l=sLeft(s);
+var max=s.scrollWidth-s.clientWidth,l=sProg(s);
 eR.classList.toggle("on",max>16&&l<max-16);
 eL.classList.toggle("on",max>16&&l>16);
 };
-eR.onclick=function(){sLeftSet(s,Math.min(sLeft(s)+Math.round(s.clientWidth*0.8),s.scrollWidth-s.clientWidth));upd();};
-eL.onclick=function(){sLeftSet(s,Math.max(0,sLeft(s)-Math.round(s.clientWidth*0.8)));upd();};
+/* 0.9.43: when the arrow reaches the end of the row it hides; keep focus on the
+last (or first) card of this row so the next press stops there instead of
+jumping to another row */
+var endFocus=function(btn,last){if(btn.classList.contains("on"))return;var cs=s.querySelectorAll(".card.f");var t=cs[last?cs.length-1:0];if(t){try{t.focus({preventScroll:true});}catch(e){}}};
+eR.onclick=function(){sProgSet(s,Math.min(sProg(s)+Math.round(s.clientWidth*0.8),s.scrollWidth-s.clientWidth));upd();endFocus(eR,true);};
+eL.onclick=function(){sProgSet(s,Math.max(0,sProg(s)-Math.round(s.clientWidth*0.8)));upd();endFocus(eL,false);};
 s.addEventListener("scroll",upd);
 r.appendChild(eR);r.appendChild(eL);
 setTimeout(upd,80);setTimeout(upd,600);
@@ -3025,8 +3036,6 @@ function hideSplash(){var sp=$("splash");if(!sp||sp.classList.contains("out"))re
 setTimeout(hideSplash,45000);
 function start(){
 render();
-var pre=function(){ensureHls();ensureQr();};
-if(window.requestIdleCallback)requestIdleCallback(pre,{timeout:4000});else setTimeout(pre,2000);
 var s=activeSource()||Store.sources()[0];
 if(s){Store.setActive(s.id);var lp=loadSource(s);if(lp&&lp.then)lp.then(hideSplash,hideSplash);else hideSplash();var t=document.querySelector(".tab.on");if(t)t.focus({preventScroll:true});}
 else{hideSplash();setStatus("Welcome. Press OK on Add your source.");setTimeout(function(){var b=document.querySelector("#content .hero .btn");if(b)b.focus({preventScroll:true});},50);}
