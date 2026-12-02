@@ -146,7 +146,7 @@ function setTextModes(chosen){
   clearTimeout(S.ck);
   if(chosen&&!chosen.__sidecar)S.ck=setTimeout(fallbackCheck,12000);
 }
-/* an embedded track is drawn by Mimo (so style and delay work). If the TV never hands over its cues, let the TV draw it. */
+/* an embedded track is drawn by the app (so style and delay work). If the TV never hands over its cues, let the TV draw it. */
 function fallbackCheck(){
   var t=S.cur;
   if(t&&!t.__sidecar&&(!t.cues||!t.cues.length)){try{t.mode="showing";}catch(e){}S.cur=null;S.native=true;S.nat=t;}
