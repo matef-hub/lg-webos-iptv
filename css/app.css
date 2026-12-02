@@ -601,7 +601,8 @@ body.rtl .qcard .qini{margin-right:0;margin-left:12px}
 .sedge.l .sg:after{transform:rotate(-135deg);margin:-13px 0 0 -7px}
 .sedge:hover .sg,.sedge:focus .sg{background:#fff;border-color:#fff}
 .sedge:hover .sg:after,.sedge:focus .sg:after{border-right-color:#0c0d12;border-top-color:#0c0d12}
-.sedge:focus{outline:none;box-shadow:inset 0 0 0 4px #8d6bff;border-radius:56px}
+.sedge:focus{outline:none}
+.sedge:focus .sg{box-shadow:0 0 0 4px #8d6bff,0 6px 20px rgba(0,0,0,0.60)}
 body.rtl .sedge.r{right:auto;left:4px}
 body.rtl .sedge.l{left:auto;right:4px}
 body.rtl .sedge.r .sg:after{transform:rotate(-135deg);margin:-13px 0 0 -7px}
