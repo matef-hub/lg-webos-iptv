@@ -1,8 +1,8 @@
-/* Mimo IPTV - optional TMDB/OMDb metadata layer (added for matef-hub fork).
+/* oTTo - optional TMDB/OMDb metadata layer.
    Cleans provider titles, queries TMDB for posters and Arabic synopsis and
    OMDb for IMDb ratings, and caches results in localStorage for 7 days.
-   Everything stays on the TV: no keys are shipped, the user pastes their own
-   free API keys in Settings -> Metadata. With no keys the layer is inert. */
+   Everything stays on the TV. Built-in default keys are used until the user
+   pastes their own free API keys in Settings -> Metadata. */
 (function(){
 var TTL=7*24*3600*1000, NS="meta1:", MAXQ=2, rev=0;
 
