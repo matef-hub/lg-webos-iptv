@@ -2,7 +2,7 @@
 
 تطبيق IPTV خفيف لشاشات LG webOS، مبني على مشروع **Mimo IPTV** مفتوح المصدر
 ([mhassan9021/Mimo-IPTV-Lg-webos-tv-](https://github.com/mhassan9021/Mimo-IPTV-Lg-webos-tv-))
-برخصة MIT — انظر ملف [LICENSE](LICENSE). لا يتضمن التطبيق أي قنوات أو اشتراكات؛ تضيف
+برخصة MIT — انظر ملف [LICENSE](LICENSE). لا يتضمن التطبيق اشتراكات؛ يضم فقط قائمة صغيرة (حوالي 49) من القنوات الرسمية المجانية، وتضيف
 مصدرك الخاص (Xtream أو M3U) الذي يحق لك استخدامه.
 
 ## لماذا هذه النسخة؟
@@ -38,7 +38,7 @@
 4. التغليف والتثبيت:
    ```
    ares-package . services/io.byoplayer.tv.service -o dist --exclude test --exclude node_modules
-   ares-install --device mytv dist/io.byoplayer.tv_0.9.40_all.ipk
+   ares-install --device mytv dist/io.byoplayer.tv_0.9.41_all.ipk
    ```
 5. من داخل التطبيق: الإعدادات ← إضافة حساب ← Xtream أو رابط M3U.
 6. (اختياري) الإعدادات ← البيانات الوصفية: أدخل مفتاح TMDB مجاني
@@ -49,6 +49,6 @@
 ## ملاحظات تقنية
 
 - جلسة Developer Mode تعمل 1000 ساعة؛ افتح تطبيق Developer Mode واضغط Extend دوريًا.
-- تشغيل HLS يكون بمشغل التلفزيون الأصلي أولًا مع hls.js كاحتياطي (أو العكس من الإعدادات).
+- تشغيل HLS الافتراضي بمكتبة hls.js مع رجوع للمشغل الأصلي عند فشل تحميلها، ويمكن اختيار المشغل الأصلي من الإعدادات.
 - بعض خوادم Xtream تمنع طلبات CORS من المتصفح؛ إن ظهرت مشكلة اتصال فهذا هو السبب
   الأغلب، وليس عيبًا في التطبيق.
