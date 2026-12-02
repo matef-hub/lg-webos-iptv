@@ -255,6 +255,8 @@ return out;
 }
 /* The wait guard lives in memory only: a new app start or a new install never inherits it. It applies only after a real failed try in this session. */
 var G={last:0,sig:""},inflightX={};
+/* 0.9.44: a load that was replaced (switched source) must not write into the data of the source now on screen */
+function notActive(src){var a=activeSource();return !!(src&&src.id&&(!a||a.id!==src.id));}
 function loadXtream(src,probe){
 var key=(probe?"p|":"f|")+String(src.server)+"|"+src.user+"|"+src.pass;
 if(inflightX[key])return inflightX[key];
@@ -314,6 +316,7 @@ if(true||limited||!proven)return Promise.resolve(false);
 var u=proven+"/get.php?username="+encodeURIComponent(src.user)+"&password="+encodeURIComponent(src.pass)+"&type=m3u_plus&output=ts";
 return sleep(800).then(function(){return getDiag(u,20000,1);}).then(function(d){
 var items=Parse.parseM3U(d.text);
+if(notActive(src))return false;
 if(items.length){var sk=loadSink||st.data;items.forEach(function(it){sk[it.type].push(it);});return true;}
 tried.push(maskUrl(u)+"  ->  "+diagText(d));return false;
 },function(e){note(u,e);return false;});
@@ -342,6 +345,7 @@ var seq=["get_live_categories","get_live_streams","get_vod_categories","get_vod_
 /* 0.9.43: two requests at a time (was one by one), results kept in order */
 var lane=function(){if(k>=seq.length)return Promise.resolve();var i=k++;return api(seq[i]).then(function(x){res[i]=x;return lane();});};
 return Promise.all([lane(),lane()]).then(function(){
+if(notActive(src))return;
 var sk=loadSink||st.data;
 sk.live=Parse.mapXtream(src,"live",res[0],res[1]);
 sk.movies=Parse.mapXtream(src,"movies",res[2],res[3]);
@@ -375,7 +379,7 @@ out[t]=l;
 });
 st.data=out;
 }
-var srcCache={},loadSink=null; /* 0.9.41: background refresh collects into loadSink so the on-screen data is never emptied mid-load */
+var srcCache={},loadSink=null,loadTok=0; /* 0.9.41: background refresh collects into loadSink so the on-screen data is never emptied mid-load */
 function catTtlMs(){var h=+Store.prefs().catTtlH;return (h===6||h===12||h===24)?h*3600000:12*3600000;}
 /* 0.9.41: swap refreshed catalog data in without disturbing what the user is
 doing. No re-render while the player, a dialog or the search page is open;
@@ -415,6 +419,7 @@ res();
 });
 });
 }
+var tok=++loadTok;
 if(!bg){st.loaded=false;st.lastError="";st.view="rows";render();
 setStatus("Loading "+src.name+"...");}
 if(bg)loadSink={live:[],movies:[],series:[]};
@@ -426,6 +431,7 @@ setStatus("");render();focusHero();return Promise.resolve();
 var p;
 if(src.kind==="stalker"){
 p=Stalker.load(src).then(function(r){
+if(tok!==loadTok||notActive(src))return;
 var sk=loadSink||st.data;
 r.items.forEach(function(i){sk.live.push(i);});
 (r.movies||[]).forEach(function(i){sk.movies.push(i);});
@@ -440,6 +446,7 @@ var items=Parse.parseM3U(text);
 if(!items.length){rej(new Error("No channels found in "+(src.fileName||"that file")+"."));return;}
 if(items.length===1&&items[0]._single){rej(new Error("That file is a single stream, not a channel list."));return;}
 if(items.epgUrl)Store.setPref("epg."+src.id,items.epgUrl);
+if(tok!==loadTok||notActive(src)){res();return;}
 var sk=loadSink||st.data;
 items.forEach(function(i){sk[i.type].push(i);});
 res();
@@ -454,6 +461,7 @@ var viaM3U=function(){return getDiag(src.url).then(function(d){
 var items=Parse.parseM3U(d.text);
 if(!items.length) throw new Error("No channels found. "+explainBad(d,"playlist"));
 if(items.epgUrl)Store.setPref("epg."+src.id,items.epgUrl);
+if(tok!==loadTok||notActive(src))return;
 var sk=loadSink||st.data;items.forEach(function(i){if(i._single)i.url=src.url;sk[i.type].push(i);});
 });};
 if(xs){ /* provider link with username/password: use the Xtream API, it is more reliable */
@@ -464,6 +472,7 @@ return viaM3U().catch(function(e2){throw new Error(e1.message);});
 } else p=viaM3U();
 } else p=loadXtream(src);
 return p.then(function(){
+if(tok!==loadTok||notActive(src)){if(bg&&tok===loadTok)loadSink=null;return;}
 var fresh=bg?loadSink:st.data;
 loadSink=null;
 _rowCache={};st.raw={live:fresh.live,movies:fresh.movies,series:fresh.series};srcCache[src.id]={raw:st.raw,at:Date.now(),sig:JSON.stringify(src)};applyPrefs();
@@ -476,6 +485,7 @@ if(src.kind==="stalker"&&!d.movies.length&&!d.series.length)st.tab="live";
 setStatus("");
 render();focusHero();
 }).catch(function(e){
+if(tok!==loadTok||notActive(src)){if(bg&&tok===loadTok)loadSink=null;return;}
 if(bg){loadSink=null;setStatus("");return;}
 var m=(e&&e.name==="AbortError")?"Timed out after 40 seconds. The server is slow or blocked.":(e&&(e.message||e.final))||"Unknown error ("+String(e)+").";
 if(/^(Failed to fetch|NetworkError|Load failed|TypeError)/i.test(m)) m="Could not reach the server. Either the address is wrong, the TV is offline, or the provider blocks requests from apps (browser CORS block). Check the address first.";
