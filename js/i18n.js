@@ -155,7 +155,7 @@ var AR2={
 "Off. Hides categories and titles with adult words in the name.":"مغلق. يخفي التصنيفات والعناوين التي تحتوي كلمات للبالغين.",
 "On":"مفتوح","Open Free channels":"فتح القنوات المجانية",
 "Paste or type the SubDL key":"الصق أو اكتب مفتاح SubDL",
-"Reload":"إعادة التحميل","Reload now":"إعادة التحميل الآن",
+"Reload":"إعادة التحميل","Reload now":"إعادة التحميل الآن","Auto-refresh":"التحديث التلقائي","Every 6 hours":"كل 6 ساعات","Every 12 hours":"كل 12 ساعة","Every 24 hours":"كل 24 ساعة","Updated":"تم التحديث","h ago":" س","Updated less than an hour ago.":"تم التحديث قبل أقل من ساعة.","Refreshing in the background...":"جارٍ التحديث في الخلفية...",
 "Return to the TV home screen.":"العودة إلى شاشة التلفاز الرئيسية.",
 "Server, port, username and password from your provider.":"السيرفر والمنفذ واسم المستخدم وكلمة المرور من مزوّدك.",
 "Sort titles":"ترتيب العناوين","Speed and looks":"السرعة والمظهر",
@@ -289,7 +289,7 @@ AR["No favourites yet. Hold OK on a title to add one."]="لا مفضلات بع�
 AR["None of this actor's works are in your library"]="لا تتوفر أعمال هذا الممثل في مكتبتك";
 AR["Start over"]="من البداية";AR["More info"]="المزيد";
 AR["Previous"]="السابق";AR["Next"]="التالي";AR["Snooze 1 hour"]="غفوة ساعة";AR["15 more minutes"]="15 دقيقة إضافية";AR["Play now"]="شغّل الآن";AR["Cancel"]="إلغاء";AR["Live recitation"]="تلاوة مباشرة";AR["Press Back to stop"]="اضغط رجوع للإيقاف";
-AR["Manage lists"]="إدارة القوائم";AR["Done"]="تم";AR["Show all and reset order"]="إظهار الكل وإعادة الترتيب";AR["Move mode: Up/Down to move, OK to confirm, Back to cancel"]="وضع التحريك: ▲▼ للتحريك، OK للتأكيد، رجوع للإلغاء";AR["OK on a list name to move it. OK on the tick to show or hide it."]="OK على اسم القائمة لتحريكها. OK على العلامة لإظهارها أو إخفائها.";AR["Top rated"]="الأعلى تقييماً";AR["Recently added"]="أضيف حديثاً";AR["Start of your list"]="بداية قائمتك";AR["\u2665 My favourites"]="\u2665 مفضلتي";
+AR["Manage lists"]="إدارة القوائم";AR["Show, hide and reorder the rows on the Movies and Series pages."]="إظهار وإخفاء وترتيب صفوف صفحتي الأفلام والمسلسلات.";AR["Movies lists"]="قوائم الأفلام";AR["Series lists"]="قوائم المسلسلات";AR["Done"]="تم";AR["Show all and reset order"]="إظهار الكل وإعادة الترتيب";AR["Move mode: Up/Down to move, OK to confirm, Back to cancel"]="وضع التحريك: ▲▼ للتحريك، OK للتأكيد، رجوع للإلغاء";AR["OK on a list name to move it. OK on the tick to show or hide it."]="OK على اسم القائمة لتحريكها. OK على العلامة لإظهارها أو إخفائها.";AR["Top rated"]="الأعلى تقييماً";AR["Recently added"]="أضيف حديثاً";AR["Start of your list"]="بداية قائمتك";AR["\u2665 My favourites"]="\u2665 مفضلتي";
 AR["Mute"]="كتم";AR["Unmute"]="تشغيل الصوت";AR["Sleep"]="مؤقت النوم";AR["Aspect"]="العرض";AR["LIVE"]="مباشر";AR["Source"]="الأصلية";AR["Auto"]="تلقائي";AR["This TV cannot play this video format."]="هذا التلفاز لا يدعم صيغة هذا الفيديو.";
 AR["Aspect ratio"]="نسبة العرض";
 function apply(){var l=lang(),rtl=l==="ar";

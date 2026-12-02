@@ -15,7 +15,8 @@ function clean(title){
   var s=String(title||""),orig=s; /* 0.9.38: never clean a title down to nothing (2012, 1917, Web) */
   s=s.replace(/\[[^\]]*\]|\{[^}]*\}/g," ");
   s=s.replace(/\((?:19|20)\d{2}\)/g," ");
-  s=s.replace(/\b(19|20)\d{2}\b/g," ");
+  /* 0.9.41: only strip plausible release years that are not the first token (keeps 2001: A Space Odyssey, Blade Runner 2049, 1917) */
+  s=s.replace(/(^|[^\w])((?:19|20)\d{2})\b/g,function(m,a,y,off){return (off===0&&a==="")||+y>new Date().getFullYear()+1?m:a+" ";});
   s=s.replace(/(?:(?:^|[\s.\-_])(?:480|576|720|1080|2160|4320)p)\b/gi," ");
   s=s.replace(/[\s.\-_](?:4k|8k|uhd|fhd|hd|sd|hdr10\+?|hdr|sdr|dv|dolby|vision|atmos)(?=[\s.\-_]|$)/gi," ");
   s=s.replace(/[\s.\-_](?:blu[\s.\-_]?ray|bdrip|brrip|web[\s.\-_]?dl|webrip|hdrip|hdtv|dvdrip|dvdscr|r5|cam|ts|telesync|hc|xvid|divx|x264|x265|h\.?264|h\.?265|hevc|avc|aac|ac3|eac3|dts|mp3|10bit|8bit|remux|proper|repack|extended|uncut|directors?[\s.\-_]?cut|imax|open[\s.\-_]?matte|nf|amzn|dsnp|hmax|hulu|atvp)(?=[\s.\-_]|$)/gi," ");
@@ -25,7 +26,13 @@ function clean(title){
   if(!s.trim())s=orig.replace(/\[[^\]]*\]|\{[^}]*\}/g," ");
   return s;
 }
-function yearOf(title){var m=/\b(19|20)\d{2}\b/.exec(String(title||""));return m?+m[0]:0;}
+function yearOf(title){
+  var t=String(title||""),mx=new Date().getFullYear()+1,m=/[\(\[]((?:19|20)\d{2})[\)\]]/.exec(t);
+  if(m&&+m[1]<=mx)return +m[1];
+  var re=/\b((?:19|20)\d{2})\b/g;
+  while((m=re.exec(t))){if(m.index>0&&+m[1]<=mx)return +m[1];}
+  return 0;
+}
 
 function ck(title,type){var y=yearOf(title);return NS+type+":"+clean(title).toLowerCase()+(y?":"+y:"");}
 function cacheGet(title,type){
@@ -156,6 +163,23 @@ function warmPage(items,type){
   });
 }
 
+/* 0.9.42: some titles end up cached without a TMDB id (a failed or empty first
+   search), so their cast never loaded. This looks the id up on its own, tries
+   the title with and without the year, and remembers the answer (a miss for
+   one day) so it costs one small request once. */
+function idOf(title,type,cb){
+  var k=keys();if(!k.tmdb||!title){cb(0);return;}
+  var kind=type==="series"?"tv":"movie",key=NS+"id:"+kind+":"+clean(title).toLowerCase()+":"+yearOf(title);
+  try{var v=localStorage.getItem(key);if(v){var o=JSON.parse(v);if(Date.now()-o.at<(o.id?TTL:24*3600*1000)){cb(o.id||0);return;}}}catch(e){}
+  var q=encodeURIComponent(clean(title)),y=yearOf(title);
+  var base="https://api.themoviedb.org/3/search/"+kind+"?api_key="+encodeURIComponent(k.tmdb)+"&query="+q+"&include_adult=false";
+  function done(id){try{localStorage.setItem(key,JSON.stringify({at:Date.now(),id:id||0}));}catch(e){}cb(id||0);}
+  function first(j){var r=j&&j.results&&j.results[0];return r?r.id:0;}
+  jget(base+(y?(kind==="tv"?"&first_air_date_year=":"&year=")+y:"")).then(function(j){
+    var id=first(j);if(id||!y){done(id);return;}
+    return jget(base).then(function(j2){done(first(j2));});
+  }).catch(function(){cb(0);});
+}
 function castOf(tmdbId,kind,cb){
   var k=keys();if(!k.tmdb||!tmdbId){cb([]);return;}
   var key=NS+"cast:"+kind+":"+tmdbId;
@@ -189,5 +213,5 @@ function personWorks(personId,cb){
     cb(works);
   }).catch(function(){cb(null);});
 }
-window.Meta={clean:clean,yearOf:yearOf,enabled:enabled,keys:keys,cached:cached,warm:warm,warmPage:warmPage,castOf:castOf,personWorks:personWorks,rev:function(){return rev;}};
+window.Meta={clean:clean,yearOf:yearOf,enabled:enabled,keys:keys,cached:cached,warm:warm,warmPage:warmPage,castOf:castOf,idOf:idOf,personWorks:personWorks,rev:function(){return rev;}};
 })();

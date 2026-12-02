@@ -20,9 +20,9 @@ body.rtl .hero .shade{background:linear-gradient(270deg,rgba(12,13,18,0.93) 0%,r
 body.rtl .hero .art{right:auto;left:140px}
 body.rtl .hero .info{left:auto;right:64px}
 body.rtl .det .shade{background:linear-gradient(270deg,rgba(12,13,18,0.92) 20%,rgba(12,13,18,0.25) 75%),linear-gradient(0deg,rgba(12,13,18,0.96) 6%,rgba(12,13,18,0.00) 45%)}
-body.rtl .det .art{left:auto;right:120px}
+body.rtl .det .art{left:120px;right:auto}
 body.rtl .det .txt{left:auto;right:90px}
-body.rtl .det.nobd .art{left:auto;right:1380px}
+body.rtl .det.nobd .art{left:120px;right:auto}
 body.rtl .more h3{margin:0 90px 10px 0}
 
 /* buttons and rows */

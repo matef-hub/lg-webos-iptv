@@ -16,7 +16,7 @@ function get(u,opt,hops,cb){
       var o2=opt;
       if(opt.headers&&np.host!==p.host){
         o2={};for(var ok in opt){if(Object.prototype.hasOwnProperty.call(opt,ok))o2[ok]=opt[ok];}
-        var h2={};for(var hk2 in opt.headers){var lk=hk2.toLowerCase();if(lk==="cookie"||lk==="authorization"||lk==="proxy-authorization")continue;h2[hk2]=opt.headers[hk2];}
+        var h2={};for(var hk2 in opt.headers){var lk=hk2.toLowerCase();if(lk!=="user-agent"&&lk!=="accept"&&lk!=="accept-encoding")continue;h2[hk2]=opt.headers[hk2];}
         o2.headers=h2;
       }
       return get(nu,o2,hops+1,finish);

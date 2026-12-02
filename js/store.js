@@ -1,6 +1,19 @@
 (function(){
 function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
-function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function save(k,v){
+  var s=JSON.stringify(v);
+  try{localStorage.setItem(k,s);return true;}catch(e){}
+  /* 0.9.41: storage full: drop expired/oversized metadata cache (regenerable), retry once, then tell the user */
+  try{
+    var del=[],i,key,n=Date.now();
+    for(i=0;i<localStorage.length;i++){key=localStorage.key(i);if(key&&key.indexOf("meta1:")===0){try{var o=JSON.parse(localStorage.getItem(key));if(!o||n-o.at>7*24*3600*1000)del.push(key);}catch(x){del.push(key);}}}
+    if(!del.length){for(i=0;i<localStorage.length&&del.length<200;i++){key=localStorage.key(i);if(key&&key.indexOf("meta1:")===0)del.push(key);}}
+    del.forEach(function(x){localStorage.removeItem(x);});
+    localStorage.setItem(k,s);return true;
+  }catch(e2){}
+  try{if(window.__storeFull)window.__storeFull();}catch(e3){}
+  return false;
+}
 var S={
   history:function(){var h=load("history",{}),p=S.active()+"|";return Object.keys(h).filter(function(k){return k.indexOf(p)===0;}).map(function(k){return h[k];}).sort(function(a,b){return b.t-a.t;});},
   progressOf:function(it){var h=load("history",{})[S.active()+"|"+it.id];return h?{pos:h.pos||0,dur:h.dur||0}:null;},

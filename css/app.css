@@ -229,17 +229,18 @@ body.rtl #dialog.compact .switch .btn{margin:0 0 10px 10px}
 .btn.danger{background:#d9344a;color:#fff}
 .btn.danger:focus{outline:none;box-shadow:0 0 0 4px #fff}
 
-.det .art{display:block;left:1380px;top:120px;width:360px;height:540px}
+.det .art{display:block;left:1380px;top:100px;width:326px;height:489px}
 .det .bg{filter:brightness(.4)}
 .det.sharp .bg{filter:brightness(.42)}
 .det .shade{background:linear-gradient(90deg,rgba(12,13,18,0.97) 0%,rgba(12,13,18,0.95) 42%,rgba(12,13,18,0.55) 72%,rgba(12,13,18,0.30) 100%),linear-gradient(0deg,rgba(12,13,18,0.97) 10%,rgba(12,13,18,0.00) 55%)}
 .det .txt{left:90px;top:110px;width:1150px}
 .det .plot{max-height:144px;margin-bottom:26px}
-.more{position:absolute;left:0;top:640px;bottom:auto;width:1920px;display:none}
-.more h3{font-size:28px;margin:0 0 10px 90px}
-.mstrip{white-space:nowrap;overflow:hidden;padding:8px 90px 8px 90px;height:296px;font-size:0}
+.more{position:absolute;left:0;top:610px;bottom:auto;width:1920px;display:none}
+.more h3{font-size:28px;margin:0 0 0 90px;height:44px}
+.mstrip{white-space:nowrap;overflow:hidden;padding:32px 90px 32px 90px;height:364px;font-size:0}
 .mstrip .card{display:inline-block;vertical-align:top;margin-right:18px;width:200px;height:300px}
 .mstrip.short .card{width:168px;height:252px}
+.mstrip.xs .card{width:136px;height:204px}
 
 .hero .bg{transition:none}
 .hero .bg.sharp{opacity:.72}
@@ -393,7 +394,6 @@ body.pf-nomotion .lbars i{animation:none}
 .lh2{position:absolute;right:18px;top:24px;color:#ff5c8a;font-size:26px}
 .lrow2.lmore{height:70px;line-height:70px;text-align:center;font-size:24px}
 
-#multi{position:fixed;left:0;top:0;width:1920px;height:1080px;background:#0a0b10;z-index:12}
 .mshd{display:flex;align-items:center;height:90px;padding:24px 40px 0 40px;white-space:normal}
 .mst{font-size:34px;font-weight:700;flex:0 0 auto;margin-right:30px}.msn{font-size:22px;color:#9aa0b4;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:30px}.mshd .btn{flex:0 0 auto}
 .msgrid{padding:0 30px;height:960px}
@@ -447,7 +447,7 @@ body.pf-nomotion .lbars i{animation:none}
 
 /* Right-to-left: side spacing that is written as a physical margin has to
    follow the reading direction, or headings and counts sit against the edge. */
-body.rtl .more h3{margin:0 90px 10px 0}
+body.rtl .more h3{margin:0 90px 0 0}
 body.rtl .row h2 span{margin-left:0;margin-right:12px}
 body.rtl .mshd .mst,body.rtl .mshd .msn{margin-right:0;margin-left:30px}
 body.rtl .det .txt{left:auto;right:90px}
@@ -637,7 +637,7 @@ body.rtl .caststrip>*+*{margin-left:0;margin-right:18px}
 .actor .achar{display:block;font-size:16px;color:#9b93b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .actor.f:focus{outline:none}
 .actor.f:focus img,.actor.f:focus .noph{box-shadow:0 0 0 3px #8b5cf6,0 0 12px #8b5cf688}
-#actorpage{position:fixed;inset:0;background:#0d0b12;z-index:70;padding:36px 60px;overflow-y:auto}
+#actorpage{position:fixed;top:0;right:0;bottom:0;left:0;background:#0d0b12;z-index:15;padding:36px 60px;overflow-y:auto;box-sizing:border-box}
 #actorpage.hidden{display:none}
 .aphead{display:flex;align-items:center;margin-bottom:10px}
 .aphead>*+*{margin-left:30px}
@@ -691,3 +691,8 @@ button,input,select,textarea{font-family:inherit}
 #mbar .mtitle{font-size:34px;font-weight:700;white-space:nowrap;overflow:hidden}
 #mbar .mmeta{font-size:20px;color:#33d6c5;margin:2px 0 10px 0;min-height:24px}
 .cseek:focus #cbar{box-shadow:0 0 0 3px #8d6bff;border-radius:8px}
+
+/* 0.9.41: row count sits at the far end of the title line, other colour */
+.row h2,.gridwrap h2{display:flex;align-items:baseline;justify-content:space-between}
+.row h2 span,.gridwrap h2 span{margin:0;color:#8d6bff;font-size:24px;font-weight:600;flex:0 0 auto}
+body.rtl .row h2 span,body.rtl .gridwrap h2 span{margin:0}
