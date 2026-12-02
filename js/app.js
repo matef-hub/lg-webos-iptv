@@ -138,7 +138,7 @@ return fetch(url,ctl?{signal:ctl.signal}:{}).then(function(r){clearTimeout(t);if
 }
 /* Guide (XMLTV) download for epg.js: browser fetch first; if the guide server blocks it (CORS) or the file is .gz the TV cannot unpack, the helper service fetches and unpacks it. */
 window.EpgFetch=function(url){
-var viaSvc=function(){if(!(svcOK()||andOK()))return Promise.reject(new Error("no helper"));return svcFetch(url,UAS[0],60000).then(function(r){return r.text;});};
+var viaSvc=function(){if(!svcOK())return Promise.reject(new Error("no helper"));return svcFetch(url,UAS[0],60000).then(function(r){return r.text;});};
 return fetchT(url,60000,"keep").then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.arrayBuffer();}).then(bytesToText).then(function(x){if(!/<(tv|\?xml)/i.test(String(x).slice(0,400)))throw new Error("not xmltv");return x;}).catch(viaSvc);
 };
 function bytesToText(buf){
@@ -157,32 +157,6 @@ var UAS=["VLC/3.0.18 LibVLC/3.0.18","IPTVSmartersPro/3.1.5","okhttp/4.9.3"];
 function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
 function mask(u){u=String(u||"");return u.length<=4?u.replace(/./g,"*")+" ("+u.length+" chars)":u.slice(0,2)+"***"+u.slice(-2)+" ("+u.length+" chars)";}
 function svcOK(){return typeof window.PalmServiceBridge!=="undefined";}
-/* ---- Android WebView bridge (MimoNative): same role as the luna helper on webOS ---- */
-var andSeq=0;
-function andOK(){return typeof window.MimoNative!=="undefined";}
-function andRead(id,off){return new Promise(function(res,rej){var s;try{s=window.MimoNative.read(id,off);}catch(e){return rej(e);}res(s||"");});}
-function andFetch(url,ua,ms){
-return new Promise(function(res,rej){
-var cb="__andcb"+(++andSeq);
-window[cb]=function(j){
-window[cb]=null;
-var m;try{m=JSON.parse(j);}catch(e){return rej(new Error("helper bad reply"));}
-if(m.error)return rej(new Error(String(m.error)));
-var parts=[],off=0,chunk=m.chunk||200000;
-var next=function(){
-if(off>=m.len)return Promise.resolve();
-return andRead(m.id,off).then(function(b64){parts.push(b64);off+=chunk;return next();});
-};
-next().then(function(){
-var buf=Subs.b64ToBuf(parts.join(""));
-return bytesToText(new Uint8Array(buf)).then(function(text){
-res({status:m.status,type:m.type||"",bytes:m.len,text:text,head:text.replace(/\s+/g," ").trim().slice(0,70),finalUrl:m.finalUrl||url,via:ua,_buf:buf});
-});
-},rej);
-};
-try{window.MimoNative.fetch(cb,String(url),ua?String(ua):"",ms||15000);}catch(e){window[cb]=null;rej(e);}
-});
-}
 function luna(method,params,ms){
 return new Promise(function(res,rej){
 var done=false,t=setTimeout(function(){if(!done){done=true;rej(new Error("helper timeout"));}},ms||18000);
@@ -199,7 +173,6 @@ b.call("luna://io.byoplayer.tv.service/"+method,JSON.stringify(params));
 });
 }
 function svcFetch(url,ua,ms){
-if(andOK())return andFetch(url,ua,ms);
 return luna("fetch",{url:url,ua:ua,timeout:ms||15000},(ms||15000)+4000).then(function(m){
 var parts=[],off=0,chunk=m.chunk||200000;
 var next=function(){
@@ -224,7 +197,7 @@ return {status:r.status,type:type,bytes:buf.byteLength,text:text,head:text.repla
 function getDiag(url,ms,uaCount){
 return browserDiag(url,ms).then(function(d){return {d:d};},function(e){return {e:e};}).then(function(r){
 if(r.d&&r.d.status<400)return r.d;
-if(!svcOK()&&!andOK()){
+if(!svcOK()){
 if(r.d)throw new Error("Server answered HTTP "+r.d.status+" (wrong login, expired account, or blocked).");
 throw r.e;
 }
@@ -1029,13 +1002,6 @@ cycle(pc,"Focused card zoom",onoff,pr.perfZoom||"on",function(v){Store.setPref("
 cycle(pc,"Smooth motion",onoff,pr.perfMotion||"on",function(v){Store.setPref("perfMotion",v);applyPerf();});
 cycle(pc,"Scrolling",[["slow","Slower"],["normal","Normal"]],pr.scrollSpeed||"slow",function(v){Store.setPref("scrollSpeed",v);});
 pc.appendChild(el("p","ssub","Cinematic backgrounds are not offered: your provider list does not include landscape artwork we can rely on."));
-if(window.MIMO_SHELL){
-var gc=setCard(pane,"Green bands or flicker (Windows)","Green strips at the top or bottom edge, flicker or black bars come from the graphics driver, not from the app. Turning hardware acceleration off fixes it on most machines and costs a little speed. The app restarts when you change this.");
-var off=window.MIMO_SHELL.gpu==="off";
-gc.appendChild(el("p","ssub","Hardware acceleration is "+(off?"off":"on")+" right now."));
-sbtn(gc,off?"Turn hardware acceleration back on (restarts)":"Turn hardware acceleration off (restarts)",function(){window.MIMO_SHELL.setGpu(off?"on":"off");},"primary");
-gc.appendChild(el("p","ssub","The same switch is in the window menu under View."));
-}
 } else if(sec==="playback"){
 pane.appendChild(el("h2","","Playback"));
 var ap=setCard(pane,"Autoplay next episode","When an episode ends, the next one starts after 5 seconds with a countdown you can cancel.");
@@ -1837,7 +1803,7 @@ function showDialog(build,cls){
 var d=$("dialog");d.textContent="";d.className=cls||"";build(d);d.classList.remove("hidden");
 var f=Nav.focusables()[0];if(f)f.focus({preventScroll:true});
 }
-function exitApp(){if(window.webOS&&webOS.platformBack)webOS.platformBack();else if(andOK())window.MimoNative.exit();else window.close();}
+function exitApp(){if(window.webOS&&webOS.platformBack)webOS.platformBack();else window.close();}
 window.__noPicker=function(){setStatus("This device has no file picker. Add a playlist link instead.");};
 function confirmExit(){
 showDialog(function(d){
@@ -2481,7 +2447,6 @@ var key=(Store.prefs().subdlKey||"").trim();
 return {key:key,
 text:function(u){return svcOK()?svcFetch(u,"Mimo-IPTV/0.7",15000).then(function(r){if(r.status>=400)throw new Error("HTTP "+r.status);return r.text;}):fetch(u).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.text();});},
 bin:function(u){
-if(andOK())return andFetch(u,"Mimo-IPTV/0.7",20000).then(function(r){if(r.status>=400)throw new Error("Subtitle server answered "+r.status);return r._buf;});
 if(!svcOK())return fetch(u).then(function(r){if(!r.ok)throw new Error("Subtitle server answered "+r.status);return r.arrayBuffer();});
 return luna("subfetch",{url:u,timeout:20000},26000).then(function(m){
 var parts=[],off=0,chunk=m.chunk||200000;
