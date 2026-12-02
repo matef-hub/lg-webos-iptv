@@ -255,6 +255,8 @@ return out;
 }
 /* The wait guard lives in memory only: a new app start or a new install never inherits it. It applies only after a real failed try in this session. */
 var G={last:0,sig:""},inflightX={};
+/* 0.9.44: a load that was replaced (switched source) must not write into the data of the source now on screen */
+function notActive(src){var a=activeSource();return !!(src&&src.id&&(!a||a.id!==src.id));}
 function loadXtream(src,probe){
 var key=(probe?"p|":"f|")+String(src.server)+"|"+src.user+"|"+src.pass;
 if(inflightX[key])return inflightX[key];
@@ -314,6 +316,7 @@ if(true||limited||!proven)return Promise.resolve(false);
 var u=proven+"/get.php?username="+encodeURIComponent(src.user)+"&password="+encodeURIComponent(src.pass)+"&type=m3u_plus&output=ts";
 return sleep(800).then(function(){return getDiag(u,20000,1);}).then(function(d){
 var items=Parse.parseM3U(d.text);
+if(notActive(src))return false;
 if(items.length){var sk=loadSink||st.data;items.forEach(function(it){sk[it.type].push(it);});return true;}
 tried.push(maskUrl(u)+"  ->  "+diagText(d));return false;
 },function(e){note(u,e);return false;});
@@ -342,6 +345,7 @@ var seq=["get_live_categories","get_live_streams","get_vod_categories","get_vod_
 /* 0.9.43: two requests at a time (was one by one), results kept in order */
 var lane=function(){if(k>=seq.length)return Promise.resolve();var i=k++;return api(seq[i]).then(function(x){res[i]=x;return lane();});};
 return Promise.all([lane(),lane()]).then(function(){
+if(notActive(src))return;
 var sk=loadSink||st.data;
 sk.live=Parse.mapXtream(src,"live",res[0],res[1]);
 sk.movies=Parse.mapXtream(src,"movies",res[2],res[3]);
@@ -375,7 +379,7 @@ out[t]=l;
 });
 st.data=out;
 }
-var srcCache={},loadSink=null; /* 0.9.41: background refresh collects into loadSink so the on-screen data is never emptied mid-load */
+var srcCache={},loadSink=null,loadTok=0; /* 0.9.41: background refresh collects into loadSink so the on-screen data is never emptied mid-load */
 function catTtlMs(){var h=+Store.prefs().catTtlH;return (h===6||h===12||h===24)?h*3600000:12*3600000;}
 /* 0.9.41: swap refreshed catalog data in without disturbing what the user is
 doing. No re-render while the player, a dialog or the search page is open;
@@ -415,6 +419,7 @@ res();
 });
 });
 }
+var tok=++loadTok;
 if(!bg){st.loaded=false;st.lastError="";st.view="rows";render();
 setStatus("Loading "+src.name+"...");}
 if(bg)loadSink={live:[],movies:[],series:[]};
@@ -426,6 +431,7 @@ setStatus("");render();focusHero();return Promise.resolve();
 var p;
 if(src.kind==="stalker"){
 p=Stalker.load(src).then(function(r){
+if(tok!==loadTok||notActive(src))return;
 var sk=loadSink||st.data;
 r.items.forEach(function(i){sk.live.push(i);});
 (r.movies||[]).forEach(function(i){sk.movies.push(i);});
@@ -440,6 +446,7 @@ var items=Parse.parseM3U(text);
 if(!items.length){rej(new Error("No channels found in "+(src.fileName||"that file")+"."));return;}
 if(items.length===1&&items[0]._single){rej(new Error("That file is a single stream, not a channel list."));return;}
 if(items.epgUrl)Store.setPref("epg."+src.id,items.epgUrl);
+if(tok!==loadTok||notActive(src)){res();return;}
 var sk=loadSink||st.data;
 items.forEach(function(i){sk[i.type].push(i);});
 res();
@@ -454,6 +461,7 @@ var viaM3U=function(){return getDiag(src.url).then(function(d){
 var items=Parse.parseM3U(d.text);
 if(!items.length) throw new Error("No channels found. "+explainBad(d,"playlist"));
 if(items.epgUrl)Store.setPref("epg."+src.id,items.epgUrl);
+if(tok!==loadTok||notActive(src))return;
 var sk=loadSink||st.data;items.forEach(function(i){if(i._single)i.url=src.url;sk[i.type].push(i);});
 });};
 if(xs){ /* provider link with username/password: use the Xtream API, it is more reliable */
@@ -464,6 +472,7 @@ return viaM3U().catch(function(e2){throw new Error(e1.message);});
 } else p=viaM3U();
 } else p=loadXtream(src);
 return p.then(function(){
+if(tok!==loadTok||notActive(src)){if(bg&&tok===loadTok)loadSink=null;return;}
 var fresh=bg?loadSink:st.data;
 loadSink=null;
 _rowCache={};st.raw={live:fresh.live,movies:fresh.movies,series:fresh.series};srcCache[src.id]={raw:st.raw,at:Date.now(),sig:JSON.stringify(src)};applyPrefs();
@@ -476,6 +485,7 @@ if(src.kind==="stalker"&&!d.movies.length&&!d.series.length)st.tab="live";
 setStatus("");
 render();focusHero();
 }).catch(function(e){
+if(tok!==loadTok||notActive(src)){if(bg&&tok===loadTok)loadSink=null;return;}
 if(bg){loadSink=null;setStatus("");return;}
 var m=(e&&e.name==="AbortError")?"Timed out after 40 seconds. The server is slow or blocked.":(e&&(e.message||e.final))||"Unknown error ("+String(e)+").";
 if(/^(Failed to fetch|NetworkError|Load failed|TypeError)/i.test(m)) m="Could not reach the server. Either the address is wrong, the TV is offline, or the provider blocks requests from apps (browser CORS block). Check the address first.";
@@ -2338,6 +2348,87 @@ else{audioScreen(it,"Live recitation");osd(cleanName(it.name)+"   (Up/Down: stat
 Store.touch(it);
 showCtl("c_pp");
 }
+/* ---------- live auto-reconnect (0.9.44) ----------
+A live stream that stops, stalls or drops is restarted from scratch with a growing
+pause (1, 2, 4, 8, then every 10 s) for as long as the player stays open. Each restart
+destroys the old hls.js instance first, so nothing piles up in memory. */
+var LR={t:0,wd:0,n:0,last:-1,still:0,moving:0,ok:0};
+function lrStop(){clearTimeout(LR.t);clearInterval(LR.wd);LR.t=0;LR.wd=0;}
+function lrReset(){LR.n=0;LR.last=-1;LR.still=0;LR.moving=0;LR.ok=0;}
+function lrSchedule(){
+var pl=$("player");
+if(!player.live||!player.items||LR.t||!pl||pl.classList.contains("hidden"))return;
+LR.moving=0;var n=LR.n++,d=navigator.onLine===false?3000:(n<4?1000<<n:10000);
+osd(n<1?"Connection lost. Reconnecting...":"Reconnecting... (attempt "+(n+1)+")",true);
+LR.t=setTimeout(function(){LR.t=0;lrRestart();},d);
+}
+function lrRestart(){
+var it=player.items&&player.items[player.idx],v=$("video"),pl=$("player");
+if(!it||!player.live||!v||!pl||pl.classList.contains("hidden"))return;
+var go=function(){
+if(!player.live||player.items[player.idx]!==it||pl.classList.contains("hidden"))return;
+try{
+var url=it.url;
+if(player.hls){Tracks.end();try{player.hls.destroy();}catch(e){}player.hls=null;}
+try{v.pause();}catch(e){}
+if(player.isHls&&!player.fellBack&&window.Hls&&Hls.isSupported()&&(Store.prefs().engine||"hlsjs")!=="native"){
+v.removeAttribute("src");try{v.load();}catch(e){}
+startHls(it,url,v);
+} else {v.removeAttribute("src");try{v.load();}catch(e){}v.src=url;}
+Tracks.begin(v,player.hls,it,function(){if(!$("tracks").classList.contains("hidden"))renderTracks(true);});
+LR.last=-1;LR.still=0;
+var q=v.play();if(q&&q.catch)q.catch(function(){});
+}catch(e){lrSchedule();}
+};
+/* portal links are signed and expire, so ask the portal for a fresh one */
+if(it._sk&&window.Stalker&&Stalker.resolveUrl){Stalker.resolveUrl(it).then(function(u){if(u)it.url=u;go();},function(){go();});}
+else go();
+}
+function lrWatch(){
+var v=$("video");
+if(!player.live||!v||document.hidden||LR.t)return;
+if(v.paused){LR.last=-1;LR.still=0;return;}
+var c=v.currentTime;
+if(LR.last>=0&&Math.abs(c-LR.last)<0.05){
+if(++LR.still>=(LR.n?3:5)){LR.still=0;lrSchedule();}
+}else if(LR.last>=0&&c>LR.last+0.05){
+LR.still=0;LR.ok=1;
+if(++LR.moving>=3&&LR.n){LR.n=0;try{osd(cleanName(player.items[player.idx].name));}catch(e){}}
+}
+LR.last=c;
+}
+function lrBegin(v){
+lrStop();lrReset();
+LR.wd=setInterval(lrWatch,2000);
+if(!v._lr){v._lr=1;
+v.addEventListener("ended",function(){if(player.live)lrSchedule();});
+v.addEventListener("playing",function(){LR.still=0;});
+window.addEventListener("online",function(){if(player.live&&LR.t){clearTimeout(LR.t);LR.t=0;lrRestart();}});
+}
+}
+/* hls.js player for play() and for lrRestart() */
+function startHls(it,url,v){
+var h=new Hls({capLevelToPlayerSize:true,startLevel:0,maxBufferLength:8,maxMaxBufferLength:12,backBufferLength:10});
+player.hls=h;player.rec=0;
+h.on(Hls.Events.FRAG_LOADED,function(){player.rec=0;}); /* 0.9.38: healthy stream resets the recovery budget */
+h.loadSource(url);h.attachMedia(v);
+h.on(Hls.Events.ERROR,function(_,d){
+if(player.hls!==h||!d.fatal)return;
+/* standard hls.js recovery first (twice at most), then live restart or the TV player */
+if((player.rec||0)<2){
+if(d.type===Hls.ErrorTypes.NETWORK_ERROR){player.rec=(player.rec||0)+1;try{h.startLoad();return;}catch(e){}}
+else if(d.type===Hls.ErrorTypes.MEDIA_ERROR){player.rec=(player.rec||0)+1;try{h.recoverMediaError();return;}catch(e){}}
+}
+/* a live stream that played before keeps reconnecting instead of giving up */
+if(player.live&&LR.ok){lrSchedule();return;}
+if(!player.fellBack){ // hls.js could not play it: try the TV's built-in player once
+player.fellBack=true;try{h.destroy();}catch(e){}player.hls=null;Tracks.end();
+v.src=url;Tracks.begin(v,null,it,function(){if(!$("tracks").classList.contains("hidden"))renderTracks(true);});
+var q=v.play();if(q&&q.catch)q.catch(function(){});osd(it.name+"   (using the TV's built-in player)");
+} else if(player.live)lrSchedule();
+else osd("Cannot play this stream ("+d.type+")",true);
+});
+}
 /* ---------- play ---------- */
 function play(items,idx){
 if(idx<0||!items[idx])return;
@@ -2354,7 +2445,7 @@ player.items=items;player.idx=idx;
 var it=items[idx],v=$("video");
 $("player").classList.remove("hidden");
 applyAspect();try{v.playbackRate=1;}catch(e){}
-player.live=(it.type==="live");
+player.live=(it.type==="live");if(player.live)lrBegin(v);
 osd(cleanName(it.name)+(player.live?(items.length>1?"   (Up/Down: channel, Info: audio and subtitles)":"   (Info: audio and subtitles)"):"   (Up: audio and subtitles)"));
 var url=it.url,isHls=/\.m3u8(\?|$)/i.test(url),eng=Store.prefs().engine||"hlsjs";
 player.isHls=isHls;player.fellBack=false;
@@ -2368,21 +2459,7 @@ if(!player._hlsFail){ensureHls(function(){player._hlsFail=!window.Hls;play(items
 eng="native";
 }
 if(isHls&&eng!=="native"&&Hls.isSupported()){
-player.hls=new Hls({capLevelToPlayerSize:true,startLevel:0,maxBufferLength:8,maxMaxBufferLength:12,backBufferLength:10});player.rec=0;player.hls.on(Hls.Events.FRAG_LOADED,function(){player.rec=0;}); /* 0.9.38: healthy stream resets the recovery budget */
-player.hls.loadSource(url);player.hls.attachMedia(v);
-player.hls.on(Hls.Events.ERROR,function(_,d){
-if(!d.fatal)return;
-/* standard hls.js recovery first (twice at most), then the TV player */
-if(player.hls&&(player.rec||0)<2){
-if(d.type===Hls.ErrorTypes.NETWORK_ERROR){player.rec=(player.rec||0)+1;try{player.hls.startLoad();return;}catch(e){}}
-else if(d.type===Hls.ErrorTypes.MEDIA_ERROR){player.rec=(player.rec||0)+1;try{player.hls.recoverMediaError();return;}catch(e){}}
-}
-if(!player.fellBack&&player.hls){ // hls.js could not play it: try the TV's built-in player once
-player.fellBack=true;try{player.hls.destroy();}catch(e){}player.hls=null;Tracks.end();
-v.src=url;Tracks.begin(v,null,it,function(){if(!$("tracks").classList.contains("hidden"))renderTracks(true);});
-var q=v.play();if(q&&q.catch)q.catch(function(){});osd(it.name+"   (using the TV's built-in player)");
-} else osd("Cannot play this stream ("+d.type+")",true);
-});
+startHls(it,url,v);
 } else v.src=url;
 Tracks.begin(v,player.hls,it,function(){if(!$("tracks").classList.contains("hidden"))renderTracks(true);});
 if(!player.live)Store.touch(it); /* 0.9.38: zapping live channels must not wipe Continue watching */
@@ -2407,7 +2484,7 @@ var vv=$("video");
 if(vv&&vv.readyState<2)osd(I18N.t("This episode is not answering yet. Press Back and open it again."),true);
 },15000);
 }
-v.onerror=function(){clearTimeout(player.loadT);var ec=v.error&&v.error.code;osd(I18N.t(ec===4||ec===3?"This TV cannot play this video format.":"Cannot play this stream."),true);};
+v.onerror=function(){clearTimeout(player.loadT);var ec=v.error&&v.error.code;if(player.live&&(LR.ok||ec!==4)){lrSchedule();return;}osd(I18N.t(ec===4||ec===3?"This TV cannot play this video format.":"Cannot play this stream."),true);};
 }
 function saveProgress(){
 var it=player.items[player.idx],v=$("video");
@@ -2420,7 +2497,7 @@ if(!it||player.live||!isFinite(v.duration)||v.duration<=0||v.currentTime<1)retur
 var pos=v.currentTime>v.duration-30?0:v.currentTime;
 Store.touch(it,pos,v.duration);
 }
-function stopMedia(){scrubEnd();stopAudio();hideAudioScreen();if(player)player.audio=false;var v=$("video");clearInterval(player.progT);try{saveProgress();}catch(e){}Tracks.end();closeTracks();if(player.hls){try{player.hls.destroy();}catch(e){}player.hls=null;}try{v.pause();}catch(e){}v.removeAttribute("src");try{v.load();}catch(e){}}
+function stopMedia(){lrStop();scrubEnd();stopAudio();hideAudioScreen();if(player)player.audio=false;var v=$("video");clearInterval(player.progT);try{saveProgress();}catch(e){}Tracks.end();closeTracks();if(player.hls){try{player.hls.destroy();}catch(e){}player.hls=null;}try{v.pause();}catch(e){}v.removeAttribute("src");try{v.load();}catch(e){}}
 document.addEventListener("visibilitychange",function(){
 /* 0.9.41: Home pressed during playback: pause and stop fetching segments so the hidden app does not keep downloading */
 var pl=$("player");if(!pl||pl.classList.contains("hidden"))return;var v=$("video");
