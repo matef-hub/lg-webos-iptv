@@ -393,7 +393,6 @@ body.pf-nomotion .lbars i{animation:none}
 .lh2{position:absolute;right:18px;top:24px;color:#ff5c8a;font-size:26px}
 .lrow2.lmore{height:70px;line-height:70px;text-align:center;font-size:24px}
 
-#multi{position:fixed;left:0;top:0;width:1920px;height:1080px;background:#0a0b10;z-index:12}
 .mshd{display:flex;align-items:center;height:90px;padding:24px 40px 0 40px;white-space:normal}
 .mst{font-size:34px;font-weight:700;flex:0 0 auto;margin-right:30px}.msn{font-size:22px;color:#9aa0b4;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:30px}.mshd .btn{flex:0 0 auto}
 .msgrid{padding:0 30px;height:960px}
@@ -637,7 +636,7 @@ body.rtl .caststrip>*+*{margin-left:0;margin-right:18px}
 .actor .achar{display:block;font-size:16px;color:#9b93b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .actor.f:focus{outline:none}
 .actor.f:focus img,.actor.f:focus .noph{box-shadow:0 0 0 3px #8b5cf6,0 0 12px #8b5cf688}
-#actorpage{position:fixed;inset:0;background:#0d0b12;z-index:70;padding:36px 60px;overflow-y:auto}
+#actorpage{position:fixed;top:0;right:0;bottom:0;left:0;background:#0d0b12;z-index:15;padding:36px 60px;overflow-y:auto;box-sizing:border-box}
 #actorpage.hidden{display:none}
 .aphead{display:flex;align-items:center;margin-bottom:10px}
 .aphead>*+*{margin-left:30px}
