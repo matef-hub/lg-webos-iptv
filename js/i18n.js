@@ -155,7 +155,7 @@ var AR2={
 "Off. Hides categories and titles with adult words in the name.":"مغلق. يخفي التصنيفات والعناوين التي تحتوي كلمات للبالغين.",
 "On":"مفتوح","Open Free channels":"فتح القنوات المجانية",
 "Paste or type the SubDL key":"الصق أو اكتب مفتاح SubDL",
-"Reload":"إعادة التحميل","Reload now":"إعادة التحميل الآن",
+"Reload":"إعادة التحميل","Reload now":"إعادة التحميل الآن","Auto-refresh":"التحديث التلقائي","Every 6 hours":"كل 6 ساعات","Every 12 hours":"كل 12 ساعة","Every 24 hours":"كل 24 ساعة","Updated":"تم التحديث","h ago":" س","Updated less than an hour ago.":"تم التحديث قبل أقل من ساعة.","Refreshing in the background...":"جارٍ التحديث في الخلفية...",
 "Return to the TV home screen.":"العودة إلى شاشة التلفاز الرئيسية.",
 "Server, port, username and password from your provider.":"السيرفر والمنفذ واسم المستخدم وكلمة المرور من مزوّدك.",
 "Sort titles":"ترتيب العناوين","Speed and looks":"السرعة والمظهر",
