@@ -611,11 +611,7 @@ body.rtl .sedge.l .sg:after{transform:rotate(45deg);margin:-13px 0 0 -15px}
 .row h2 span{font-size:25px;color:#8d94ab;font-weight:400}
 .sres .row h2{font-size:32px}
 
-/* ---- 0.9.30: fullscreen in the top bar, close button at the top right ---- */
-#navfs{position:absolute;right:320px;top:36px;width:52px;height:52px;padding:0;border-radius:26px;border:0;background:#191c28;color:#dfe4f2;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:7}
-#navfs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#navfs:hover{background:#2a2f42;color:#fff}
-#navfs:focus{outline:none;box-shadow:0 0 0 4px #8d6bff;background:#2a2f42;color:#fff}
+/* ---- close button at the top right ---- */
 #player>#m_close{position:absolute;right:22px;top:18px;z-index:12;width:64px;height:64px;border-radius:50%;border:0;background:rgba(20,22,30,0.72);color:#fff;font-size:30px;line-height:1;cursor:pointer;display:none}
 #player>#m_close:hover{background:rgba(60,64,80,0.92)}
 #mbar.on~#m_close,#player:hover>#m_close{display:block}
