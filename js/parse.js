@@ -4,7 +4,7 @@ function classify(group,url,name){
   var u=(url||"").toLowerCase(), g=(group||"").toLowerCase();
   if(/\/movie\//.test(u)) return "movies";
   if(/\/series\//.test(u)) return "series";
-  if(/\.(m3u8|ts)(\?|$)/.test(u)) return "live"; /* 0.9.38: a stream URL stays live even in a VOD-named group */
+  if(/\.m3u8(\?|$)/.test(u)||(/\.ts(\?|$)/.test(u)&&!/\b(19|20)\d{2}\b|\bs\d{1,2}\s*e\d{1,3}\b/i.test(name||""))) return "live"; /* 0.9.38: a stream URL stays live even in a VOD-named group */
   if(/\b(movie|movies|film|films|vod|cinema)\b/.test(g)) return "movies";
   if(/\b(series|show|shows|tv shows|episodes)\b/.test(g)) return "series";
   if(/\.(mp4|mkv|avi)(\?|$)/.test(u)) return "movies";
