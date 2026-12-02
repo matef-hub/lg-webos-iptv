@@ -1,4 +1,4 @@
-/* Mimo IPTV - mouse control bar.
+/* oTTo - mouse control bar.
    A desktop-only convenience: on any platform, moving a mouse over the picture
    brings up a control bar with play/pause, seek, volume, quality, audio and
    subtitles, aspect and fullscreen. It never takes keyboard focus, so remote

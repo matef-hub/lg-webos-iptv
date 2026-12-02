@@ -24,8 +24,8 @@ function activeSource(){var id=Store.active();if(id==="free")return FREE_SRC;ret
 /* ---------- playlist files kept on the device ---------- */
 window.__storeFull=function(){try{setStatus("Storage is full: could not save. Clear data in Settings.");}catch(e){}};
 var _libQ={},_libFail={};
-/* hls.js (624K) and qr.js (57K) are not parsed at startup. They preload when
-the UI is idle, and the first use awaits them if it beats the preload. */
+/* hls.js (624K) and qr.js (57K) load only on first use: hls.js when an HLS
+stream starts, qr.js when a QR screen opens. Nothing is preloaded. */
 function loadLib(src,test,cb){
 if(test()){if(cb)cb();return;}
 if(_libQ[src]){_libQ[src].push(cb);return;}
@@ -138,7 +138,7 @@ return fetch(url,ctl?{signal:ctl.signal}:{}).then(function(r){clearTimeout(t);if
 }
 /* Guide (XMLTV) download for epg.js: browser fetch first; if the guide server blocks it (CORS) or the file is .gz the TV cannot unpack, the helper service fetches and unpacks it. */
 window.EpgFetch=function(url){
-var viaSvc=function(){if(!(svcOK()||andOK()))return Promise.reject(new Error("no helper"));return svcFetch(url,UAS[0],60000).then(function(r){return r.text;});};
+var viaSvc=function(){if(!svcOK())return Promise.reject(new Error("no helper"));return svcFetch(url,UAS[0],60000).then(function(r){return r.text;});};
 return fetchT(url,60000,"keep").then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.arrayBuffer();}).then(bytesToText).then(function(x){if(!/<(tv|\?xml)/i.test(String(x).slice(0,400)))throw new Error("not xmltv");return x;}).catch(viaSvc);
 };
 function bytesToText(buf){
@@ -157,32 +157,6 @@ var UAS=["VLC/3.0.18 LibVLC/3.0.18","IPTVSmartersPro/3.1.5","okhttp/4.9.3"];
 function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
 function mask(u){u=String(u||"");return u.length<=4?u.replace(/./g,"*")+" ("+u.length+" chars)":u.slice(0,2)+"***"+u.slice(-2)+" ("+u.length+" chars)";}
 function svcOK(){return typeof window.PalmServiceBridge!=="undefined";}
-/* ---- Android WebView bridge (MimoNative): same role as the luna helper on webOS ---- */
-var andSeq=0;
-function andOK(){return typeof window.MimoNative!=="undefined";}
-function andRead(id,off){return new Promise(function(res,rej){var s;try{s=window.MimoNative.read(id,off);}catch(e){return rej(e);}res(s||"");});}
-function andFetch(url,ua,ms){
-return new Promise(function(res,rej){
-var cb="__andcb"+(++andSeq);
-window[cb]=function(j){
-window[cb]=null;
-var m;try{m=JSON.parse(j);}catch(e){return rej(new Error("helper bad reply"));}
-if(m.error)return rej(new Error(String(m.error)));
-var parts=[],off=0,chunk=m.chunk||200000;
-var next=function(){
-if(off>=m.len)return Promise.resolve();
-return andRead(m.id,off).then(function(b64){parts.push(b64);off+=chunk;return next();});
-};
-next().then(function(){
-var buf=Subs.b64ToBuf(parts.join(""));
-return bytesToText(new Uint8Array(buf)).then(function(text){
-res({status:m.status,type:m.type||"",bytes:m.len,text:text,head:text.replace(/\s+/g," ").trim().slice(0,70),finalUrl:m.finalUrl||url,via:ua,_buf:buf});
-});
-},rej);
-};
-try{window.MimoNative.fetch(cb,String(url),ua?String(ua):"",ms||15000);}catch(e){window[cb]=null;rej(e);}
-});
-}
 function luna(method,params,ms){
 return new Promise(function(res,rej){
 var done=false,t=setTimeout(function(){if(!done){done=true;rej(new Error("helper timeout"));}},ms||18000);
@@ -199,7 +173,6 @@ b.call("luna://io.byoplayer.tv.service/"+method,JSON.stringify(params));
 });
 }
 function svcFetch(url,ua,ms){
-if(andOK())return andFetch(url,ua,ms);
 return luna("fetch",{url:url,ua:ua,timeout:ms||15000},(ms||15000)+4000).then(function(m){
 var parts=[],off=0,chunk=m.chunk||200000;
 var next=function(){
@@ -224,7 +197,7 @@ return {status:r.status,type:type,bytes:buf.byteLength,text:text,head:text.repla
 function getDiag(url,ms,uaCount){
 return browserDiag(url,ms).then(function(d){return {d:d};},function(e){return {e:e};}).then(function(r){
 if(r.d&&r.d.status<400)return r.d;
-if(!svcOK()&&!andOK()){
+if(!svcOK()){
 if(r.d)throw new Error("Server answered HTTP "+r.d.status+" (wrong login, expired account, or blocked).");
 throw r.e;
 }
@@ -366,8 +339,9 @@ if(probe)return r;
 if(info.user_info.status&&!/active/i.test(info.user_info.status)) throw {final:"Account status is "+info.user_info.status+"."};
 var api=function(a){return getDiag(Parse.xtreamApi(src,a),30000,1).then(function(d){try{return JSON.parse(d.text);}catch(e){return null;}}).catch(function(){return null;});};
 var seq=["get_live_categories","get_live_streams","get_vod_categories","get_vod_streams","get_series_categories","get_series"],res=[],k=0;
-var nxt=function(){if(k>=seq.length)return Promise.resolve();var a=seq[k++];return api(a).then(function(x){res.push(x);return nxt();});};
-return nxt().then(function(){
+/* 0.9.43: two requests at a time (was one by one), results kept in order */
+var lane=function(){if(k>=seq.length)return Promise.resolve();var i=k++;return api(seq[i]).then(function(x){res[i]=x;return lane();});};
+return Promise.all([lane(),lane()]).then(function(){
 var sk=loadSink||st.data;
 sk.live=Parse.mapXtream(src,"live",res[0],res[1]);
 sk.movies=Parse.mapXtream(src,"movies",res[2],res[3]);
@@ -724,6 +698,7 @@ b.onclick=function(){rememberFocus();openItem(it,list);};
 return b;
 }
 var IQ={pending:[],active:[],max:8};
+function imgMax(){return document.body.classList.contains("pf-light")?4:8;} /* 0.9.43: fewer parallel decodes in Light mode */
 function imgPri(c){
 /* 0.9.39: cards on overlays (actor page, dialogs) are measured against their own
 scroller; #content's scroll position is meaningless for them and used to
@@ -743,7 +718,7 @@ if(!document.body.contains(c)){try{c._img.removeAttribute("src");}catch(e){}imgD
 /* abort a far-away load only when closer cards are waiting, then re-queue it so it is never lost */
 if(c._img.src&&!c._img.complete&&imgPri(c)>5000&&IQ.pending.length&&$("content").contains(c)){try{c._img.removeAttribute("src");}catch(e){}var i=IQ.active.indexOf(c);if(i>=0)IQ.active.splice(i,1);clearTimeout(c._qt);queueImg(c);}
 });
-while(IQ.active.length<IQ.max&&IQ.pending.length){
+while(IQ.active.length<imgMax()&&IQ.pending.length){
 var bi=0,bp=1e9;
 for(var i=0;i<IQ.pending.length;i++){var p=imgPri(IQ.pending[i]);if(p<bp){bp=p;bi=i;}}
 var c=IQ.pending.splice(bi,1)[0];
@@ -771,6 +746,11 @@ c._img.src=c._src;
 }
 }
 function sLeft(strip){var l=strip.scrollLeft;return l<0?strip.scrollWidth-strip.clientWidth+l:l;}
+/* 0.9.43: distance scrolled from the start of the row in reading direction
+(works for both RTL and LTR; the old arrows bounced between two spots in RTL) */
+function sRtl(strip){try{return getComputedStyle(strip).direction==="rtl";}catch(e){return false;}}
+function sProg(strip){var l=strip.scrollLeft;return Math.max(0,sRtl(strip)?-l:l);}
+function sProgSet(strip,p){strip.scrollLeft=sRtl(strip)?-p:p;}
 function sLeftSet(strip,v){var m=strip.scrollWidth-strip.clientWidth;strip.scrollLeft=(window.I18N&&I18N.isRTL())?v-m:v;}
 function lazyLoad(strip,reach){
 var lim=Math.max(strip.clientWidth||1920,1920)+(reach||0)+sLeft(strip);
@@ -798,12 +778,16 @@ eR.appendChild(el("span","sg",""));eL.appendChild(el("span","sg",""));
 eR.title=I18N.t("More");eR.setAttribute("aria-label",I18N.t("More"));
 eL.title=I18N.t("Back");eL.setAttribute("aria-label",I18N.t("Back"));
 var upd=function(){
-var max=s.scrollWidth-s.clientWidth,l=sLeft(s);
+var max=s.scrollWidth-s.clientWidth,l=sProg(s);
 eR.classList.toggle("on",max>16&&l<max-16);
 eL.classList.toggle("on",max>16&&l>16);
 };
-eR.onclick=function(){sLeftSet(s,Math.min(sLeft(s)+Math.round(s.clientWidth*0.8),s.scrollWidth-s.clientWidth));upd();};
-eL.onclick=function(){sLeftSet(s,Math.max(0,sLeft(s)-Math.round(s.clientWidth*0.8)));upd();};
+/* 0.9.43: when the arrow reaches the end of the row it hides; keep focus on the
+last (or first) card of this row so the next press stops there instead of
+jumping to another row */
+var endFocus=function(btn,last){if(btn.classList.contains("on"))return;var cs=s.querySelectorAll(".card.f");var t=cs[last?cs.length-1:0];if(t){try{t.focus({preventScroll:true});}catch(e){}}};
+eR.onclick=function(){sProgSet(s,Math.min(sProg(s)+Math.round(s.clientWidth*0.8),s.scrollWidth-s.clientWidth));upd();endFocus(eR,true);};
+eL.onclick=function(){sProgSet(s,Math.max(0,sProg(s)-Math.round(s.clientWidth*0.8)));upd();endFocus(eL,false);};
 s.addEventListener("scroll",upd);
 r.appendChild(eR);r.appendChild(eL);
 setTimeout(upd,80);setTimeout(upd,600);
@@ -1018,13 +1002,6 @@ cycle(pc,"Focused card zoom",onoff,pr.perfZoom||"on",function(v){Store.setPref("
 cycle(pc,"Smooth motion",onoff,pr.perfMotion||"on",function(v){Store.setPref("perfMotion",v);applyPerf();});
 cycle(pc,"Scrolling",[["slow","Slower"],["normal","Normal"]],pr.scrollSpeed||"slow",function(v){Store.setPref("scrollSpeed",v);});
 pc.appendChild(el("p","ssub","Cinematic backgrounds are not offered: your provider list does not include landscape artwork we can rely on."));
-if(window.MIMO_SHELL){
-var gc=setCard(pane,"Green bands or flicker (Windows)","Green strips at the top or bottom edge, flicker or black bars come from the graphics driver, not from the app. Turning hardware acceleration off fixes it on most machines and costs a little speed. The app restarts when you change this.");
-var off=window.MIMO_SHELL.gpu==="off";
-gc.appendChild(el("p","ssub","Hardware acceleration is "+(off?"off":"on")+" right now."));
-sbtn(gc,off?"Turn hardware acceleration back on (restarts)":"Turn hardware acceleration off (restarts)",function(){window.MIMO_SHELL.setGpu(off?"on":"off");},"primary");
-gc.appendChild(el("p","ssub","The same switch is in the window menu under View."));
-}
 } else if(sec==="playback"){
 pane.appendChild(el("h2","","Playback"));
 var ap=setCard(pane,"Autoplay next episode","When an episode ends, the next one starts after 5 seconds with a countdown you can cancel.");
@@ -1826,7 +1803,7 @@ function showDialog(build,cls){
 var d=$("dialog");d.textContent="";d.className=cls||"";build(d);d.classList.remove("hidden");
 var f=Nav.focusables()[0];if(f)f.focus({preventScroll:true});
 }
-function exitApp(){if(window.webOS&&webOS.platformBack)webOS.platformBack();else if(andOK())window.MimoNative.exit();else window.close();}
+function exitApp(){if(window.webOS&&webOS.platformBack)webOS.platformBack();else window.close();}
 window.__noPicker=function(){setStatus("This device has no file picker. Add a playlist link instead.");};
 function confirmExit(){
 showDialog(function(d){
@@ -2470,7 +2447,6 @@ var key=(Store.prefs().subdlKey||"").trim();
 return {key:key,
 text:function(u){return svcOK()?svcFetch(u,"Mimo-IPTV/0.7",15000).then(function(r){if(r.status>=400)throw new Error("HTTP "+r.status);return r.text;}):fetch(u).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.text();});},
 bin:function(u){
-if(andOK())return andFetch(u,"Mimo-IPTV/0.7",20000).then(function(r){if(r.status>=400)throw new Error("Subtitle server answered "+r.status);return r._buf;});
 if(!svcOK())return fetch(u).then(function(r){if(!r.ok)throw new Error("Subtitle server answered "+r.status);return r.arrayBuffer();});
 return luna("subfetch",{url:u,timeout:20000},26000).then(function(m){
 var parts=[],off=0,chunk=m.chunk||200000;
@@ -3025,8 +3001,6 @@ function hideSplash(){var sp=$("splash");if(!sp||sp.classList.contains("out"))re
 setTimeout(hideSplash,45000);
 function start(){
 render();
-var pre=function(){ensureHls();ensureQr();};
-if(window.requestIdleCallback)requestIdleCallback(pre,{timeout:4000});else setTimeout(pre,2000);
 var s=activeSource()||Store.sources()[0];
 if(s){Store.setActive(s.id);var lp=loadSource(s);if(lp&&lp.then)lp.then(hideSplash,hideSplash);else hideSplash();var t=document.querySelector(".tab.on");if(t)t.focus({preventScroll:true});}
 else{hideSplash();setStatus("Welcome. Press OK on Add your source.");setTimeout(function(){var b=document.querySelector("#content .hero .btn");if(b)b.focus({preventScroll:true});},50);}

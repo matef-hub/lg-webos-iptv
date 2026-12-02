@@ -1,14 +1,13 @@
 /* Stalker / Ministra portal login (bring your own portal).
-   Works only where Mimo has a native helper that can send its own headers:
-   the LG webOS helper service and the Android app. A browser page cannot send
+   Works only where the app has a native helper that can send its own headers:
+   the LG webOS helper service. A browser page cannot send
    the MAC cookie or the portal's User-Agent, so there the app says so instead.
    No channels are shipped: everything comes from the user's own portal. */
 (function(){
 var MAG_UA="Mozilla/5.0 (QtEmbedded; U; Linux; C) AppleWebKit/533.3 (KHTML, like Gecko) MAG200 stbapp ver: 2 rev: 250 Safari/533.3";
-var andSeq=0;
 var lastSession=null;  /* {base,mac,token} of the portal that loaded last; create_link needs it at play time */
 
-function nativeOK(){return (typeof window.MimoNative!=="undefined"&&window.MimoNative&&window.MimoNative.fetchH)||(typeof window.PalmServiceBridge!=="undefined")||!!window.__portalTest;}
+function nativeOK(){return (typeof window.PalmServiceBridge!=="undefined")||!!window.__portalTest;}
 function trimSlash(u){return String(u||"").replace(/\/+$/,"");}
 function withScheme(u){u=String(u||"").trim();if(!u)return "";if(!/^https?:\/\//i.test(u))u="http://"+u;return trimSlash(u);}
 function bases(portal){
@@ -25,27 +24,6 @@ function cookieFor(mac){return "mac="+encodeURIComponent(String(mac||"").replace
 function req(url,headers,ms){
   headers=headers||{};
   return new Promise(function(res,rej){
-    if(typeof window.MimoNative!=="undefined"&&window.MimoNative&&window.MimoNative.fetchH){
-      var cb="__sk"+(++andSeq);
-      window[cb]=function(j){
-        window[cb]=null;
-        var m;try{m=JSON.parse(j);}catch(e){return rej(new Error("helper reply"));}
-        if(m.error)return rej(new Error(String(m.error)));
-        var parts=[],off=0,chunk=m.chunk||200000;
-        var next=function(){
-          if(off>=m.len)return Promise.resolve();
-          var b64;try{b64=window.MimoNative.read(m.id,off);}catch(e){return Promise.reject(e);}
-          parts.push(b64||"");off+=chunk;return next();
-        };
-        next().then(function(){
-          var txt="";
-          try{txt=decodeB64(parts.join(""));}catch(e){return rej(new Error("helper text"));}
-          res({status:m.status,text:txt});
-        },rej);
-      };
-      try{window.MimoNative.fetchH(cb,String(url),MAG_UA,ms||15000,JSON.stringify(headers));}catch(e){window[cb]=null;rej(e);}
-      return;
-    }
     if(typeof window.PalmServiceBridge!=="undefined"){
       var done=false,t=setTimeout(function(){if(!done){done=true;rej(new Error("helper timeout"));}},ms||18000);
       try{
@@ -66,7 +44,7 @@ function req(url,headers,ms){
       fetch(url,{headers:headers}).then(function(r){return r.text().then(function(x){res({status:r.status,text:x});});},rej);
       return;
     }
-    rej(new Error("Portal login needs the LG or Android app"));
+    rej(new Error("Portal login needs the LG app"));
   });
 }
 function decodeB64(s){
@@ -173,7 +151,7 @@ function playUrl(base,ch,token,mac){
 }
 function load(src){
   return new Promise(function(res,rej){
-    if(!nativeOK())return rej(new Error("Portal login needs the LG or Android app. On this device add the provider's M3U link instead."));
+    if(!nativeOK())return rej(new Error("Portal login needs the LG app. On this device add the provider's M3U link instead."));
     var mac=String(src.mac||"").trim().toUpperCase();
     if(!/^([0-9A-F]{2}[:-]){5}[0-9A-F]{2}$/.test(mac))return rej(new Error("That MAC address does not look right. It looks like 00:1A:79:12:34:56."));
     var cands=bases(src.portal);

@@ -1,9 +1,9 @@
 /* Arabic (RTL) overrides. Loaded always; every rule is gated on body.rtl or html[lang="ar"]. */
 
-@font-face{font-family:"Mimo Arabic";src:url(../fonts/NotoSansArabic.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap;}
+@font-face{font-family:"OttoArabic";src:url(../fonts/NotoSansArabic.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap;}
 
 html[lang="ar"] body,html[lang="ar"] input,html[lang="ar"] button,html[lang="ar"] .btn,html[lang="ar"] .tab{
-  font-family:"OttoSym","Mimo Arabic",Tahoma,Arial,sans-serif;}
+  font-family:"OttoSym","OttoArabic",Tahoma,Arial,sans-serif;}
 html[lang="ar"] .hero h1{letter-spacing:0}
 html[lang="ar"] .hero .tag{letter-spacing:1px}
 

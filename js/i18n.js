@@ -1,4 +1,4 @@
-/* Mimo IPTV - UI languages. English is the source and the fallback:
+/* oTTo - UI languages. English is the source and the fallback:
    any string missing from AR shows in English, so nothing ever breaks. */
 (function(){
 var AR={

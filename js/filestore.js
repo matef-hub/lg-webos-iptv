@@ -1,4 +1,4 @@
-/* Mimo IPTV - keeps imported playlist text on the device.
+/* oTTo - keeps imported playlist text on the device.
    IndexedDB first (it holds large files), localStorage as a fallback.
    ES5, callbacks only, no dependencies. */
 (function(){
