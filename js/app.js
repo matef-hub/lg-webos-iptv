@@ -2147,12 +2147,13 @@ var placeMore=function(){
 try{
 var bs=tx.querySelectorAll(".btn"),last=bs[bs.length-1];
 if(!last)return;
-var bottom=tx.offsetTop+last.offsetTop+last.offsetHeight+26;
+var bottom=Math.max(tx.offsetTop+last.offsetTop+last.offsetHeight+26,610);
 more.style.top=Math.round(bottom)+"px";more.style.bottom="auto";
-var room=1080-bottom-20;
-/* 0.9.35: with a cast block the strip can get less than a full card of
-height; shrink the cards instead of clipping their bottoms. */
-if(room>140){var mh=Math.min(320,Math.round(room));mstrip.style.height=mh+"px";mstrip.classList.toggle("short",mh<310);}
+/* 0.9.42: the strip keeps 32px above and below the cards so the focused card
+(scale 1.14 + ring + shadow) is never clipped by overflow:hidden, and the
+cards shrink instead of running past the screen bottom. */
+var ch=Math.min(300,Math.round(1080-bottom-44-16-64));
+if(ch>=150){mstrip.style.height=(Math.min(ch,300)+64)+"px";mstrip.classList.toggle("short",ch<300&&ch>=252);mstrip.classList.toggle("xs",ch<252);}
 }catch(e){}
 };
 setTimeout(placeMore,30);setTimeout(placeMore,300);setTimeout(placeMore,900);
@@ -2180,7 +2181,7 @@ if(m.rating||m.year||m.genre){var bits=[typeLabel(it.type)];if(it.cat)bits.push(
 if(m.poster)art(ar,m.poster);
 if(m.backdrop){art(bg,m.backdrop);wrap.classList.remove("nobd");wrap.classList.add("sharp");}
 /* cast strip (matef fork): actors from TMDB, each opens their works */
-if(m.id)Meta.castOf(m.id,it.type==="series"?"tv":"movie",function(cast){
+var showCast=function(tid){Meta.castOf(tid,it.type==="series"?"tv":"movie",function(cast){
 if(!cast||!cast.length)return;
 if($("dialog")!==d||d.classList.contains("hidden"))return;
 var old=tx.querySelector(".castblk");if(old)old.parentNode.removeChild(old);
@@ -2201,7 +2202,8 @@ strip.appendChild(ab);
 var pl2=tx.querySelector(".plot");
 tx.insertBefore(blk,pl2?pl2.nextSibling:null);
 placeMore();setTimeout(placeMore,60);setTimeout(placeMore,400);
-});
+});};
+if(m.id)showCast(m.id);else Meta.idOf(it.name||"",it.type==="series"?"series":"movie",function(tid){if(tid)showCast(tid);});
 });
 }
 d._fill=function(info){
