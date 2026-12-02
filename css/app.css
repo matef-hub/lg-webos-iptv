@@ -690,3 +690,8 @@ button,input,select,textarea{font-family:inherit}
 #mbar .mtitle{font-size:34px;font-weight:700;white-space:nowrap;overflow:hidden}
 #mbar .mmeta{font-size:20px;color:#33d6c5;margin:2px 0 10px 0;min-height:24px}
 .cseek:focus #cbar{box-shadow:0 0 0 3px #8d6bff;border-radius:8px}
+
+/* 0.9.41: row count sits at the far end of the title line, other colour */
+.row h2,.gridwrap h2{display:flex;align-items:baseline;justify-content:space-between}
+.row h2 span,.gridwrap h2 span{margin:0;color:#8d6bff;font-size:24px;font-weight:600;flex:0 0 auto}
+body.rtl .row h2 span,body.rtl .gridwrap h2 span{margin:0}
