@@ -1,15 +1,10 @@
 {
   "name": "otto-webos",
-  "version": "0.9.42",
+  "version": "0.9.43",
   "private": true,
   "description": "oTTo: a bring-your-own-playlist IPTV player for LG webOS TVs. No channels included.",
   "scripts": {
-    "mock": "PORT=8099 node test/mock.js",
     "serve": "python3 -m http.server 8100",
-    "test": "node test/run.js",
-    "package": "npx @webos-tools/cli ares-package . services/io.byoplayer.tv.service -o dist --exclude test --exclude node_modules"
-  },
-  "devDependencies": {
-    "puppeteer-core": "*"
+    "package": "npx @webos-tools/cli ares-package . services/io.byoplayer.tv.service -o dist --exclude node_modules"
   }
 }
