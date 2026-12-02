@@ -163,6 +163,23 @@ function warmPage(items,type){
   });
 }
 
+/* 0.9.42: some titles end up cached without a TMDB id (a failed or empty first
+   search), so their cast never loaded. This looks the id up on its own, tries
+   the title with and without the year, and remembers the answer (a miss for
+   one day) so it costs one small request once. */
+function idOf(title,type,cb){
+  var k=keys();if(!k.tmdb||!title){cb(0);return;}
+  var kind=type==="series"?"tv":"movie",key=NS+"id:"+kind+":"+clean(title).toLowerCase()+":"+yearOf(title);
+  try{var v=localStorage.getItem(key);if(v){var o=JSON.parse(v);if(Date.now()-o.at<(o.id?TTL:24*3600*1000)){cb(o.id||0);return;}}}catch(e){}
+  var q=encodeURIComponent(clean(title)),y=yearOf(title);
+  var base="https://api.themoviedb.org/3/search/"+kind+"?api_key="+encodeURIComponent(k.tmdb)+"&query="+q+"&include_adult=false";
+  function done(id){try{localStorage.setItem(key,JSON.stringify({at:Date.now(),id:id||0}));}catch(e){}cb(id||0);}
+  function first(j){var r=j&&j.results&&j.results[0];return r?r.id:0;}
+  jget(base+(y?(kind==="tv"?"&first_air_date_year=":"&year=")+y:"")).then(function(j){
+    var id=first(j);if(id||!y){done(id);return;}
+    return jget(base).then(function(j2){done(first(j2));});
+  }).catch(function(){cb(0);});
+}
 function castOf(tmdbId,kind,cb){
   var k=keys();if(!k.tmdb||!tmdbId){cb([]);return;}
   var key=NS+"cast:"+kind+":"+tmdbId;
@@ -196,5 +213,5 @@ function personWorks(personId,cb){
     cb(works);
   }).catch(function(){cb(null);});
 }
-window.Meta={clean:clean,yearOf:yearOf,enabled:enabled,keys:keys,cached:cached,warm:warm,warmPage:warmPage,castOf:castOf,personWorks:personWorks,rev:function(){return rev;}};
+window.Meta={clean:clean,yearOf:yearOf,enabled:enabled,keys:keys,cached:cached,warm:warm,warmPage:warmPage,castOf:castOf,idOf:idOf,personWorks:personWorks,rev:function(){return rev;}};
 })();
