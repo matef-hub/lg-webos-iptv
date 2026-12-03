@@ -4,7 +4,7 @@
    Everything stays on the TV. Built-in default keys are used until the user
    pastes their own free API keys in Settings -> Metadata. */
 (function(){
-var TTL=7*24*3600*1000, NS="meta1:", MAXQ=2, rev=0;
+var TTL=7*24*3600*1000, NS="meta2:", MAXQ=2, rev=0;
 
 function keys(){var p=Store.prefs();return {tmdb:p.tmdbKey||"642343bd95ba9acde5b80e17b2c8cb62",omdb:p.omdbKey||"f650ea3f"};}
 function enabled(){var k=keys();return !!(k.tmdb||k.omdb);}
@@ -82,10 +82,24 @@ function pick(j,kind,k){
     titleAr:(r.original_language==="ar"?(r.name||r.title):(r.original_title||r.original_name||r.name||r.title))||"",
     year:((r.release_date||r.first_air_date||"")+"").slice(0,4),
     rating:r.vote_average>0?+r.vote_average.toFixed(1):0,id:r.id,src:"tmdb"};
-  if(m.plot)return m;
+  m.ol=r.original_language||"";
+  if(m.plot)return fixPoster(m,r,kind,k);
   /* Arabic overview missing: fall back to the English one */
   var id=r.id,u="https://api.themoviedb.org/3/"+kind+"/"+id+"?api_key="+encodeURIComponent(k.tmdb)+"&language=en";
-  return jget(u).then(function(d){if(d&&d.overview)m.plot=d.overview;if(!m.poster&&d&&d.poster_path)m.poster="https://image.tmdb.org/t/p/w342"+d.poster_path;return m;}).catch(function(){return m;});
+  return jget(u).then(function(d){if(d&&d.overview)m.plot=d.overview;if(!m.poster&&d&&d.poster_path)m.poster="https://image.tmdb.org/t/p/w342"+d.poster_path;return m;}).catch(function(){return m;}).then(function(m2){return fixPoster(m2,r,kind,k);});
+}
+/* 0.9.50: the Arabic search returns the Arabic-translated poster. For foreign productions pick the poster in the original language instead (then English, then text-free). Arabic productions are left alone. */
+function fixPoster(m,r,kind,k){
+  var ol=r.original_language;
+  if(!ol||ol==="ar"||!k.tmdb)return Promise.resolve(m);
+  var u="https://api.themoviedb.org/3/"+kind+"/"+r.id+"/images?api_key="+encodeURIComponent(k.tmdb)+"&include_image_language="+encodeURIComponent(ol)+",en,null";
+  return jget(u).then(function(j){
+    var ps=(j&&j.posters)||[],best=null,i;
+    var rank=function(p){return p.iso_639_1===ol?0:(p.iso_639_1==="en"?1:(p.iso_639_1==null?2:3));};
+    for(i=0;i<ps.length;i++){if(rank(ps[i])<3&&(!best||rank(ps[i])<rank(best)))best=ps[i];}
+    if(best&&best.file_path)m.poster="https://image.tmdb.org/t/p/w342"+best.file_path;
+    return m;
+  }).catch(function(){return m;});
 }
 function omdbPart(title,type,k){
   if(!k.omdb)return Promise.resolve(null);
@@ -103,7 +117,7 @@ function omdbPart(title,type,k){
 
 function merge(a,b){
   if(!a)return b;if(!b)return a;
-  return {poster:a.poster||b.poster,backdrop:a.backdrop||null,
+  return {poster:a.poster||b.poster,ol:a.ol||"",backdrop:a.backdrop||null,
     plot:a.plot||b.plot,titleAr:a.titleAr||"",
     year:a.year||b.year,genre:b.genre||"",id:a.id||null, /* OMDb carries the clean genre list */
     rating:(b.src==="omdb"&&b.rating)||a.rating||b.rating||0, /* IMDb rating wins when present */
@@ -184,13 +198,17 @@ function castOf(tmdbId,kind,cb){
   var k=keys();if(!k.tmdb||!tmdbId){cb([]);return;}
   var key=NS+"cast:"+kind+":"+tmdbId;
   try{var v=localStorage.getItem(key);if(v){var o=JSON.parse(v);if(Date.now()-o.at<TTL){cb(o.m);return;}}}catch(e){}
-  var u="https://api.themoviedb.org/3/"+kind+"/"+tmdbId+"/credits?api_key="+encodeURIComponent(k.tmdb)+"&language=ar";
-  jget(u).then(function(j){
-    var cast=(j&&j.cast||[]).slice(0,10).map(function(c){
+  /* 0.9.50: foreign productions keep English actor and character names; Arabic productions stay Arabic */
+  var u="https://api.themoviedb.org/3/"+kind+"/"+tmdbId+"?api_key="+encodeURIComponent(k.tmdb)+"&language=en&append_to_response=credits";
+  var map=function(j){return ((j&&j.cast)||[]).slice(0,10).map(function(c){
       return {id:c.id,name:c.name,character:c.character||"",
-        photo:c.profile_path?("https://image.tmdb.org/t/p/w185"+c.profile_path):null};});
-    try{localStorage.setItem(key,JSON.stringify({at:Date.now(),m:cast}));}catch(e){}
-    cb(cast);
+        photo:c.profile_path?("https://image.tmdb.org/t/p/w185"+c.profile_path):null};});};
+  var fin=function(cast){try{localStorage.setItem(key,JSON.stringify({at:Date.now(),m:cast}));}catch(e){}cb(cast);};
+  jget(u).then(function(d){
+    if(d&&d.original_language==="ar"){
+      return jget("https://api.themoviedb.org/3/"+kind+"/"+tmdbId+"/credits?api_key="+encodeURIComponent(k.tmdb)+"&language=ar").then(function(j){fin(map(j));});
+    }
+    fin(map(d&&d.credits));
   }).catch(function(){cb([]);});
 }
 function personWorks(personId,cb){
