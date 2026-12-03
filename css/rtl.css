@@ -41,10 +41,11 @@ body.rtl .card.ltile .heart{right:auto;left:16px}
 /* episodes dialog */
 body.rtl .ep{text-align:right}
 body.rtl .epi{left:auto;right:0}
-body.rtl .epth{left:auto;right:70px}
-body.rtl .epm{left:auto;right:300px}
-body.rtl .epr2{right:auto;left:28px}
-body.rtl .epst{margin-right:0;margin-left:28px}
+body.rtl .epth{left:auto;right:0}
+body.rtl .epm{left:auto;right:14px}
+body.rtl .epr2{right:auto;left:14px}
+body.rtl .epok{right:auto;left:8px}
+body.rtl .epst{margin:0 6px}
 body.rtl .hints{left:auto;right:70px}
 body.rtl #dialog.eps .epback{right:auto;left:70px}
 body.rtl .stab{margin-right:0;margin-left:12px}

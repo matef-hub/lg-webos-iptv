@@ -14,8 +14,8 @@ function save(k,v){
   /* 0.9.41: storage full: drop expired/oversized metadata cache (regenerable), retry once, then tell the user */
   try{
     var del=[],i,key,n=Date.now();
-    for(i=0;i<localStorage.length;i++){key=localStorage.key(i);if(key&&key.indexOf("meta1:")===0){try{var o=JSON.parse(localStorage.getItem(key));if(!o||n-o.at>7*24*3600*1000)del.push(key);}catch(x){del.push(key);}}}
-    if(!del.length){for(i=0;i<localStorage.length&&del.length<200;i++){key=localStorage.key(i);if(key&&key.indexOf("meta1:")===0)del.push(key);}}
+    for(i=0;i<localStorage.length;i++){key=localStorage.key(i);if(key&&key.indexOf("meta2:")===0){try{var o=JSON.parse(localStorage.getItem(key));if(!o||n-o.at>7*24*3600*1000)del.push(key);}catch(x){del.push(key);}}}
+    if(!del.length){for(i=0;i<localStorage.length&&del.length<200;i++){key=localStorage.key(i);if(key&&key.indexOf("meta2:")===0)del.push(key);}}
     del.forEach(function(x){localStorage.removeItem(x);});
     localStorage.setItem(k,s);return true;
   }catch(e2){}
@@ -24,7 +24,10 @@ function save(k,v){
 }
 var S={
   history:function(){var h=load("history",{}),p=S.active()+"|";return Object.keys(h).filter(function(k){return k.indexOf(p)===0;}).map(function(k){return h[k];}).sort(function(a,b){return b.t-a.t;});},
-  progressOf:function(it){var h=load("history",{})[S.active()+"|"+it.id];return h?{pos:h.pos||0,dur:h.dur||0}:null;},
+  progressOf:function(it){var h=load("history",{})[S.active()+"|"+it.id];if(h)return {pos:h.pos||0,dur:h.dur||0};return it&&it.type==="episode"?S.epProgOf(it):null;},
+  /* 0.9.50: per-episode progress kept apart from the 60-item history, so every episode of a show remembers where you stopped (cap: 40 shows, 400 episodes each) */
+  epTouch:function(it,pos,dur){if(!it||it.type!=="episode"||!it.show||!(dur>0))return;var all=load("epprog",{}),k=S.active()+"|"+it.show,o=all[k]||(all[k]={e:{}});o.t=Date.now();o.e[it.id]=[Math.round(pos),Math.round(dur)];var ids=Object.keys(o.e);if(ids.length>400)delete o.e[ids[0]];var ks=Object.keys(all);if(ks.length>40)ks.sort(function(a,b){return all[a].t-all[b].t;}).slice(0,ks.length-40).forEach(function(x){delete all[x];});save("epprog",all);},
+  epProgOf:function(it){var a=load("epprog",{})[S.active()+"|"+(it.show||"")],r=a&&a.e&&a.e[it.id];return r?{pos:r[0],dur:r[1]}:null;},
   touch:function(it,pos,dur){var h=load("history",{}),k=S.active()+"|"+it.id,o=h[k]||{};
     h[k]={id:it.id,name:it.name,logo:it.logo,cat:it.cat,type:it.type,url:it.url,seriesId:it.seriesId,streamId:it.streamId,subs:it.subs,show:it.show,season:it.season,ep:it.ep,tmdb:it.tmdb,imdb:it.imdb,year:it.year,t:Date.now(),pos:pos!=null?pos:(o.pos||0),dur:dur!=null?dur:(o.dur||0)};
     var ks=Object.keys(h);if(ks.length>60){ks.sort(function(a,b){return h[a].t-h[b].t;}).slice(0,ks.length-60).forEach(function(x){delete h[x];});}

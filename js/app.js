@@ -1199,7 +1199,7 @@ alt={};
 try{
 for(var i=0;i<localStorage.length;i++){
 var k=localStorage.key(i);
-if(!k||(k.indexOf("meta1:movie:")!==0&&k.indexOf("meta1:series:")!==0))continue;
+if(!k||(k.indexOf("meta2:movie:")!==0&&k.indexOf("meta2:series:")!==0))continue;
 var o=null;try{o=JSON.parse(localStorage.getItem(k));}catch(e2){}
 if(o&&o.m&&o.m.titleAr&&Date.now()-o.at<7*24*3600*1000)alt[k.slice(k.indexOf(":",6)+1)]=norm(o.m.titleAr);
 }
@@ -2045,11 +2045,12 @@ var has=Object.keys(map).length>0;save(has?map:null);done(has?map:null);
 }).catch(function(){done(null);});
 }
 function epFallbackTitle(seriesName,e){var t=seriesName+" - S"+e.season+" E"+(e.ep<10?"0":"")+e.ep;return t;}
-function episodesDialog(it){
+function episodesDialog(it,focusId){
 var src=activeSource();setStatus("Loading episodes...");
 var openEps=function(eps){
 var seasons=[];eps.forEach(function(e){if(seasons.indexOf(e.season)<0)seasons.push(e.season);});
 var cur=seasons.length?seasons[0]:0, redraw=null;
+if(focusId){for(var fi=0;fi<eps.length;fi++){if(eps[fi].id===focusId){cur=eps[fi].season;break;}}}
 showDialog(function(d){
 d.classList.add("eps");
 d.appendChild(el("h2","",it.name));
@@ -2062,27 +2063,27 @@ seasons.forEach(function(sn){var b=el("button","stab f"+(sn===cur?" on":""),"Sea
 var n=0;
 eps.forEach(function(e,i){
 if(e.season!==cur)return;n++;
-var c=el("button","ep f");
-c.appendChild(el("div","epi",String(n)));
+var c=el("button","ep f");c._eid=e.id;
 var th=el("div","epth");art(th,e.thumb||it.logo);c.appendChild(th);
+var pg=Store.epProgOf(e);
+if(pg&&pg.dur>0&&pg.pos>5){var wd=pg.pos>=pg.dur-60||pg.pos/pg.dur>0.93;var bar=el("div","epbar"),bf=el("div","epbf"+(wd?" done":""));bf.style.width=Math.min(100,Math.round(pg.pos/pg.dur*100))+"%";bar.appendChild(bf);th.appendChild(bar);if(wd)th.appendChild(el("div","epok","\u2713"));}
 var mid=el("div","epm");
 mid.appendChild(el("div","epl","S"+e.season+" E"+(e.ep<10?"0":"")+e.ep));
 mid.appendChild(el("div","ept",e.epName||epFallbackTitle(it.name,e)));
-if(e.plot)mid.appendChild(el("div","epp",e.plot));
 c.appendChild(mid);
 var rt=el("div","epr2","");
 if(e.rating)rt.appendChild(el("span","epst","\u2605 "+e.rating.toFixed(1)));
 if(e.dur)rt.appendChild(el("span","epd",fmtDur(e.dur)));
 c.appendChild(rt);
 c.onclick=function(){closeDialog();play(eps,i);};
-c.onfocus=function(){var t=c.offsetTop,h=c.offsetHeight;if(t<box.scrollTop)box.scrollTop=t-6;else if(t+h>box.scrollTop+box.clientHeight)box.scrollTop=t+h-box.clientHeight+6;};
+c.onfocus=function(){var t=c.offsetTop,h=c.offsetHeight;if(t<box.scrollTop)box.scrollTop=t;else if(t+h>box.scrollTop+box.clientHeight)box.scrollTop=t+h-box.clientHeight+20;};
 box.appendChild(c);
 });
 };
 redraw=draw;
 draw();
 var bb=btn(d,"Back",closeDialog);bb.className+=" epback";bb.parentNode.insertBefore(bb,tabs.nextSibling);d.appendChild(el("div","hints","OK  Play        BACK  Return"));
-setTimeout(function(){var f0=box.querySelector(".ep");if(f0)f0.focus({preventScroll:true});},30);
+setTimeout(function(){var f0=null,cs=box.querySelectorAll(".ep"),ci;if(focusId){for(ci=0;ci<cs.length;ci++){if(cs[ci]._eid===focusId){f0=cs[ci];break;}}}if(!f0)f0=cs[0];if(f0){f0.focus({preventScroll:true});try{f0.onfocus();}catch(e){}}},30);
 });
 /* Real episode names: only fetch when at least one episode is missing a
 real title, and only repaint if this dialog is still open. */
@@ -2300,7 +2301,11 @@ draw();
 (function(){var ap=$("actorpage");ap.addEventListener("focusin",function(e){var f=e.target;if(!f||!f.classList||!f.classList.contains("card"))return;var t=f.offsetTop,h=f.offsetHeight;if(t<ap.scrollTop+20)ap.scrollTop=Math.max(0,t-40);else if(t+h>ap.scrollTop+ap.clientHeight-20)ap.scrollTop=t+h-ap.clientHeight+40;});})();
 function closeActorPage(){var ap=$("actorpage");ap.classList.add("hidden");ap.textContent="";window.__actorOpen=false;restoreFocus();}
 function openItem(it,list){
-if(it.type==="episode"){play([it],0);return;}
+if(it.type==="episode"){
+/* 0.9.50: an episode card (Continue watching) opens its series' episode list focused on that episode; the viewer decides whether to play. If the series is gone from the source, play as before. */
+var sl=(st.data&&st.data.series)||[],sh=null,si;for(si=0;si<sl.length;si++){if(it.show&&sl[si].name===it.show){sh=sl[si];break;}}
+if(sh){episodesDialog(sh,it.id);return;}
+play([it],0);return;}
 if(it.type==="live"){var l=(list||[it]).filter(function(x){return x.type==="live";});play(l,l.indexOf(it));}
 else{player.ctx=(list&&list.length>1)?list.slice(0,400):null;showDetail(it);}
 }
@@ -2515,7 +2520,7 @@ if(autoplayOn()&&hasNext())showNextUp();
 paintTitle();sleepTick();
 if(!it||player.live||!isFinite(v.duration)||v.duration<=0||v.currentTime<1)return;
 var pos=v.currentTime>v.duration-30?0:v.currentTime;
-Store.touch(it,pos,v.duration);
+Store.touch(it,pos,v.duration);try{Store.epTouch(it,v.currentTime,v.duration);}catch(e){}
 }
 function stopMedia(){lrStop();scrubEnd();stopAudio();hideAudioScreen();if(player)player.audio=false;var v=$("video");clearInterval(player.progT);try{saveProgress();}catch(e){}Tracks.end();closeTracks();if(player.hls){try{player.hls.destroy();}catch(e){}player.hls=null;}try{v.pause();}catch(e){}v.removeAttribute("src");try{v.load();}catch(e){}}
 document.addEventListener("visibilitychange",function(){
@@ -3078,20 +3083,33 @@ st.tab=t;st.view="rows";st.fromRows=false;render();
 });
 /* ---------- clock and weather ---------- */
 (function(){
-var cl=$("clock"),wxT="",wxC="",wxL="",D=I18N.days(),M=I18N.months(),dl=I18N.lang();
+var cl=$("clock"),wxT="",wxC="",wxK="",D=I18N.days(),M=I18N.months(),dl=I18N.lang();
 /* open-meteo weather codes -> one text glyph (no images to load) */
 function wcond(c){var ar=I18N.isRTL();if(c==null)return "";if(c===0)return ar?"\u0635\u0627\u0641\u064D":"Clear";if(c<=2)return ar?"\u063A\u0627\u0626\u0645 \u062C\u0632\u0626\u064A\u0627\u064B":"Partly cloudy";if(c===3)return ar?"\u063A\u0627\u0626\u0645":"Cloudy";if(c===45||c===48)return ar?"\u0636\u0628\u0627\u0628":"Fog";if(c>=51&&c<=57)return ar?"\u0631\u0630\u0627\u0630":"Drizzle";if((c>=61&&c<=67)||(c>=80&&c<=82))return ar?"\u0645\u0637\u0631":"Rain";if(c>=71&&c<=77)return ar?"\u062B\u0644\u062C":"Snow";if(c>=95)return ar?"\u0639\u0627\u0635\u0641\u0629 \u0631\u0639\u062F\u064A\u0629":"Thunderstorm";return "";}
+/* 0.9.50: small inline icon instead of the condition word (no image to load, no font needed) */
+function wicon(c){if(c==null)return "";
+var cl='<path d="M9 23a5 5 0 0 1 0-10 7 7 0 0 1 13.5-1.5A5.5 5.5 0 0 1 23 23z" fill="#c4c8d8"/>',sun='<circle cx="16" cy="16" r="6" fill="#ffd166"/><path d="M16 3v4M16 25v4M3 16h4M25 16h4M7 7l3 3M22 22l3 3M25 7l-3 3M7 25l3-3" stroke="#ffd166" stroke-width="2" stroke-linecap="round"/>',b="",st='stroke-width="2" stroke-linecap="round"';
+if(c===0)b=sun;
+else if(c<=2)b='<g transform="translate(-5 -5) scale(.7)">'+sun+'</g><g transform="translate(3 4)">'+cl+'</g>';
+else if(c===3)b=cl;
+else if(c===45||c===48)b='<path d="M5 11h22M8 17h20M5 23h22" stroke="#c4c8d8" '+st+'/>';
+else if(c>=51&&c<=57)b='<g transform="translate(0 -4)">'+cl+'</g><path d="M11 25v2M17 25v2M23 25v2" stroke="#6ab7ff" '+st+'/>';
+else if((c>=61&&c<=67)||(c>=80&&c<=82))b='<g transform="translate(0 -4)">'+cl+'</g><path d="M11 25l-1 4M17 25l-1 4M23 25l-1 4" stroke="#6ab7ff" '+st+'/>';
+else if(c>=71&&c<=77)b='<g transform="translate(0 -4)">'+cl+'</g><circle cx="11" cy="27" r="1.6" fill="#fff"/><circle cx="17" cy="28" r="1.6" fill="#fff"/><circle cx="23" cy="27" r="1.6" fill="#fff"/>';
+else if(c>=95)b='<g transform="translate(0 -4)">'+cl+'</g><path d="M17 20l-4 6h4l-2 5 6-7h-4z" fill="#ffd166"/>';
+else return "";
+return '<svg width="34" height="34" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">'+b+'</svg>';}
 function tick(){var d=new Date(),h=d.getHours(),m=d.getMinutes();
 if(dl!==I18N.lang()){dl=I18N.lang();D=I18N.days();M=I18N.months();}
 /* 0.9.35: 12-hour clock */
 var h12=h%12||12,ap=I18N.isRTL()?(h<12?"\u0635":"\u0645"):(h<12?"AM":"PM");
 cl.textContent="";
 var t=el("div","ct",h12+":"+(m<10?"0":"")+m+" "+ap);
-var wx=el("div","cw");if(wxT)wx.appendChild(el("span","cwt",wxT));if(wxC)wx.appendChild(el("span","cwc",wxC));if(wxL)wx.appendChild(el("span","cwl",wxL));
+var wx=el("div","cw");if(wxT)wx.appendChild(el("span","cwt",wxT));if(wxC){var wi=el("span","cwc","");wi.innerHTML=wxC;if(wxK)wi.title=wxK;wx.appendChild(wi);}
 var dt=el("div","cd",(I18N.isRTL()?D[d.getDay()]+"\u060C "+d.getDate()+" "+M[d.getMonth()]:D[d.getDay()]+", "+M[d.getMonth()]+" "+d.getDate()));
 cl.appendChild(t);if(wxT)cl.appendChild(wx);cl.appendChild(dt);}
 function weather(){var w=window.APP_CONFIG&&APP_CONFIG.weather;if(!w||!window.fetch)return;
-fetch("https://api.open-meteo.com/v1/forecast?latitude="+w.lat+"&longitude="+w.lon+"&current=temperature_2m,weather_code").then(function(r){return r.json();}).then(function(j){var c=j&&j.current,t=c&&c.temperature_2m;if(typeof t==="number"){wxT=Math.round(t)+"\u00B0";wxC=wcond(c.weather_code);wxL=w.label||"";tick();}}).catch(function(){});}
+fetch("https://api.open-meteo.com/v1/forecast?latitude="+w.lat+"&longitude="+w.lon+"&current=temperature_2m,weather_code").then(function(r){return r.json();}).then(function(j){var c=j&&j.current,t=c&&c.temperature_2m;if(typeof t==="number"){wxT=Math.round(t)+"\u00B0";wxC=wicon(c.weather_code);wxK=wcond(c.weather_code);tick();}}).catch(function(){});}
 tick();setInterval(tick,20000);weather();setInterval(weather,1800000);
 })();
 /* ---------- start ---------- */
