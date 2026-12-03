@@ -10,8 +10,10 @@ function classify(group,url,name){
   if(/\.(mp4|mkv|avi)(\?|$)/.test(u)) return "movies";
   return "live";
 }
+var _attrRe={};
 function attr(line,key){
-  var m=new RegExp(key+'="([^"]*)"','i').exec(line);
+  var re=_attrRe[key]||(_attrRe[key]=new RegExp(key+'="([^"]*)"','i'));
+  var m=re.exec(line);
   return m?m[1]:"";
 }
 function parseM3U(text){
