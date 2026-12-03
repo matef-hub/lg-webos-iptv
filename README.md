@@ -46,7 +46,7 @@ Short English summary: a light IPTV player for LG webOS (tested on webOS 5.6, Ch
 4. التغليف والتثبيت (من جذر المشروع):
    ```
    ares-package . services/io.byoplayer.tv.service -o dist --exclude test --exclude node_modules
-   ares-install --device mytv dist/io.byoplayer.tv_0.9.45_all.ipk
+   ares-install --device mytv dist/io.byoplayer.tv_0.9.46_all.ipk
    ```
 5. من داخل التطبيق: الإعدادات ← إضافة حساب ← Xtream أو رابط M3U أو Stalker.
 6. (اختياري) الإعدادات ← البيانات الوصفية: أدخل مفتاح TMDB مجاني ([themoviedb.org](https://www.themoviedb.org)) ومفتاح OMDb مجاني ([omdbapi.com/apikey.aspx](https://www.omdbapi.com/apikey.aspx)). يمكن تغييرها أو مسحها في أي وقت، وتُحفظ على التلفزيون.
@@ -56,4 +56,4 @@ Short English summary: a light IPTV player for LG webOS (tested on webOS 5.6, Ch
 - جلسة Developer Mode تعمل 1000 ساعة؛ افتح تطبيق Developer Mode واضغط Extend دوريًا.
 - بعض خوادم Xtream تمنع طلبات CORS من المتصفح؛ إن ظهرت مشكلة اتصال في المتصفح فهذا هو السبب الأغلب، وعلى التلفزيون تمر الطلبات عبر الخدمة المساعدة.
 - معرّف التطبيق `io.byoplayer.tv` ومفاتيح localStorage الداخلية ثابتة بين الإصدارات حتى لا تضيع إعداداتك عند التحديث.
-- الإصدار الحالي: 0.9.45.
+- الإصدار الحالي: 0.9.46.
