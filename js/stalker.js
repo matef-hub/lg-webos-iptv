@@ -25,18 +25,33 @@ function req(url,headers,ms){
   headers=headers||{};
   return new Promise(function(res,rej){
     if(typeof window.PalmServiceBridge!=="undefined"){
-      var done=false,t=setTimeout(function(){if(!done){done=true;rej(new Error("helper timeout"));}},ms||18000);
-      try{
-        var b=new window.PalmServiceBridge();
-        b.onservicecallback=function(m){
-          if(done)return;done=true;clearTimeout(t);
-          var r;try{r=JSON.parse(m);}catch(e){return rej(new Error("helper reply"));}
-          if(r.returnValue===false)return rej(new Error(r.errorText||r.error||"helper failed"));
-          if(r.error)return rej(new Error(String(r.error)));
-          res({status:r.status||200,text:r.text||""});
+      /* 0.9.48: the helper answers fetch with {id,len,chunk,status} and no text;
+         the body comes from read calls, chunk by chunk (same as svcFetch in app.js). */
+      var call=function(method,params,tms){
+        return new Promise(function(ok,bad){
+          var done=false,t=setTimeout(function(){if(!done){done=true;bad(new Error("helper timeout"));}},tms);
+          try{
+            var b=new window.PalmServiceBridge();
+            b.onservicecallback=function(m){
+              if(done)return;done=true;clearTimeout(t);
+              var r;try{r=JSON.parse(m);}catch(e){return bad(new Error("helper reply"));}
+              if(r.returnValue===false)return bad(new Error(r.errorText||r.error||"helper failed"));
+              if(r.error)return bad(new Error(String(r.error)));
+              ok(r);
+            };
+            b.call("luna://io.byoplayer.tv.service/"+method,JSON.stringify(params));
+          }catch(e){done=true;clearTimeout(t);bad(e);}
+        });
+      };
+      var tm=ms||15000;
+      call("fetch",{url:String(url),ua:MAG_UA,headers:headers,timeout:tm},tm+4000).then(function(m){
+        var parts=[],off=0,chunk=m.chunk||200000,len=m.len|0;
+        var next=function(){
+          if(off>=len)return Promise.resolve();
+          return call("read",{id:m.id,offset:off},15000).then(function(r){parts.push(r.text||"");off+=chunk;return next();});
         };
-        b.call("luna://io.byoplayer.tv.service/fetch",JSON.stringify({url:String(url),ua:MAG_UA,headers:headers,timeout:ms||15000}));
-      }catch(e){done=true;clearTimeout(t);rej(e);}
+        return next().then(function(){return {status:m.status||200,text:parts.join("")};});
+      }).then(res,rej);
       return;
     }
     /* browser: only used by the test page. A real device has no helper here. */
