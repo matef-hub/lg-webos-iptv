@@ -14,7 +14,10 @@ service.register("fetch",function(message){
 service.register("read",function(message){
   var a=message.payload||{},t=store[a.id];
   if(t==null){message.respond({returnValue:false,error:"expired"});return;}
-  message.respond({returnValue:true,text:t.substr(a.offset|0,CHUNK)});
+  var off=a.offset|0;
+  /* 0.9.47: free the body shortly after its last chunk instead of holding it for 120 s */
+  if(off+CHUNK>=t.length){setTimeout(function(){delete store[a.id];},5000);}
+  message.respond({returnValue:true,text:t.substr(off,CHUNK)});
 });
 var unzip=require("./unzip");
 /* subtitle download: fetches bytes, unpacks a ZIP (SubDL) and hands back base64 of the first .srt/.vtt */

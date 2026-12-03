@@ -1,7 +1,15 @@
 (function(){
-function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+/* 0.9.47: parsed copy of each key kept in memory. The old load() ran
+JSON.parse on localStorage for every heart and progress bar on every card.
+Callers that mutate the object always save() it right after, which refreshes
+the copy; a failed save drops it so the next read comes from storage. */
+var mem={};
+function load(k,d){
+  if(Object.prototype.hasOwnProperty.call(mem,k)&&mem[k]!==undefined)return mem[k];
+  try{var v=localStorage.getItem(k);if(!v)return d;var o=JSON.parse(v);mem[k]=o;return o;}catch(e){return d;}}
 function save(k,v){
   var s=JSON.stringify(v);
+  mem[k]=JSON.parse(s);
   try{localStorage.setItem(k,s);return true;}catch(e){}
   /* 0.9.41: storage full: drop expired/oversized metadata cache (regenerable), retry once, then tell the user */
   try{
