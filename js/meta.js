@@ -157,7 +157,7 @@ function warmPage(items,type){
           else{cd._img.src=m.poster;}
         }
         if(m.rating){var bg=cd.querySelector(".badge");if(bg)bg.textContent="★ "+(+m.rating).toFixed(1);
-          else if(cd._item.type!=="live")cd.appendChild(el("div","badge","★ "+(+m.rating).toFixed(1)));}
+          else if(cd._item.type!=="live"){var bd=document.createElement("div");bd.className="badge";bd.textContent="★ "+(+m.rating).toFixed(1);cd.appendChild(bd);}}
       });}catch(e){}
     });
   });

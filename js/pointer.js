@@ -6,7 +6,8 @@
 /* A TV has no mouse and no touchpad: keep its remote-first behaviour and its
    native 1920x1080 canvas. Anywhere else the layout is fitted to the window. */
 var tvShell=false;
-try{tvShell=!!(window.luna||window.tizen);}catch(e){}
+/* 0.9.47: window.luna does not exist on LG; use the same markers app.js uses. */
+try{tvShell=!!(window.luna||window.tizen||window.webOS||window.PalmSystem||window.PalmServiceBridge||/Web0S|webOS|SmartTV|Tizen|NetCast|HbbTV|BRAVIA/i.test(navigator.userAgent||""));}catch(e){}
 var lastW=0,lastH=0;
 function viewSize(){
   var vv=window.visualViewport,d=document.documentElement;

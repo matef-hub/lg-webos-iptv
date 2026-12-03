@@ -597,8 +597,7 @@ var bar=el("div","rmbar");
 btn(bar,I18N.t("Show all and reset order"),function(){hid=[];titles=all.map(function(x){return x.title;});moving=-1;Store.setPref(rowPrefKey(tab),{h:[],o:[]});draw(0,"n");});
 btn(bar,I18N.t("Done"),closeDialog,true);
 d.appendChild(bar);
-d._onclose=function(){render();};
-d.addEventListener("keydown",function(e){
+var kh=function(e){
 if(moving<0)return;
 var k=e.keyCode,done=false,t;
 if(k===K.UP||k===K.LEFT){if(moving>0){t=titles[moving];titles[moving]=titles[moving-1];titles[moving-1]=t;moving--;}done=true;draw(moving,"n");}
@@ -606,7 +605,10 @@ else if(k===K.DOWN||k===K.RIGHT){if(moving<titles.length-1){t=titles[moving];tit
 else if(k===K.ENTER){var m0=moving;moving=-1;snap=null;save();done=true;draw(m0,"n");}
 else if(k===K.BACK||k===K.ESC||k===K.BKSP){var tt=titles[moving],orig=snap||titles;titles=orig;var m1=Math.max(0,titles.indexOf(tt));moving=-1;snap=null;done=true;draw(m1,"n");}
 if(done){e.preventDefault();e.stopPropagation();}
-},true);
+};
+/* 0.9.47: the key handler is removed when the dialog closes (it used to pile up on #dialog) */
+d.addEventListener("keydown",kh,true);
+d._onclose=function(){d.removeEventListener("keydown",kh,true);render();};
 draw(0,"n");
 });
 }
@@ -1798,15 +1800,20 @@ var ct=this,tp=$("top");
 if(tp)tp.classList.toggle("solid",ct.scrollTop>40);
 var now=Date.now();if(now-sweepT<350)return;sweepT=now;
 var lim=ct.scrollTop+ct.clientHeight+500,cs=ct.querySelectorAll(".card"),n=0;
-for(var i=0;i<cs.length;i++){var cd=cs[i];if(!cd._src||!cd._img||cd._img.src)continue;
+var drop=[];
+for(var i=0;i<cs.length;i++){var cd=cs[i];if(!cd._src||!cd._img)continue;
 var top=0,nd=cd;while(nd&&nd!==ct){top+=nd.offsetTop||0;nd=nd.offsetParent;}
+if(cd._img.src){
+/* 0.9.47: far off-screen: drop the decoded image so a long Home cannot hold
+hundreds of posters in memory; the sweep reloads it on return. (This branch
+used to sit behind a `continue` for loaded cards and never ran.) */
+if(top>lim+1900||top+340<ct.scrollTop-1900)drop.push(cd);
+continue;}
 if(top<lim&&top+340>ct.scrollTop-500){cd._tries=0;queueImg(cd);if(++n>30)break;}
-else if(cd._img&&cd._img.src&&(top>lim+1900||top+340<ct.scrollTop-1900)){
-/* far off-screen: drop the decoded image so a long Home cannot hold
-hundreds of posters in memory; the sweep above reloads it on return */
-try{cd._img.removeAttribute("src");}catch(e){}
-var ai=IQ.active.indexOf(cd);if(ai>=0)IQ.active.splice(ai,1);
-}}
+}
+for(var di=0;di<drop.length;di++){var dc=drop[di];
+try{dc._img.removeAttribute("src");}catch(e){}
+var ai=IQ.active.indexOf(dc);if(ai>=0)IQ.active.splice(ai,1);}
 if(n)pumpImgs();
 });
 })();
@@ -1829,7 +1836,7 @@ var stay=el("button","btn f","Stay");stay.onclick=closeDialog;row.appendChild(st
 setTimeout(function(){ex.focus({preventScroll:true});},30);
 });
 }
-function closeDialog(){var dd0=$("dialog"),oc0=dd0&&dd0._onclose;if(oc0){dd0._onclose=null;try{oc0();}catch(e){}}if(st.phoneTimer){clearInterval(st.phoneTimer);st.phoneTimer=0;try{luna("phoneStop",{},3000).catch(function(){});}catch(e){}}var d=$("dialog");d.classList.add("hidden");d.textContent="";restoreFocus();}
+function closeDialog(){var dd0=$("dialog"),oc0=dd0&&dd0._onclose;if(dd0&&dd0._ro){try{dd0._ro.disconnect();}catch(e){}dd0._ro=null;}if(oc0){dd0._onclose=null;try{oc0();}catch(e){}}if(st.phoneTimer){clearInterval(st.phoneTimer);st.phoneTimer=0;try{luna("phoneStop",{},3000).catch(function(){});}catch(e){}}var d=$("dialog");d.classList.add("hidden");d.textContent="";restoreFocus();}
 function field(d,label,id,type,val){d.appendChild(el("label","",label));var i=document.createElement("input");i.className="f";i.id=id;i.type=type||"text";i.value=val||"";i.autocapitalize="off";i.autocomplete="off";d.appendChild(i);return i;}
 function passSync(){var i=$("f_pass");if(!i)return;var on=i.type==="text",els=document.querySelectorAll("[data-passtog]");for(var k=0;k<els.length;k++){els[k].textContent=els[k].getAttribute("data-passtog")==="long"?(on?"Hide password":"Show password"):(on?"Hide":"Show");}}
 function passToggle(){var i=$("f_pass");if(!i)return;i.type=i.type==="password"?"text":"password";passSync();}
@@ -2150,7 +2157,7 @@ setTimeout(placeMore,30);setTimeout(placeMore,300);setTimeout(placeMore,900);
 pushes them down, so the strip is re-placed whenever the text column
 changes height instead of only once. */
 try{
-if(window.ResizeObserver){new ResizeObserver(placeMore).observe(tx);}
+if(window.ResizeObserver){var ro=new ResizeObserver(placeMore);ro.observe(tx);var dlg=$("dialog");if(dlg)dlg._ro=ro;}
 }catch(e){}mstrip.addEventListener("focusin",function(e){var t=e.target;if(t.offsetLeft<mstrip.scrollLeft)mstrip.scrollLeft=t.offsetLeft-10;else if(t.offsetLeft+t.offsetWidth>mstrip.scrollLeft+mstrip.clientWidth)mstrip.scrollLeft=t.offsetLeft+t.offsetWidth-mstrip.clientWidth+10;});
 d._more=function(genre){
 mstrip.textContent="";
@@ -3061,10 +3068,11 @@ st.tab=t;st.view="rows";st.fromRows=false;render();
 });
 /* ---------- clock and weather ---------- */
 (function(){
-var cl=$("clock"),wxT="",wxC="",wxL="",D=I18N.days(),M=I18N.months();
+var cl=$("clock"),wxT="",wxC="",wxL="",D=I18N.days(),M=I18N.months(),dl=I18N.lang();
 /* open-meteo weather codes -> one text glyph (no images to load) */
 function wcond(c){var ar=I18N.isRTL();if(c==null)return "";if(c===0)return ar?"\u0635\u0627\u0641\u064D":"Clear";if(c<=2)return ar?"\u063A\u0627\u0626\u0645 \u062C\u0632\u0626\u064A\u0627\u064B":"Partly cloudy";if(c===3)return ar?"\u063A\u0627\u0626\u0645":"Cloudy";if(c===45||c===48)return ar?"\u0636\u0628\u0627\u0628":"Fog";if(c>=51&&c<=57)return ar?"\u0631\u0630\u0627\u0630":"Drizzle";if((c>=61&&c<=67)||(c>=80&&c<=82))return ar?"\u0645\u0637\u0631":"Rain";if(c>=71&&c<=77)return ar?"\u062B\u0644\u062C":"Snow";if(c>=95)return ar?"\u0639\u0627\u0635\u0641\u0629 \u0631\u0639\u062F\u064A\u0629":"Thunderstorm";return "";}
 function tick(){var d=new Date(),h=d.getHours(),m=d.getMinutes();
+if(dl!==I18N.lang()){dl=I18N.lang();D=I18N.days();M=I18N.months();}
 /* 0.9.35: 12-hour clock */
 var h12=h%12||12,ap=I18N.isRTL()?(h<12?"\u0635":"\u0645"):(h<12?"AM":"PM");
 cl.textContent="";

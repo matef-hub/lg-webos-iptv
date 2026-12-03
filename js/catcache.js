@@ -8,7 +8,7 @@
    carries a signature of the login it was saved with; any edit to the source
    makes the old cache unreadable. ES5, no dependencies beyond FileStore. */
 (function(){
-var VER=1;
+var VER=2;  /* 0.9.47: M3U records carry tvg-id (older caches are ignored and rebuilt) */
 function sig(src){return String(src.server||src.url||"")+"|"+String(src.user||"")+"|"+String(src.pass||"");}
 function key(src){return "cat."+src.id;}
 function enc(kind,src,raw){
@@ -18,7 +18,7 @@ function enc(kind,src,raw){
     o.m=(raw.movies||[]).map(function(i){var ext="mp4",m=/\.([a-z0-9]{2,4})$/i.exec(i.url||"");if(m)ext=m[1];return [i.streamId,i.added||0,i.rating||0,i.name,i.logo||"",i.cat||"Other",ext];});
     o.s=(raw.series||[]).map(function(i){return [i.seriesId,i.added||0,i.rating||0,i.name,i.logo||"",i.cat||"Other"];});
   }else{
-    var g=function(i){return [i.id,i.added||0,i.rating||0,i.name,i.logo||"",i.cat||"Other",i.url||"",i.streamId!=null?i.streamId:null,i.seriesId!=null?i.seriesId:null];};
+    var g=function(i){return [i.id,i.added||0,i.rating||0,i.name,i.logo||"",i.cat||"Other",i.url||"",i.streamId!=null?i.streamId:null,i.seriesId!=null?i.seriesId:null,i.tvgId||""];};
     o.l=(raw.live||[]).map(g);o.m=(raw.movies||[]).map(g);o.s=(raw.series||[]).map(g);
   }
   return JSON.stringify(o);
@@ -33,7 +33,7 @@ function dec(src,text){
     (o.m||[]).forEach(function(a){raw.movies.push({id:"v"+a[0],added:a[1],rating:a[2],streamId:a[0],name:a[3],logo:a[4],cat:a[5],type:"movies",url:base+"/movie/"+eu+"/"+ep+"/"+a[0]+"."+(a[6]||"mp4")});});
     (o.s||[]).forEach(function(a){raw.series.push({id:"s"+a[0],added:a[1],rating:a[2],name:a[3],logo:a[4],cat:a[5],type:"series",seriesId:a[0]});});
   }else{
-    var g=function(a,t){var i={id:a[0],added:a[1],rating:a[2],name:a[3],logo:a[4],cat:a[5],type:t,url:a[6]};if(a[7]!=null)i.streamId=a[7];if(a[8]!=null)i.seriesId=a[8];return i;};
+    var g=function(a,t){var i={id:a[0],added:a[1],rating:a[2],name:a[3],logo:a[4],cat:a[5],type:t,url:a[6]};if(a[7]!=null)i.streamId=a[7];if(a[8]!=null)i.seriesId=a[8];if(a[9])i.tvgId=a[9];return i;};
     (o.l||[]).forEach(function(a){raw.live.push(g(a,"live"));});
     (o.m||[]).forEach(function(a){raw.movies.push(g(a,"movies"));});
     (o.s||[]).forEach(function(a){raw.series.push(g(a,"series"));});

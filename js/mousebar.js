@@ -88,6 +88,16 @@ function levels(){
 function buildQuality(){
   if(!qsel)return;
   var L=levels(),v=vid();
+  /* 0.9.47: rebuild the options only when the list of levels changes, so an open dropdown is not wiped every second */
+  var qk="";
+  if(L){for(var qi=0;qi<L.length;qi++)qk+=(+L[qi].height||0)+"/"+(+L[qi].bitrate||0)+",";}
+  else qk="src"+((v&&v.videoHeight)||0);
+  qk+="|"+(window.I18N&&I18N.isRTL&&I18N.isRTL()?"r":"l")+"|"+(L?L.length:-1);
+  if(qsel._qk===qk){
+    if(L&&L.length>1&&document.activeElement!==qsel){var a0=A();if(a0.player&&a0.player.hls)qsel.value=String(a0.player.hls.currentLevel);}
+    return;
+  }
+  qsel._qk=qk;
   qsel.textContent="";
   var o=document.createElement("option");
   if(L&&L.length>1){
@@ -181,7 +191,7 @@ document.addEventListener("pointerdown",function(e){
 /* Keep the bar in step with the player without touching the remote path. */
 setInterval(function(){
   if(!hasMouse)return;
-  if(playerOpen()){if(!bar)build();else sync();}
+  if(playerOpen()){if(!bar)build();else if(bar.classList.contains("on"))sync();}
 },900);
 document.addEventListener("keydown",function(){
   if(bar&&bar.classList.contains("on")){
