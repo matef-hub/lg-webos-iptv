@@ -763,8 +763,11 @@ function sLeft(strip){var l=strip.scrollLeft;return l<0?strip.scrollWidth-strip.
 /* 0.9.43: distance scrolled from the start of the row in reading direction
 (works for both RTL and LTR; the old arrows bounced between two spots in RTL) */
 function sRtl(strip){try{return getComputedStyle(strip).direction==="rtl";}catch(e){return false;}}
-function sProg(strip){var l=strip.scrollLeft;return Math.max(0,sRtl(strip)?-l:l);}
-function sProgSet(strip,p){strip.scrollLeft=sRtl(strip)?-p:p;}
+function sProg(strip){var l=strip.scrollLeft;if(sRtl(strip)){if(l<0)return -l;var m=strip.scrollWidth-strip.clientWidth;return m>0&&_rtlPos()?Math.max(0,m-l):Math.max(0,-l);}return Math.max(0,l);}
+function sProgSet(strip,p){if(sRtl(strip)&&_rtlPos())strip.scrollLeft=strip.scrollWidth-strip.clientWidth-p;else strip.scrollLeft=sRtl(strip)?-p:p;}
+/* 0.9.49: old WebKit (some webOS) uses positive scrollLeft in RTL (0 = far right is not guaranteed); detect once, default to the current negative-value behaviour */
+var _rtlPosV=null;
+function _rtlPos(){if(_rtlPosV!==null)return _rtlPosV;_rtlPosV=false;try{var d=document.createElement("div");d.dir="rtl";d.style.cssText="position:absolute;top:-999px;width:50px;height:20px;overflow:scroll;visibility:hidden";var i=document.createElement("div");i.style.cssText="width:200px;height:1px";d.appendChild(i);document.body.appendChild(d);d.scrollLeft=-20;var neg=d.scrollLeft<0;d.scrollLeft=20;var pos=d.scrollLeft>0;document.body.removeChild(d);_rtlPosV=!neg&&pos;}catch(e){}return _rtlPosV;}
 function sLeftSet(strip,v){var m=strip.scrollWidth-strip.clientWidth;strip.scrollLeft=(window.I18N&&I18N.isRTL())?v-m:v;}
 function lazyLoad(strip,reach){
 var lim=Math.max(strip.clientWidth||1920,1920)+(reach||0)+sLeft(strip);
@@ -1335,6 +1338,16 @@ if(live.q){var q=normTxt(live.q);l=l.filter(function(i){return normTxt(i.name).i
 return l;
 }
 function catLabel(){var k=live.cat;if(k==="all")return "All channels";if(k==="fav")return "Favourites";if(k==="hist")return "Recently watched";return k.slice(2);}
+/* 0.9.49: live-grid logos load through a small queue (max 4 at once) so a big grid cannot flood the TV's network/decoder */
+var _llq={q:[],n:0};
+function liveLogoQ(src,done){_llq.q.push([src,done]);liveLogoPump();}
+function liveLogoPump(){
+while(_llq.n<4&&_llq.q.length){
+var j=_llq.q.shift(),im=document.createElement("img");_llq.n++;
+(function(j,im){var fin=0;function end(){if(fin)return;fin=1;_llq.n--;liveLogoPump();}
+im.alt="";im.onload=function(){try{j[1](im);}catch(e){}end();};im.onerror=end;im.src=j[0];})(j,im);
+}
+}
 function liveTile(it,list){
 var b=el("button","card ltile f");
 var lg=el("div","llogo",initials(it.name));lg.style.background=tileColor(it.name);b.appendChild(lg);
@@ -1343,10 +1356,7 @@ if(Store.isFav(it))b.appendChild(el("div","heart","\u2665"));
 b._item=it;b._src=it.logo||"";
 b._load=function(){
 if(b._done||!b._src)return;b._done=1;
-var im=document.createElement("img");im.alt="";
-im.onload=function(){lg.textContent="";lg.style.background="#1b1e29";im.className="llimg";lg.appendChild(im);};
-im.onerror=function(){};
-im.src=b._src;
+liveLogoQ(b._src,function(im){lg.textContent="";lg.style.background="#1b1e29";im.className="llimg";lg.appendChild(im);});
 };
 b.onclick=function(){rememberFocus();openItem(it,list);};
 return b;
