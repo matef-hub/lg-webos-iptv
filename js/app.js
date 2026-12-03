@@ -256,7 +256,8 @@ return out;
 /* The wait guard lives in memory only: a new app start or a new install never inherits it. It applies only after a real failed try in this session. */
 var G={last:0,sig:""},inflightX={};
 /* 0.9.44: a load that was replaced (switched source) must not write into the data of the source now on screen */
-function notActive(src){var a=activeSource();return !!(src&&src.id&&(!a||a.id!==src.id));}
+/* 0.9.46: an Xtream source made from an M3U link has no id of its own, so it carries the owner id */
+function notActive(src){var a=activeSource(),sid=src&&(src.id||src.owner);return !!(sid&&(!a||a.id!==sid));}
 function loadXtream(src,probe){
 var key=(probe?"p|":"f|")+String(src.server)+"|"+src.user+"|"+src.pass;
 if(inflightX[key])return inflightX[key];
@@ -465,6 +466,7 @@ if(tok!==loadTok||notActive(src))return;
 var sk=loadSink||st.data;items.forEach(function(i){if(i._single)i.url=src.url;sk[i.type].push(i);});
 });};
 if(xs){ /* provider link with username/password: use the Xtream API, it is more reliable */
+xs.owner=src.id;
 p=loadXtream(xs).catch(function(e1){
 if(loadSink)loadSink={live:[],movies:[],series:[]};else st.data={live:[],movies:[],series:[]};
 return viaM3U().catch(function(e2){throw new Error(e1.message);});
@@ -2352,15 +2354,16 @@ showCtl("c_pp");
 A live stream that stops, stalls or drops is restarted from scratch with a growing
 pause (1, 2, 4, 8, then every 10 s) for as long as the player stays open. Each restart
 destroys the old hls.js instance first, so nothing piles up in memory. */
-var LR={t:0,wd:0,n:0,last:-1,still:0,moving:0,ok:0};
+var LR={t:0,wd:0,n:0,last:-1,still:0,moving:0,ok:0,pend:0};
 function lrStop(){clearTimeout(LR.t);clearInterval(LR.wd);LR.t=0;LR.wd=0;}
-function lrReset(){LR.n=0;LR.last=-1;LR.still=0;LR.moving=0;LR.ok=0;}
+function lrReset(){LR.pend=0;LR.n=0;LR.last=-1;LR.still=0;LR.moving=0;LR.ok=0;}
 function lrSchedule(){
 var pl=$("player");
 if(!player.live||!player.items||LR.t||!pl||pl.classList.contains("hidden"))return;
+if(document.hidden){LR.pend=1;return;} /* 0.9.46: app is behind Home, retry when it is visible again */
 LR.moving=0;var n=LR.n++,d=navigator.onLine===false?3000:(n<4?1000<<n:10000);
 osd(n<1?"Connection lost. Reconnecting...":"Reconnecting... (attempt "+(n+1)+")",true);
-LR.t=setTimeout(function(){LR.t=0;lrRestart();},d);
+LR.t=setTimeout(function(){LR.t=0;if(document.hidden){LR.pend=1;return;}lrRestart();},d);
 }
 function lrRestart(){
 var it=player.items&&player.items[player.idx],v=$("video"),pl=$("player");
@@ -2403,7 +2406,7 @@ LR.wd=setInterval(lrWatch,2000);
 if(!v._lr){v._lr=1;
 v.addEventListener("ended",function(){if(player.live)lrSchedule();});
 v.addEventListener("playing",function(){LR.still=0;});
-window.addEventListener("online",function(){if(player.live&&LR.t){clearTimeout(LR.t);LR.t=0;lrRestart();}});
+window.addEventListener("online",function(){if(player.live&&LR.t&&!document.hidden){clearTimeout(LR.t);LR.t=0;lrRestart();}});
 }
 }
 /* hls.js player for play() and for lrRestart() */
@@ -2502,7 +2505,8 @@ document.addEventListener("visibilitychange",function(){
 /* 0.9.41: Home pressed during playback: pause and stop fetching segments so the hidden app does not keep downloading */
 var pl=$("player");if(!pl||pl.classList.contains("hidden"))return;var v=$("video");
 if(document.hidden){try{if(v)v.pause();if(player.hls)player.hls.stopLoad();}catch(e){}}
-else{try{if(player.hls)player.hls.startLoad(-1);}catch(e){}}
+else{try{if(player.hls)player.hls.startLoad(-1);}catch(e){}
+if(LR.pend){LR.pend=0;lrSchedule();}}
 });
 function closePlayer(){clearTimeout(player.sleepT);player.sleepAt=0;player.sleepM=0;hideCtl();stopMedia();refreshProgress();$("player").classList.add("hidden");restoreFocus();}
 function osd(s,keep){var o=$("osd"),c=$("ccbtn");o.textContent=I18N.t(s);o.classList.remove("fade");c.classList.remove("fade");clearTimeout(player.osdTimer);if(!keep)player.osdTimer=setTimeout(function(){o.classList.add("fade");c.classList.add("fade");},3500);}
