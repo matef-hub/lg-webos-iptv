@@ -5,6 +5,9 @@
   "description": "oTTo: a bring-your-own-playlist IPTV player for LG webOS TVs. No channels included.",
   "scripts": {
     "serve": "python3 -m http.server 8100",
-    "package": "npx @webos-tools/cli ares-package . services/io.byoplayer.tv.service -o dist --exclude node_modules"
+    "package": "npx @webos-tools/cli ares-package . services/io.byoplayer.tv.service -o dist --exclude node_modules",
+    "test": "node --test test/*.test.js",
+    "build": "python3 scripts/build-ipk.py $npm_package_version dist/otto.ipk",
+    "check": "python3 scripts/check-ipk.py dist/otto.ipk"
   }
 }
