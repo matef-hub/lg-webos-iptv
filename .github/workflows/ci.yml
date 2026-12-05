@@ -21,6 +21,8 @@ jobs:
           for f in js/*.js services/io.byoplayer.tv.service/*.js; do
             node --check "$f"
           done
+      - name: Check ES5 compatibility
+        run: node scripts/check-es5.js
       - name: Run tests
         run: npm test
       - name: Build the ipk with the repo builder
