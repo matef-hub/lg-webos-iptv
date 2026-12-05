@@ -75,6 +75,7 @@ def main():
         hdr = "%-16s%-12s%-6s%-6s%-8s%-10s`\n" % (name, ts, "0", "0", "100644", len(b))
         assert len(hdr) == 60
         blob += hdr.encode() + b + (b"\n" if len(b) % 2 else b"")
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     open(out, "wb").write(blob)
 
 

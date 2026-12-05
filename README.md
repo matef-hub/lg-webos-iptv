@@ -1,59 +1,94 @@
-# oTTo — نسخة matef-hub (للاستخدام الشخصي)
+# oTTo
 
-تطبيق IPTV خفيف لشاشات LG webOS، مبني على مشروع **Mimo IPTV** مفتوح المصدر
-([mhassan9021/Mimo-IPTV-Lg-webos-tv-](https://github.com/mhassan9021/Mimo-IPTV-Lg-webos-tv-))
-برخصة MIT، انظر ملف [LICENSE](LICENSE). تطوير وتعديل: **done by Mohamed atef**.
+A light IPTV player for LG webOS TVs. You bring your own playlist or provider login; oTTo gives you a fast TV interface for it. **No channels, subscriptions or credentials are included.**
 
-لا يتضمن التطبيق أي اشتراك ولا بيانات حساب. يضم فقط قائمة صغيرة (حوالي 49 قناة) من القنوات الرسمية المجانية
-التي يبثها أصحابها للمشاهدة المفتوحة، وتضيف أنت مصدرك الخاص (Xtream أو M3U أو بوابة Stalker) الذي يحق لك استخدامه.
-بيانات الدخول تُحفظ على التلفزيون فقط ولا يحتويها المستودع ولا ملفات الإصدارات.
+oTTo is a fork of [Mimo IPTV](https://github.com/mhassan9021/Mimo-IPTV-Lg-webos-tv-) (MIT), reworked by Mohamed Atef. The original license and credit stay in [LICENSE](LICENSE). The Arabic README is in [README.ar.md](README.ar.md).
 
-Short English summary: a light IPTV player for LG webOS (tested on webOS 5.6, Chromium 68). Arabic RTL by default, English selectable in Settings. Bring your own Xtream, M3U or Stalker source. No subscription or credentials are shipped.
+| Home (first run) | Live TV (built-in free channels) | Settings |
+|---|---|---|
+| ![Home](docs/screenshots/01-home.png) | ![Live TV](docs/screenshots/02-live-tv.png) | ![Settings](docs/screenshots/03-settings.png) |
 
-## لماذا هذه النسخة؟
+The screenshots are the real app running in desktop Chrome with the built-in free channels and no provider added. The interface is Arabic (right-to-left) by default.
 
-صُممت لتكون خفيفة وسريعة على تلفزيون بذاكرة صغيرة، وتتجنب ثقل تطبيقات تسبب إعادة تشغيل الشاشة:
+## What it does
 
-- **بدون أي إطار عمل**: Vanilla JS/HTML/CSS فقط، متوافق مع Chromium 68.
-- **24 عنصرًا فقط في الصفحة** لكل الشبكات (عرض الكل، نتائج البحث، أعمال الممثل)، فيبقى عدد عقد DOM صغيرًا مهما كبرت المكتبة.
-- **تفريغ الصور البعيدة عن الشاشة** من الذاكرة تلقائيًا، وطابور تحميل محدود.
-- **تنظيف صارم للمشغل** عند الخروج، وإيقاف مؤقت عند الضغط على Home أثناء التشغيل.
-- **كل البيانات محلية**: الإعدادات، المفضلة، التقدم، وكاش القوائم والبيانات الوصفية.
+- **Sources:** Xtream login, M3U link, M3U file, and Stalker/Ministra portal. Manage them in Settings, Accounts. Stalker needs the TV's helper service, so it works on the TV, not in a desktop browser.
+- **Free channels:** a separate built-in account with about 49 official channels that their owners stream free online (news, sport, documentary, kids, culture, religion). Streams can change or go offline at any time.
+- **Fast on small TVs:** plain JavaScript, HTML and CSS with no framework, aimed at Chromium 68 (webOS 5.x). Lists show 24 items per page, off-screen images are unloaded, and the player is torn down on exit.
+- **Library cache:** channels, movies and series are cached on the TV, so the app opens at once and refreshes in the background (every 6, 12 or 24 hours, 12 by default).
+- **Movies and series:** details page with poster, plot and cast, "More like this", an actor page that shows only that actor's titles in your library, episode cards with per-episode progress, and "Continue watching".
+- **Metadata:** optional posters, plots and IMDb ratings from TMDB and OMDb, using your own free API keys. Without keys the app still works.
+- **TV guide (EPG):** reads XMLTV from the playlist's `url-tvg` or the account, loaded only when needed.
+- **Playback:** hls.js first, with fallback to the native player. Audio and subtitle track choice, subtitle search (MySubs, SubDL), next episode autoplay.
+- **Languages:** Arabic (RTL, default) and English, switchable in Settings, Language.
+- **Privacy:** settings, favourites, progress and caches live in the TV's local storage. Credentials are not in this repository or in any release.
 
-## المزايا
+## Install on an LG TV
 
-- **واجهة عربية (RTL) افتراضيًا** مع إمكانية اختيار الإنجليزية من الإعدادات ← اللغة. العناوين الأجنبية تبقى بأسمائها الأصلية.
-- **المصادر**: Xtream، رابط M3U، ملف قائمة، وبوابة Stalker/Ministra (على تلفزيون LG عبر خدمة التطبيق المساعدة). إدارة القوائم من الإعدادات ← الحسابات.
-- **قنوات مجانية رسمية** كحساب مستقل بصفحته الرئيسية وقنواته ومفضلته.
-- **كاش دائم للقائمة** (`js/catcache.js`): تُحفظ القنوات والأفلام والمسلسلات على التلفزيون، فيفتح التطبيق فورًا ثم يحدّث في الخلفية دون إفراغ الشاشة.
-  مدة التحديث التلقائي 6 أو 12 (الافتراضي) أو 24 ساعة، وزر **إعادة التحميل الآن** في الإعدادات ← المكتبة والترتيب. أي تعديل على بيانات الحساب يُبطل الكاش القديم، ولا تُخزَّن روابط Xtream فيه (تُعاد بناؤها من الحساب الحالي).
-- **المكتبة والترتيب** (الإعدادات ← المكتبة والترتيب): ترتيب العناوين (ترتيب المزود، المضاف حديثًا، الأعلى تقييمًا، السنة، أ إلى ي)، و**إدارة القوائم** (إظهار وإخفاء وإعادة ترتيب صفوف صفحتي الأفلام والمسلسلات)، وإخفاء المحتوى للبالغين. أُزيلت ميزة تعدد الشاشات (Multi Screen) نهائيًا.
-- **عدد العناصر** يظهر في نهاية سطر عنوان كل قائمة مع كلمة فيلم أو مسلسل.
-- **طبقة TMDB/OMDb** (`js/meta.js`): تنظيف أسماء العناوين من السنة ووسوم الجودة، ثم جلب البوستر والقصة بالعربية من TMDB وتقييم IMDb من OMDb. كاش 7 أيام، وجلب كسول (طلبان متزامنان كحد أقصى).
-- **صفحة التفاصيل**: بوستر، قصة، شريط طاقم العمل، وصف "مشابه لهذا". لو كانت بيانات العنوان محفوظة بلا معرّف TMDB يُبحث عن المعرّف تلقائيًا ليظهر الطاقم.
-- **صفحة الممثل**: اختيار ممثل يعرض **أعماله الموجودة في مكتبتك فقط** (مطابقة بالعنوان المنظف والسنة) وقابلة للتشغيل مباشرة، بترقيم 24 في الصفحة.
-- **دليل البرامج (EPG)**: يقرأ XMLTV من رابط url-tvg في قائمة M3U أو من الحساب، يُحمّل عند الحاجة فقط ويُحفظ 12 ساعة، ولا يُبقي في الذاكرة إلا الساعات حول الوقت الحالي.
-- **الترجمة**: بحث عن ترجمات (MySubs بدون مفتاح، وSubDL بمفتاحك المجاني)، واختيار المسارات الصوتية والترجمات من المشغل.
-- **التشغيل**: hls.js افتراضيًا مع رجوع للمشغل الأصلي إن فشل التحميل، ويمكن اختيار المشغل الأصلي من الإعدادات. الحلقة التالية تعمل تلقائيًا (قابل للتعطيل).
-- **على الكمبيوتر**: شريط تحكم بالماوس، وتمرير باللمس، وزر Backspace كزر الرجوع. على التلفزيون يبقى التحكم بالريموت فقط.
-- **إصلاحات أمنية وثبات**: تقييد ترويسات الطلبات في خدمة التطبيق المساعدة، التعامل مع امتلاء ذاكرة التخزين المحلية، وعدم الدخول في حلقة تشغيل عند فشل المحرك.
+You need a computer, the same network as the TV, and a free LG developer account.
 
-## الإعداد على التلفزيون
-
-1. ثبّت واجهة أوامر webOS على الكمبيوتر: `npm i -g @webos-tools/cli`
-2. على التلفزيون: ثبّت تطبيق **Developer Mode** من متجر LG، فعّله، وسجّل عنوان IP وكلمة المرور الظاهرة.
-3. سجّل التلفزيون: `ares-setup-device --add mytv -i "host=TV_IP" -i "port=9922" -i "username=prisoner"` ثم `ares-novacom --device mytv --getkey`
-4. التغليف والتثبيت (من جذر المشروع):
+1. Install the webOS CLI: `npm i -g @webos-tools/cli`
+2. On the TV, install the **Developer Mode** app from the LG Content Store, sign in, turn Dev Mode on, and note the TV's IP address and passphrase.
+3. Register the TV: 
+   ```
+   ares-setup-device --add mytv -i "host=TV_IP" -i "port=9922" -i "username=prisoner"
+   ares-novacom --device mytv --getkey
+   ```
+4. Package and install from the project root:
    ```
    ares-package . services/io.byoplayer.tv.service -o dist --exclude test --exclude node_modules
    ares-install --device mytv dist/io.byoplayer.tv_0.9.50_all.ipk
    ```
-5. من داخل التطبيق: الإعدادات ← إضافة حساب ← Xtream أو رابط M3U أو Stalker.
-6. (اختياري) الإعدادات ← البيانات الوصفية: أدخل مفتاح TMDB مجاني ([themoviedb.org](https://www.themoviedb.org)) ومفتاح OMDb مجاني ([omdbapi.com/apikey.aspx](https://www.omdbapi.com/apikey.aspx)). يمكن تغييرها أو مسحها في أي وقت، وتُحفظ على التلفزيون.
+5. Open oTTo, then Settings, Add account, and enter your Xtream, M3U or Stalker source.
 
-## ملاحظات تقنية
+A Developer Mode session lasts 1000 hours. Open the Developer Mode app and press Extend now and then.
 
-- جلسة Developer Mode تعمل 1000 ساعة؛ افتح تطبيق Developer Mode واضغط Extend دوريًا.
-- بعض خوادم Xtream تمنع طلبات CORS من المتصفح؛ إن ظهرت مشكلة اتصال في المتصفح فهذا هو السبب الأغلب، وعلى التلفزيون تمر الطلبات عبر الخدمة المساعدة.
-- معرّف التطبيق `io.byoplayer.tv` ومفاتيح localStorage الداخلية ثابتة بين الإصدارات حتى لا تضيع إعداداتك عند التحديث.
-- الإصدار الحالي: 0.9.50.
+Tested by the maintainer on webOS 5.6. Other webOS versions are untested.
+
+## Build from source
+
+No build step is needed to run it: the app is static files.
+
+```
+git clone https://github.com/matef-hub/lg-webos-iptv.git
+cd lg-webos-iptv
+npm run serve        # python3 -m http.server 8100, then open http://localhost:8100
+npm test             # parser tests (Node 18 or newer)
+```
+
+To make an `.ipk` without the webOS CLI, use the repo's builder. It writes the archive the way `ares-package` does, because the TV's installer rejects other layouts:
+
+```
+python3 scripts/build-ipk.py 0.9.50 dist/otto.ipk
+python3 scripts/check-ipk.py dist/otto.ipk
+```
+
+In a desktop browser, Xtream servers that block CORS may fail to connect. On the TV the requests go through the helper service, so this does not apply there.
+
+## Project layout
+
+| Path | What it is |
+|---|---|
+| `index.html`, `css/` | The page and styles (`rtl.css` holds the right-to-left overrides) |
+| `js/app.js` | Most of the UI: tabs, rows, dialogs, player, settings |
+| `js/parse.js`, `js/stalker.js` | M3U, Xtream and Stalker parsing |
+| `js/meta.js` | TMDB and OMDb lookups and cache |
+| `js/i18n.js` | Arabic strings. English is the source text and the fallback |
+| `js/freech.js` | The built-in free channel list |
+| `services/io.byoplayer.tv.service/` | The webOS helper service (network fetches, Stalker) |
+| `scripts/` | `.ipk` builder and checker |
+| `test/` | Node tests |
+
+## Contributing
+
+Pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first. Open issues labelled `good first issue` are a good place to start.
+
+## Known limits
+
+- Tested on one TV model and webOS version only.
+- Test coverage is small: only the playlist parsers have automated tests. The UI is checked by hand.
+- The app ID `io.byoplayer.tv` and the local storage keys stay fixed between versions so users keep their settings on update.
+
+## License
+
+MIT, see [LICENSE](LICENSE). Original work by mhassan9021 (Mimo IPTV). Modifications by Mohamed Atef.
