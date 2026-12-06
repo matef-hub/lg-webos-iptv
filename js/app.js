@@ -712,7 +712,7 @@ if(Store.isFav(it)) b.appendChild(el("div","heart","\u2665"));
 if(_rating>0&&it.type!=="live")b.appendChild(el("div","badge","\u2605 "+(+_rating).toFixed(1)));
 var pr=Store.progressOf(it),pre="";
 if(it.type==="series"){var le=lastEpOf(it.name);if(le){pr={pos:le.pos||0,dur:le.dur||0};pre="S"+le.season+" E"+le.ep;}}
-if(pr&&pr.dur>0&&pr.pos>10&&pr.pos<pr.dur-30){var bar=el("div","bar"),i=document.createElement("i");i.style.width=Math.round(100*pr.pos/pr.dur)+"%";bar.appendChild(i);b.appendChild(bar);b.appendChild(el("div","mins",minsLabel(pr,pre)));}
+if(pr&&pr.dur>0&&pr.pos>10&&pr.pos<pr.dur-30){var bar=el("div","bar"),i=document.createElement("i");i.style.width=Math.round(100*pr.pos/pr.dur)+"%";bar.appendChild(i);b.appendChild(bar);b.appendChild(el("div","mins",minsLabel(pr,pre)));b.classList.add("hasmins");}
 b._item=it;
 b.onclick=function(){rememberFocus();openItem(it,list);};
 return b;

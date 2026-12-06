@@ -87,3 +87,6 @@ body.rtl .ctile .chid{right:auto;left:8px}
 body.rtl #who .wn{margin-left:0;margin-right:5px}
 
 .rtl .passwrap .passbtn{margin-left:0;margin-right:10px}
+
+/* an English section name inside the Arabic rail keeps its own direction, so it loses its last letters, not its first */
+body.rtl .litem .lt{unicode-bidi:plaintext;text-align:start}
