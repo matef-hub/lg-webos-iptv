@@ -777,3 +777,8 @@ body.rtl .row h2 span,body.rtl .gridwrap h2 span{padding-left:56px;padding-right
 /* ---------- 0.9.53 (TV notes 2): the year/quality tag stays whole, the Arabic rail clips English names at the end ---------- */
 /* a poster that also carries the progress strip lifts the year tag above it, so the strip never covers half of it */
 .card.hasmins .qbadge{bottom:46px}
+
+/* the rail scrolls when the sections do not fit: a small gap and a rule keep Edit sections clear of the list */
+.libscroll{margin-bottom:8px}
+.libscroll.railmore{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 30px),rgba(0,0,0,0) 100%);mask-image:linear-gradient(180deg,#000 calc(100% - 30px),rgba(0,0,0,0) 100%)}
+.librail .litem.edit{border-top:1px solid rgba(255,255,255,0.10);border-radius:0;padding-top:2px}
