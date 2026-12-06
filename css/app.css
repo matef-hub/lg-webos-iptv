@@ -725,7 +725,7 @@ body.rtl #tabs{right:auto;left:300px}
 .litem.on{color:#fff;background:rgba(255,255,255,.075)}
 .litem.on:before,.litem:focus:before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:5px;border-radius:3px;background:#33d6c5}
 .litem:focus{outline:none;color:#fff;background:rgba(255,255,255,.10)}
-.litem.edit{color:#8ea3b6;font-size:26px}
+.litem.edit{color:#8ea3b6;font-size:26px;margin-top:auto;flex:0 0 auto}
 .lrule{height:2px;width:74px;margin:16px 18px;border-radius:2px;background:linear-gradient(90deg,rgba(51,214,197,.75),rgba(51,214,197,0));flex:0 0 auto}
 .libpane{flex:1;min-width:0}
 .libpane .lhead{display:flex;align-items:baseline;gap:18px}
