@@ -737,3 +737,39 @@ body.rtl .litem{text-align:right}
 body.rtl .litem .ln{margin-left:0;margin-right:auto;padding-left:0;padding-right:12px}
 body.rtl .litem.on:before,body.rtl .litem:focus:before{left:auto;right:0}
 body.rtl .lrule{background:linear-gradient(270deg,rgba(51,214,197,.75),rgba(51,214,197,0))}
+
+/* ---------- 0.9.53: bigger rail text, the six preview posters stay in their column, one-row top bar ---------- */
+/* the rail: two steps bigger, each label still on one line */
+.litem{font-size:33px;height:64px;padding:0 20px}
+.litem .ln{font-size:23px}
+.litem.edit{font-size:29px;height:60px}
+.litem.on:before,.litem:focus:before{top:13px;bottom:13px}
+
+/* the preview row fits the pane, so the posters start after the rail and never run under it or off the screen */
+.librow{gap:18px;overflow:hidden}
+.librow .card{flex:1 1 0;width:auto;min-width:0;height:305px}
+
+/* the top bar is one strip across the screen: time, weather and date on one row */
+#clock{position:absolute;left:0;right:0;top:0;height:96px;display:flex;align-items:center;justify-content:center;gap:34px;padding:0 48px;text-align:center;background:rgba(12,14,20,0.55);border:0;border-bottom:1px solid rgba(255,255,255,0.09);border-radius:0;z-index:1}
+#clock .ct{font-size:38px;font-weight:700;line-height:44px}
+#clock .cw{display:flex;align-items:center;gap:12px;margin:0}
+#clock .cwt{font-size:34px;font-weight:700;line-height:38px;margin:0}
+#clock .cwc{font-size:22px;line-height:38px;margin:0;color:#c4c8d8}
+#clock .cd{font-size:22px;color:#c4c8d8;margin:0;white-space:nowrap}
+#blogo{top:26px;z-index:12}
+#brand{top:48px!important;transform:translateY(-50%);z-index:12}
+#tabs{right:48px;top:48px;transform:translateY(-50%);z-index:12}
+body.rtl #clock{left:0;right:0;text-align:center}
+body.rtl #tabs{right:auto;left:48px}
+
+/* 0.9.53: a gap between a section name and its count, counts never clipped, a placeholder for missing posters */
+.litem .lt{flex:1 1 auto}
+.litem .ln{flex:0 0 auto;margin-left:auto;padding-left:18px;white-space:nowrap}
+body.rtl .litem .ln{margin-left:0;margin-right:auto;padding-left:0;padding-right:18px}
+.libpane .lhead{gap:26px;flex-wrap:wrap}
+.libpane .lmeta{white-space:nowrap}
+.row h2,.gridwrap h2{gap:28px}
+.row h2 span,.gridwrap h2 span{white-space:nowrap;padding-left:10px;padding-right:56px;flex:0 0 auto}
+body.rtl .row h2 span,body.rtl .gridwrap h2 span{padding-left:56px;padding-right:10px}
+.card .ph:before{content:"";display:block;width:64px;height:64px;margin:0 auto 12px;border-radius:14px;background:rgba(255,255,255,.10) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23cfd3e6' stroke-width='1.6'%3E%3Crect x='4' y='5' width='16' height='14' rx='2'/%3E%3Cpath d='M4 9h16M8 5v4M12 5v4M16 5v4'/%3E%3C/svg%3E") center/38px no-repeat}
+.card .ph{flex-direction:column}
