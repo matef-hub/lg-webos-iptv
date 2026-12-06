@@ -541,10 +541,16 @@ var hist=contItems();if(hist.length)defs.push({title:"Continue watching",items:h
 ["movies","series"].forEach(function(t){var n=newest(t);if(n.items.length)defs.push({title:(n.dated?"Recently added ":"Start of your list \u00B7 ")+(t==="movies"?"movies":"series"),items:n.items});});
 } else {
 defs=groupByCat(st.data[tab]||[]);
-if(tab!=="live"){var myf=Store.favItems().filter(function(h){return tab==="series"?h.type==="series":(h.type!=="series"&&h.type!=="live");});}
-if(tab!=="live"){var r=topRated(tab);var n=newest(tab);
-var extra=[];if(r.length)extra.push({title:"Top rated",items:r});if(n.items.length)extra.push({title:n.dated?"Recently added":"Start of your list",items:n.items});
-if(myf.length)extra.unshift({title:"\u2665 My favourites",items:myf});
+if(tab!=="live"){
+var myf=Store.favItems().filter(function(h){return tab==="series"?h.type==="series":(h.type!=="series"&&h.type!=="live");});
+/* 0.9.52: the section the remote lands on first is what he watched last */
+var rv=contItems().filter(function(h){return tab==="series"?(h.type==="series"||h.type==="episode"):(h.type!=="series"&&h.type!=="episode"&&h.type!=="live");});
+var r=topRated(tab);var n=newest(tab);
+var extra=[];
+if(rv.length)extra.push({title:"Recently viewed",items:rv,sp:1});
+if(myf.length)extra.push({title:"\u2665 My favourites",items:myf,sp:1});
+if(r.length)extra.push({title:"Top rated",items:r,sp:1});
+if(n.items.length)extra.push({title:n.dated?"Recently added":"Start of your list",items:n.items,sp:1});
 defs=extra.concat(defs);}
 }
 return defs;
@@ -1119,6 +1125,84 @@ w.appendChild(rail);w.appendChild(pane);c.appendChild(w);
 settingsPane(cur,pane);
 var on=rail.querySelector(".ritem.on");if(on)on.focus({preventScroll:true});
 }
+/* ---------- 0.9.52: home cards, and the Movies/Series rail ---------- */
+var HIC={
+tv:'<svg viewBox="0 0 96 96"><rect x="8" y="18" width="80" height="56" rx="9"/><path d="M40 36l20 10-20 10z" fill="currentColor" stroke="none"/><path d="M32 84h32"/></svg>',
+movies:'<svg viewBox="0 0 96 96"><path d="M14 34h68v44a8 8 0 0 1-8 8H22a8 8 0 0 1-8-8z"/><path d="M14 34l8-16h68l-8 16z"/><path d="M36 18l-8 16M56 18l-8 16M76 18l-8 16"/></svg>',
+series:'<svg viewBox="0 0 96 96"><path d="M48 12l36 16-36 16L12 28z"/><path d="M12 46l36 16 36-16"/><path d="M12 62l36 16 36-16"/></svg>',
+fav:'<svg viewBox="0 0 96 96"><path d="M48 12l11 23 25 3-18 18 4 25-22-12-22 12 4-25-18-18 25-3z"/></svg>'
+};
+function homeCard(ic,title,items,sub,fn){
+var b=el("button","hcard f");
+var i=el("div","hi");i.innerHTML=ic;b.appendChild(i);
+var bot=el("div","hb");
+bot.appendChild(el("div","ht",title));
+bot.appendChild(el("div","hn",cntLabel(items)));
+bot.appendChild(el("div","hs",sub));
+b.appendChild(bot);
+b.onclick=function(){rememberFocus();fn();};
+return b;
+}
+function homeCards(c){
+c.classList.add("homebg");
+var wrap=el("div","homecards");
+var favs=Store.favItems();
+wrap.appendChild(homeCard(HIC.tv,"Live TV",st.data.live,"On air right now",function(){st.tab="live";st.view="rows";render();}));
+wrap.appendChild(homeCard(HIC.movies,"Movies",st.data.movies,"Your film library",function(){st.tab="movies";st.view="rows";render();}));
+wrap.appendChild(homeCard(HIC.series,"Series",st.data.series,"Seasons and episodes",function(){st.tab="series";st.view="rows";render();}));
+wrap.appendChild(homeCard(HIC.fav,"Favorite",favs,"Saved by you",function(){st.tab="favs";openGrid(I18N.t("Favourites"),favs,false,false);}));
+c.appendChild(wrap);
+}
+/* Sections on the left, six items of the focused section on the right. Only
+   those six posters are fetched; the rest wait until a section is opened. */
+function libPage(c,tab){
+c.classList.add("homebg");
+var defs=rowDefs(tab);
+if(!defs.length){c.appendChild(el("div","empty","Nothing in this section."));return;}
+var wrap=el("div","lib");
+var rail=el("div","librail");
+rail.appendChild(el("h1","",tab==="series"?"Series":"Movies"));
+rail.appendChild(el("div","ltot",cntLabel(st.data[tab]||[])));
+var scroll=el("div","libscroll");rail.appendChild(scroll);
+var pane=el("div","libpane");
+var hd=el("div","lhead"),h2=el("h2","",defs[0].title),meta=el("span","lmeta","");
+hd.appendChild(h2);hd.appendChild(meta);pane.appendChild(hd);
+var row=el("div","librow");pane.appendChild(row);
+var cur=-1,btns=[];
+var show=function(i){
+if(i<0||i>=defs.length)return;
+if(i!==cur){
+cur=i;var d=defs[i];
+h2.textContent=I18N.t(d.title);
+meta.textContent=cntLabel(d.items)+"  \u00B7  "+I18N.t("OK opens the full list");
+row.textContent="";
+d.items.slice(0,6).forEach(function(it){row.appendChild(card(it,d.items,true));});
+lazyLoad(row,0);
+}
+for(var k=0;k<btns.length;k++)btns[k].classList.toggle("on",k===i);
+};
+var ruleDone=false;
+defs.forEach(function(d,i){
+if(!d.sp&&!ruleDone){scroll.appendChild(el("div","lrule",""));ruleDone=true;}
+var b=el("button","litem f");
+b.appendChild(el("span","lt",d.title));
+b.appendChild(el("span","ln",""+d.items.length));
+b._title=d.title;
+b.onclick=function(){rememberFocus();st.libFocus=d.title;openCat(d.title,d.items);};
+b.addEventListener("focus",function(){show(i);});
+scroll.appendChild(b);btns.push(b);
+});
+if(!ruleDone)scroll.appendChild(el("div","lrule",""));
+var ed=el("button","litem edit f","Edit sections");
+ed.onclick=function(){st.libFocus=defs[cur<0?0:cur].title;rowMgrDialog(tab);};
+rail.appendChild(ed);
+wrap.appendChild(rail);wrap.appendChild(pane);
+c.appendChild(wrap);
+var start=0;
+if(st.libFocus)for(var i=0;i<defs.length;i++)if(defs[i].title===st.libFocus)start=i;
+show(start);
+if(btns[start]&&!st.noFocus){try{btns[start].focus({preventScroll:true});}catch(e){}}
+}
 function render(){
 I18N.apply();
 if(window.__pvStop)window.__pvStop();
@@ -1131,7 +1215,7 @@ Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(b){if(b.
 if(fr&&(st.tab==="movies"||st.tab==="series"))st.tab="home";
 Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(b){b.classList.toggle("on",b.dataset.tab===st.tab||(b.dataset.tab==="sources"&&st.tab==="settings"));});
 var nfb=document.getElementById("navfs");if(nfb){var onfs=!!(document.fullscreenElement||document.webkitFullscreenElement);var fl=onfs?I18N.t("Exit fullscreen"):I18N.t("Fullscreen");nfb.setAttribute("aria-label",fl);nfb.title=fl;}
-var c=$("content");c.textContent="";c.scrollTop=0;
+var c=$("content");c.textContent="";c.scrollTop=0;c.classList.remove("homebg");
 var t=st.tab;
 if(t==="settings"){settingsPage();return;}
 if(t==="search"&&st.view!=="grid"){var si=searchPage();if(!st.noFocus)si.focus({preventScroll:true});return;}
@@ -1145,6 +1229,8 @@ c.appendChild(el("div","empty",st.lastError?"Could not load: "+st.lastError:"Not
 if(st.lastError){var rb=el("button","btn f primary","Retry now");rb.id="retrybtn";rb.onclick=function(){var a=activeSource();if(!a)return;G.last=0;st.autoTry=0;loadSource(a,true);};c.appendChild(rb);if(!st.noFocus)rb.focus({preventScroll:true});}
 return;
 }
+if(t==="home"){homeCards(c);return;}
+if(t==="movies"||t==="series"){libPage(c,t);return;}
 if(t==="live"){if((Store.prefs().liveStyle||"list")==="grid"){livePage(c);var lf=$("live_cat");if(lf&&!st.noFocus)lf.focus({preventScroll:true});}else{livePageC(c);var lf2=c.querySelector(".lrow2")||c.querySelector(".lcat");if(lf2&&!st.noFocus)lf2.focus({preventScroll:true});}return;}
 var defs=rowDefs(t);
 if(!defs.length){c.appendChild(el("div","empty","Nothing in this section."));return;}
@@ -1737,6 +1823,8 @@ if(window.Meta)Meta.warmPage(cchunk);
 function backFromCat(){
 var t=st.cat&&st.cat.title;st.cat=null;st.view="rows";st.fromRows=false;render();
 if(!t)return;
+var lr=document.querySelectorAll("#content .litem");
+for(var q=0;q<lr.length;q++){if(lr[q]._title===t){lr[q].focus({preventScroll:true});return;}}
 var guard=0;
 while(guard++<40){
 var all=document.querySelectorAll("#content .seeall"),f=null;
@@ -3033,6 +3121,8 @@ if(k===K.LEFT||k===K.RIGHT){if(inInput)return;e.preventDefault();Nav.move(k===K.
 if(k===K.UP||k===K.DOWN){e.preventDefault();if(!rowsNav(k===K.UP?-1:1))Nav.move(k===K.UP?"up":"down");return;}
 if(k===K.ENTER){
 if(inInput)return;
+/* 0.9.52: the home cards and the rail items are plain buttons: OK opens them */
+if(a&&(a.classList.contains("hcard")||a.classList.contains("litem"))){e.preventDefault();if(e.repeat)return;a.click();return;}
 if(a&&(a.classList.contains("card")||a.classList.contains("lrow2"))&&a._item){e.preventDefault();if(e.repeat)return;held=false;holdT=setTimeout(function(){held=true;var x=document.activeElement;if(x&&x.classList.contains("lrow2")&&x._item)liveRowOptions(x._item);else toggleFavOn(x);},600);return;}
 return;
 }
@@ -3119,7 +3209,7 @@ setTimeout(hideSplash,45000);
 function start(){
 render();
 var s=activeSource()||Store.sources()[0];
-if(s){Store.setActive(s.id);var lp=loadSource(s);if(lp&&lp.then)lp.then(hideSplash,hideSplash);else hideSplash();var t=document.querySelector(".tab.on");if(t)t.focus({preventScroll:true});}
+if(s){Store.setActive(s.id);var lp=loadSource(s);if(lp&&lp.then)lp.then(hideSplash,hideSplash);else hideSplash();var t=document.querySelector(".tab.on")||document.querySelector("#content .f");if(t)t.focus({preventScroll:true});}
 else{hideSplash();setStatus("Welcome. Press OK on Add your source.");setTimeout(function(){var b=document.querySelector("#content .hero .btn");if(b)b.focus({preventScroll:true});},50);}
 }
 $("ccbtn").onclick=function(){openTracks();};

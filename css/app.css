@@ -698,3 +698,42 @@ body.rtl .row h2 span,body.rtl .gridwrap h2 span{margin:0}
 #who{display:none!important}
 #clock .cwc svg{display:block;width:34px;height:34px}
 #clock .cwc{display:inline-block;vertical-align:middle;margin-left:10px}
+
+/* ---------- 0.9.52: four home cards, and the Movies/Series rail ---------- */
+#tabs{position:absolute;right:300px;top:24px}
+body.rtl #tabs{right:auto;left:300px}
+#content.homebg{background:radial-gradient(1100px 760px at 12% 6%,rgba(24,86,124,.55) 0%,rgba(24,86,124,0) 62%),radial-gradient(900px 700px at 92% 92%,rgba(20,64,96,.55) 0%,rgba(20,64,96,0) 60%),linear-gradient(158deg,#061524 0%,#071d2d 52%,#050e18 100%)}
+.homecards{display:flex;gap:26px;padding:190px 96px 0}
+.hcard{position:relative;flex:1;min-width:0;height:700px;border-radius:26px;border:1px solid rgba(255,255,255,.13);background:linear-gradient(166deg,rgba(255,255,255,.10),rgba(255,255,255,.03));padding:44px 46px;display:flex;flex-direction:column;color:#fff;text-align:left;transition:transform .15s ease-out}
+.hcard .hi{width:158px;height:158px;border-radius:34px;margin:80px auto 0;display:flex;align-items:center;justify-content:center;background:rgba(120,190,235,.13);color:#a8d6f2}
+.hcard .hi svg{width:86px;height:86px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.hcard .hb{margin-top:auto}
+.hcard .ht{font-size:46px;font-weight:700;line-height:52px;height:52px;overflow:hidden;white-space:nowrap}
+.hcard .hn{font-size:30px;font-weight:600;color:#5fe0d0;margin-top:12px;height:38px}
+.hcard .hs{font-size:24px;color:#94a9bb;margin-top:10px;line-height:34px;overflow:hidden;white-space:nowrap}
+.hcard:focus,.hcard.focus{outline:none;border:2px solid #33d6c5;background:linear-gradient(166deg,rgba(51,214,197,.22),rgba(255,255,255,.05));box-shadow:0 0 0 1px rgba(51,214,197,.35),0 30px 70px rgba(0,0,0,.45);transform:scale(1.02);z-index:3}
+.hcard:focus .hi{background:rgba(51,214,197,.22);color:#eafffb}
+.lib{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;gap:60px;padding:172px 72px 104px}
+.librail{width:390px;flex:0 0 auto;display:flex;flex-direction:column;min-height:0}
+.libscroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:0 2px}
+.libscroll::-webkit-scrollbar{display:none}
+.librail h1{font-size:46px;font-weight:700;line-height:56px}
+.librail .ltot{font-size:23px;color:#8ea3b6;margin:6px 0 26px}
+.litem{display:flex;align-items:center;height:60px;padding:0 18px;border-radius:12px;font-size:29px;color:#b6c7d6;width:100%;background:none;border:0;text-align:left;position:relative;flex:0 0 auto}
+.litem .lt{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+.litem .ln{margin-left:auto;font-size:21px;color:#7c90a3;padding-left:12px;flex:0 0 auto}
+.litem.on{color:#fff;background:rgba(255,255,255,.075)}
+.litem.on:before,.litem:focus:before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:5px;border-radius:3px;background:#33d6c5}
+.litem:focus{outline:none;color:#fff;background:rgba(255,255,255,.10)}
+.litem.edit{color:#8ea3b6;font-size:26px;margin-top:auto;flex:0 0 auto}
+.lrule{height:2px;width:74px;margin:16px 18px;border-radius:2px;background:linear-gradient(90deg,rgba(51,214,197,.75),rgba(51,214,197,0));flex:0 0 auto}
+.libpane{flex:1;min-width:0}
+.libpane .lhead{display:flex;align-items:baseline;gap:18px}
+.libpane h2{font-size:40px;font-weight:700}
+.libpane .lmeta{font-size:23px;color:#8ea3b6}
+.librow{display:flex;gap:21px;margin-top:38px}
+.librow .card{width:214px;height:321px;flex:0 0 auto}
+body.rtl .litem{text-align:right}
+body.rtl .litem .ln{margin-left:0;margin-right:auto;padding-left:0;padding-right:12px}
+body.rtl .litem.on:before,body.rtl .litem:focus:before{left:auto;right:0}
+body.rtl .lrule{background:linear-gradient(270deg,rgba(51,214,197,.75),rgba(51,214,197,0))}
