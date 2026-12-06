@@ -5,6 +5,7 @@ var AR={
 /* top bar and tabs */
 "Home":"الرئيسية","Live TV":"البث المباشر","Movies":"أفلام","Series":"مسلسلات","Multi Screen":"تعدد الشاشات","Search":"بحث","Settings":"الإعدادات",
 "User: ":"المستخدم: ","No user yet":"لا يوجد مستخدم",
+"Recently viewed":"المشاهدة حديثًا","On air right now":"على الهواء الآن","Your film library":"مكتبة أفلامك","Seasons and episodes":"المواسم والحلقات","Saved by you":"اللي حفظته","Favorite":"المفضلة","Edit sections":"ترتيب الأقسام","OK opens the full list":"OK يفتح القائمة كاملة",
 /* hero and rows */
 "Continue watching":"متابعة المشاهدة","Popular movies":"أفلام رائجة","Featured series":"مسلسل مميز","Live now":"مباشر الآن","Featured movie":"فيلم مميز",
 "Top rated":"الأعلى تقييماً","Recently added":"أضيف حديثاً","Newest":"الأحدث","More like this":"مشابه لهذا",
