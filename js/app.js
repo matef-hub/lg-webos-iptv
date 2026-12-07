@@ -392,7 +392,8 @@ try{
 var pl=$("player");if(pl&&!pl.classList.contains("hidden"))return;
 var dg=$("dialog");if(dg&&!dg.classList.contains("hidden"))return;
 if(st.view==="search"||st.tab==="search")return;
-if(st.view==="grid"&&st.cat){
+if(st.view==="grid"&&st.cat&&st.swapDv!==st.dv){
+st.swapDv=st.dv;
 var defs0=rowDefsAll(st.tab),hit0=null;
 for(var di=0;di<defs0.length;di++)if(defs0[di].title===st.cat.title){hit0=defs0[di];break;}
 if(hit0&&hit0.items.length){st.cat.items=hit0.items;st.gridList=hit0.items;}
@@ -522,10 +523,17 @@ function rowCacheKey(k,t){var a=st.data[t]||[];return k+"|"+t+"|"+(Store.active(
 /* 0.9.54: rate a title the way its poster shows it - the TMDB rating when the
    meta layer has one, the provider's own number otherwise - and let the vote
    count break ties, so a lone provider 10.0 cannot sit on top of everything. */
-function effRating(i){var m=(window.Meta&&i.type!=="live")?Meta.cached(i.name||"",i.type==="series"?"series":"movie"):null;return (m&&m.rating>0)?m.rating:(i.rating||0);}
-function effVotes(i){var m=(window.Meta&&i.type!=="live")?Meta.cached(i.name||"",i.type==="series"?"series":"movie"):null;return (m&&m.votes)||0;}
+var TR_CAND=400; /* 0.9.56: the meta cache is consulted for the strongest candidates only */
+function metaOf(i){return (window.Meta&&i.type!=="live")?Meta.cached(i.name||"",i.type==="series"?"series":"movie"):null;}
 function topRated(t){var ck=rowCacheKey("tr",t);if(_rowCache[ck])return _rowCache[ck];
-var r=(st.data[t]||[]).filter(function(i){return effRating(i)>0;}).sort(function(a,b){var d=effRating(b)-effRating(a);return d||(effVotes(b)-effVotes(a));});
+/* 0.9.56: one pass. Rank by the provider rating first (cheap), then let the
+   meta layer re-rank the top TR_CAND only: a 20,000 item list used to run a
+   localStorage read per comparison and froze the TV. */
+var all=(st.data[t]||[]).filter(function(i){return i.rating>0;});
+all.sort(function(a,b){return b.rating-a.rating;});
+var cand=all.slice(0,TR_CAND).map(function(i){var m=metaOf(i);return {i:i,r:(m&&m.rating>0)?m.rating:i.rating,v:(m&&m.votes)||0};});
+cand.sort(function(a,b){var d=b.r-a.r;return d||(b.v-a.v);});
+var r=cand.map(function(x){return x.i;}).concat(all.slice(TR_CAND));
 if(Object.keys(_rowCache).length>32)_rowCache={};
 return (_rowCache[ck]=r);}
 function newest(t){

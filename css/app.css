@@ -756,14 +756,23 @@ body.rtl .lrule{background:linear-gradient(270deg,rgba(141,107,255,.75),rgba(141
 .litem.on:before,.litem:focus:before{top:13px;bottom:13px}
 
 /* the preview row fits the pane, so the posters start after the rail and never run under it or off the screen */
-.librow{overflow:hidden;padding:16px 0;margin-top:22px}
-.librow .card{flex:0 0 auto;width:calc((100% - 154px)/12);min-width:0;height:305px;margin-left:14px}
-.librow .card:first-child{margin-left:0}
+/* 0.9.56: twelve previews are two rows of six at a readable size, not twelve
+   shrunken posters in one line */
+/* 0.9.56: the focused poster grows OUT of its cell instead of being clipped by
+   the row box: no overflow clipping here, room on all four sides, and the row
+   sits above its neighbours so the grown card is never covered */
+.librow{overflow:visible;padding:26px 10px;margin-top:12px;display:flex;flex-wrap:wrap;position:relative;z-index:2}
+.librow .card{flex:0 0 auto;width:calc((100% - 70px)/6);min-width:0;height:305px;margin-left:14px;margin-bottom:14px}
+.librow .card:nth-child(6n+1){margin-left:0}
+/* 0.9.56: the focused poster grows out of its cell on all four sides. The row
+   never clips it, the row sits above the rows around it, and the card lifts
+   above its neighbours so the grown edges and the glow are fully visible */
+.librow .card:focus,.librow .card.focus{transform:scale(1.14);z-index:9;box-shadow:0 0 0 4px #fff,0 0 0 9px #8d6bff}
 body.rtl .librow .card{margin-left:0;margin-right:14px}
-body.rtl .librow .card:first-child{margin-right:0}
+body.rtl .librow .card:nth-child(6n+1){margin-right:0}
 /* the preview posters carry the title all the time, not only on focus, and at
    the size of a twelve-across card it has to be small */
-.librow .card .t{font-size:15px;line-height:18px;padding:20px 7px 0;-webkit-line-clamp:2}
+.librow .card .t{font-size:19px;line-height:23px;padding:26px 10px 0;-webkit-line-clamp:2}
 
 /* the top bar is one strip across the screen: time, weather and date on one row */
 #clock{position:absolute;left:0;right:0;top:0;height:96px;display:flex;align-items:center;justify-content:center;padding:0 48px;text-align:center;background:rgba(12,14,20,0.55);border:0;border-bottom:1px solid rgba(255,255,255,0.09);border-radius:0;z-index:1}
