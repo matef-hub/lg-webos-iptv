@@ -59,75 +59,77 @@ jobs:
             ZmM3ZC4uMTQ2YWM5NSAxMDA2NDQKLS0tIGEvYXBwaW5mby5qc29uCisrKyBiL2FwcGluZm8uanNvbgpAQCAtMSw2ICsxLDYgQEAK
             IHsKICAgImlkIjogImlvLmJ5b3BsYXllci50diIsCi0gICJ2ZXJzaW9uIjogIjAuOS41NiIsCisgICJ2ZXJzaW9uIjogIjAuOS41
             NyIsCiAgICJ2ZW5kb3IiOiAiT3duZXIiLAogICAidHlwZSI6ICJ3ZWIiLAogICAibWFpbiI6ICJpbmRleC5odG1sIiwKZGlmZiAt
-            LWdpdCBhL2Nzcy9hcHAuY3NzIGIvY3NzL2FwcC5jc3MKaW5kZXggNjBhNzEzOC4uOTg1YmY4NCAxMDA2NDQKLS0tIGEvY3NzL2Fw
-            cC5jc3MKKysrIGIvY3NzL2FwcC5jc3MKQEAgLTcxOCw3ICs3MTgsNyBAQCBib2R5LnJ0bCAuaG9tZWNhcmRzPiorKnttYXJnaW4t
-            bGVmdDowO21hcmdpbi1yaWdodDoyNnB4fQogLmhjYXJkIC5oc3tmb250LXNpemU6MjRweDtjb2xvcjojOTRhOWJiO21hcmdpbi10
-            b3A6MTBweDtsaW5lLWhlaWdodDozNHB4O292ZXJmbG93OmhpZGRlbjt3aGl0ZS1zcGFjZTpub3dyYXB9CiAuaGNhcmQ6Zm9jdXMs
-            LmhjYXJkLmZvY3Vze291dGxpbmU6bm9uZTtib3JkZXI6MnB4IHNvbGlkICM4ZDZiZmY7YmFja2dyb3VuZDpsaW5lYXItZ3JhZGll
-            bnQoMTY2ZGVnLHJnYmEoMTQxLDEwNywyNTUsLjIyKSxyZ2JhKDI1NSwyNTUsMjU1LC4wNSkpO2JveC1zaGFkb3c6MCAwIDAgMXB4
-            IHJnYmEoMTQxLDEwNywyNTUsLjM1KSwwIDMwcHggNzBweCByZ2JhKDAsMCwwLC40NSk7dHJhbnNmb3JtOnNjYWxlKDEuMDIpO3ot
-            aW5kZXg6M30KIC5oY2FyZDpmb2N1cyAuaGl7YmFja2dyb3VuZDpyZ2JhKDE0MSwxMDcsMjU1LC4yMik7Y29sb3I6I2VhZmZmYn0K
-            LS5saWJ7cG9zaXRpb246YWJzb2x1dGU7dG9wOjA7cmlnaHQ6MDtib3R0b206MDtsZWZ0OjA7ZGlzcGxheTpmbGV4O3BhZGRpbmc6
-            MTcycHggNzJweCAxMDRweH0KKy5saWJ7cG9zaXRpb246YWJzb2x1dGU7dG9wOjA7cmlnaHQ6MDtib3R0b206MDtsZWZ0OjA7ZGlz
-            cGxheTpmbGV4O3BhZGRpbmc6MTcycHggNzJweCA3MnB4fQogLmxpYnJhaWx7d2lkdGg6NDIwcHg7ZmxleDowIDAgYXV0bztkaXNw
-            bGF5OmZsZXg7ZmxleC1kaXJlY3Rpb246Y29sdW1uO21pbi1oZWlnaHQ6MDttYXJnaW4tcmlnaHQ6NjBweH0KIGJvZHkucnRsIC5s
-            aWJyYWlse21hcmdpbi1yaWdodDowO21hcmdpbi1sZWZ0OjYwcHh9CiAubGlic2Nyb2xse2ZsZXg6MSAxIGF1dG87bWluLWhlaWdo
-            dDowO292ZXJmbG93LXk6YXV0bztvdmVyZmxvdy14OmhpZGRlbjtzY3JvbGxiYXItd2lkdGg6bm9uZTtwYWRkaW5nOjAgMnB4fQpA
-            QCAtNzMzLDcgKzczMyw3IEBAIGJvZHkucnRsIC5saWJyYWlse21hcmdpbi1yaWdodDowO21hcmdpbi1sZWZ0OjYwcHh9CiAubGl0
-            ZW06Zm9jdXN7b3V0bGluZTpub25lO2NvbG9yOiNmZmY7YmFja2dyb3VuZDpyZ2JhKDI1NSwyNTUsMjU1LC4xMCl9CiAubGl0ZW0u
-            ZWRpdHtjb2xvcjojOGVhM2I2O2ZvbnQtc2l6ZToyNnB4O21hcmdpbi10b3A6YXV0bztmbGV4OjAgMCBhdXRvfQogLmxydWxle2hl
-            aWdodDoycHg7d2lkdGg6NzRweDttYXJnaW46MTZweCAxOHB4O2JvcmRlci1yYWRpdXM6MnB4O2JhY2tncm91bmQ6bGluZWFyLWdy
-            YWRpZW50KDkwZGVnLHJnYmEoMTQxLDEwNywyNTUsLjc1KSxyZ2JhKDE0MSwxMDcsMjU1LDApKTtmbGV4OjAgMCBhdXRvfQotLmxp
-            YnBhbmV7ZmxleDoxO21pbi13aWR0aDowfQorLmxpYnBhbmV7ZmxleDoxO21pbi13aWR0aDowO2Rpc3BsYXk6ZmxleDtmbGV4LWRp
-            cmVjdGlvbjpjb2x1bW59CiAubGlicGFuZSAubGhlYWR7ZGlzcGxheTpmbGV4O2FsaWduLWl0ZW1zOmJhc2VsaW5lfQogLmxpYnBh
-            bmUgaDJ7Zm9udC1zaXplOjQwcHg7Zm9udC13ZWlnaHQ6NzAwfQogLmxpYnBhbmUgLmxtZXRhe2ZvbnQtc2l6ZToyM3B4O2NvbG9y
-            OiM4ZWEzYjY7bWFyZ2luLWxlZnQ6MThweH0KQEAgLTc2MSw4ICs3NjEsMTAgQEAgYm9keS5ydGwgLmxydWxle2JhY2tncm91bmQ6
-            bGluZWFyLWdyYWRpZW50KDI3MGRlZyxyZ2JhKDE0MSwxMDcsMjU1LC43NSkscmdiYSgxNDEKIC8qIDAuOS41NjogdGhlIGZvY3Vz
-            ZWQgcG9zdGVyIGdyb3dzIE9VVCBvZiBpdHMgY2VsbCBpbnN0ZWFkIG9mIGJlaW5nIGNsaXBwZWQgYnkKICAgIHRoZSByb3cgYm94
-            OiBubyBvdmVyZmxvdyBjbGlwcGluZyBoZXJlLCByb29tIG9uIGFsbCBmb3VyIHNpZGVzLCBhbmQgdGhlIHJvdwogICAgc2l0cyBh
-            Ym92ZSBpdHMgbmVpZ2hib3VycyBzbyB0aGUgZ3Jvd24gY2FyZCBpcyBuZXZlciBjb3ZlcmVkICovCi0ubGlicm93e292ZXJmbG93
-            OnZpc2libGU7cGFkZGluZzoyNnB4IDEwcHg7bWFyZ2luLXRvcDoxMnB4O2Rpc3BsYXk6ZmxleDtmbGV4LXdyYXA6d3JhcDtwb3Np
-            dGlvbjpyZWxhdGl2ZTt6LWluZGV4OjJ9Ci0ubGlicm93IC5jYXJke2ZsZXg6MCAwIGF1dG87d2lkdGg6Y2FsYygoMTAwJSAtIDcw
-            cHgpLzYpO21pbi13aWR0aDowO2hlaWdodDozMDVweDttYXJnaW4tbGVmdDoxNHB4O21hcmdpbi1ib3R0b206MTRweH0KKy8qIDAu
-            OS41NzogdGhlIHR3byBwcmV2aWV3IHJvd3Mgc2hhcmUgdGhlIHBhbmUgaGVpZ2h0IGluc3RlYWQgb2YgaHVnZ2luZyB0aGUgdG9w
-            OgorICAgdGhlIGJsb2NrIGlzIGNlbnRyZWQgaW4gdGhlIHNwYWNlIGl0IGhhcyBhbmQgdGhlIGdhcCBiZXR3ZWVuIHRoZSByb3dz
-            IGdyb3dzICovCisubGlicm93e292ZXJmbG93OnZpc2libGU7cGFkZGluZzoyNnB4IDEwcHg7bWFyZ2luLXRvcDoxMnB4O2Rpc3Bs
-            YXk6ZmxleDtmbGV4LXdyYXA6d3JhcDtwb3NpdGlvbjpyZWxhdGl2ZTt6LWluZGV4OjI7ZmxleDoxIDEgYXV0bzthbGlnbi1jb250
-            ZW50OmNlbnRlcn0KKy5saWJyb3cgLmNhcmR7ZmxleDowIDAgYXV0bzt3aWR0aDpjYWxjKCgxMDAlIC0gNzBweCkvNik7bWluLXdp
-            ZHRoOjA7aGVpZ2h0OjI5MnB4O21hcmdpbi1sZWZ0OjE0cHg7bWFyZ2luLWJvdHRvbTo2MHB4fQogLmxpYnJvdyAuY2FyZDpudGgt
-            Y2hpbGQoNm4rMSl7bWFyZ2luLWxlZnQ6MH0KIC8qIDAuOS41NjogdGhlIGZvY3VzZWQgcG9zdGVyIGdyb3dzIG91dCBvZiBpdHMg
-            Y2VsbCBvbiBhbGwgZm91ciBzaWRlcy4gVGhlIHJvdwogICAgbmV2ZXIgY2xpcHMgaXQsIHRoZSByb3cgc2l0cyBhYm92ZSB0aGUg
-            cm93cyBhcm91bmQgaXQsIGFuZCB0aGUgY2FyZCBsaWZ0cwpkaWZmIC0tZ2l0IGEvanMvY29uZmlnLmpzIGIvanMvY29uZmlnLmpz
-            CmluZGV4IDBlMjkxZDUuLjY1NzcyYjQgMTAwNjQ0Ci0tLSBhL2pzL2NvbmZpZy5qcworKysgYi9qcy9jb25maWcuanMKQEAgLTEs
-            MiArMSwyIEBACiAvLyBCcmFuZGluZyBsaXZlcyBoZXJlIGFuZCBpbiBhcHBpbmZvLmpzb24gKCJ0aXRsZSIsICJpZCIpLiBDaGFu
-            Z2UgYWZ0ZXIgbmFtaW5nLgotd2luZG93LkFQUF9DT05GSUcgPSB7IG5hbWU6ICJvVFRvIiwgdmVyc2lvbjogIjAuOS41NiIsIHRh
-            Z2xpbmU6ICJCcmluZyB5b3VyIG93biBwbGF5bGlzdCIsIHdlYXRoZXI6IHsgbGF0OiAzMS4yMCwgbG9uOiAyOS45MiwgbGFiZWw6
-            ICJBbGV4YW5kcmlhIiB9IH07Cit3aW5kb3cuQVBQX0NPTkZJRyA9IHsgbmFtZTogIm9UVG8iLCB2ZXJzaW9uOiAiMC45LjU3Iiwg
-            dGFnbGluZTogIkJyaW5nIHlvdXIgb3duIHBsYXlsaXN0Iiwgd2VhdGhlcjogeyBsYXQ6IDMxLjIwLCBsb246IDI5LjkyLCBsYWJl
-            bDogIkFsZXhhbmRyaWEiIH0gfTsKZGlmZiAtLWdpdCBhL3BhY2thZ2UuanNvbiBiL3BhY2thZ2UuanNvbgppbmRleCBhN2FkNTMw
-            Li45OTk4MjUzIDEwMDY0NAotLS0gYS9wYWNrYWdlLmpzb24KKysrIGIvcGFja2FnZS5qc29uCkBAIC0xLDYgKzEsNiBAQAogewog
-            ICAibmFtZSI6ICJvdHRvLXdlYm9zIiwKLSAgInZlcnNpb24iOiAiMC45LjU2IiwKKyAgInZlcnNpb24iOiAiMC45LjU3IiwKICAg
-            InByaXZhdGUiOiB0cnVlLAogICAiZGVzY3JpcHRpb24iOiAib1RUbzogYSBicmluZy15b3VyLW93bi1wbGF5bGlzdCBJUFRWIHBs
-            YXllciBmb3IgTEcgd2ViT1MgVFZzLiBObyBjaGFubmVscyBpbmNsdWRlZC4iLAogICAic2NyaXB0cyI6IHsK
+            LWdpdCBhL2Nzcy9hcHAuY3NzIGIvY3NzL2FwcC5jc3MKaW5kZXggNjBhNzEzOC4uOWMwZmY5OSAxMDA2NDQKLS0tIGEvY3NzL2Fw
+            cC5jc3MKKysrIGIvY3NzL2FwcC5jc3MKQEAgLTY3Nyw2ICs2NzcsOCBAQCBib2R5LnJ0bCAuYXBoZWFkPiorKnttYXJnaW4tbGVm
+            dDowO21hcmdpbi1yaWdodDozMHB4fQogLnJtbGluZXtoZWlnaHQ6NzZweDt3aGl0ZS1zcGFjZTpub3dyYXA7ZGlzcGxheTpmbGV4
+            O2FsaWduLWl0ZW1zOmNlbnRlcn0KIC5ybWxpbmUgLnJtdGd7d2lkdGg6NzZweDtwYWRkaW5nOjE0cHggMDt0ZXh0LWFsaWduOmNl
+            bnRlcjttYXJnaW4tcmlnaHQ6MTRweDtjb2xvcjojYWFiMmM4fQogLnJtbGluZSAucm10Zy5vbntjb2xvcjojOGQ2YmZmfQorLyog
+            MC45LjU3OiBhIGhpZGRlbiBsaXN0IHJlYWRzIGF0IGEgZ2xhbmNlIGZyb20gdGhlIHNvZmE6IHRoZSBYIGlzIGxpZ2h0LCB0aGUg
+            dGljayBzdGF5cyBwdXJwbGUgKi8KKy5ybWxpbmUgLnJtdGc6bm90KC5vbil7Y29sb3I6I2ZmZmZmZn0KIC5ybWxpbmUgLnJtbm17
+            ZmxleDoxIDEgYXV0bzttaW4td2lkdGg6MDt3aWR0aDphdXRvO3RleHQtYWxpZ246bGVmdDtvdmVyZmxvdzpoaWRkZW47dGV4dC1v
+            dmVyZmxvdzplbGxpcHNpczt1bmljb2RlLWJpZGk6aXNvbGF0ZX0KIC5ybWxpbmUgLnJtY250e2ZsZXg6MCAwIGF1dG87bWFyZ2lu
+            LWxlZnQ6MjBweDtmb250LXNpemU6MjJweDtmb250LXdlaWdodDo2MDA7Y29sb3I6IzhkNmJmZjt1bmljb2RlLWJpZGk6aXNvbGF0
+            ZX0KIGJvZHkucnRsIC5ybWxpbmUgLnJtY250e21hcmdpbi1sZWZ0OjA7bWFyZ2luLXJpZ2h0OjIwcHh9CkBAIC03MTgsNyArNzIw
+            LDcgQEAgYm9keS5ydGwgLmhvbWVjYXJkcz4qKyp7bWFyZ2luLWxlZnQ6MDttYXJnaW4tcmlnaHQ6MjZweH0KIC5oY2FyZCAuaHN7
+            Zm9udC1zaXplOjI0cHg7Y29sb3I6Izk0YTliYjttYXJnaW4tdG9wOjEwcHg7bGluZS1oZWlnaHQ6MzRweDtvdmVyZmxvdzpoaWRk
+            ZW47d2hpdGUtc3BhY2U6bm93cmFwfQogLmhjYXJkOmZvY3VzLC5oY2FyZC5mb2N1c3tvdXRsaW5lOm5vbmU7Ym9yZGVyOjJweCBz
+            b2xpZCAjOGQ2YmZmO2JhY2tncm91bmQ6bGluZWFyLWdyYWRpZW50KDE2NmRlZyxyZ2JhKDE0MSwxMDcsMjU1LC4yMikscmdiYSgy
+            NTUsMjU1LDI1NSwuMDUpKTtib3gtc2hhZG93OjAgMCAwIDFweCByZ2JhKDE0MSwxMDcsMjU1LC4zNSksMCAzMHB4IDcwcHggcmdi
+            YSgwLDAsMCwuNDUpO3RyYW5zZm9ybTpzY2FsZSgxLjAyKTt6LWluZGV4OjN9CiAuaGNhcmQ6Zm9jdXMgLmhpe2JhY2tncm91bmQ6
+            cmdiYSgxNDEsMTA3LDI1NSwuMjIpO2NvbG9yOiNlYWZmZmJ9Ci0ubGlie3Bvc2l0aW9uOmFic29sdXRlO3RvcDowO3JpZ2h0OjA7
+            Ym90dG9tOjA7bGVmdDowO2Rpc3BsYXk6ZmxleDtwYWRkaW5nOjE3MnB4IDcycHggMTA0cHh9CisubGlie3Bvc2l0aW9uOmFic29s
+            dXRlO3RvcDowO3JpZ2h0OjA7Ym90dG9tOjA7bGVmdDowO2Rpc3BsYXk6ZmxleDtwYWRkaW5nOjE3MnB4IDcycHggNzJweH0KIC5s
+            aWJyYWlse3dpZHRoOjQyMHB4O2ZsZXg6MCAwIGF1dG87ZGlzcGxheTpmbGV4O2ZsZXgtZGlyZWN0aW9uOmNvbHVtbjttaW4taGVp
+            Z2h0OjA7bWFyZ2luLXJpZ2h0OjYwcHh9CiBib2R5LnJ0bCAubGlicmFpbHttYXJnaW4tcmlnaHQ6MDttYXJnaW4tbGVmdDo2MHB4
+            fQogLmxpYnNjcm9sbHtmbGV4OjEgMSBhdXRvO21pbi1oZWlnaHQ6MDtvdmVyZmxvdy15OmF1dG87b3ZlcmZsb3cteDpoaWRkZW47
+            c2Nyb2xsYmFyLXdpZHRoOm5vbmU7cGFkZGluZzowIDJweH0KQEAgLTczMyw3ICs3MzUsNyBAQCBib2R5LnJ0bCAubGlicmFpbHtt
+            YXJnaW4tcmlnaHQ6MDttYXJnaW4tbGVmdDo2MHB4fQogLmxpdGVtOmZvY3Vze291dGxpbmU6bm9uZTtjb2xvcjojZmZmO2JhY2tn
+            cm91bmQ6cmdiYSgyNTUsMjU1LDI1NSwuMTApfQogLmxpdGVtLmVkaXR7Y29sb3I6IzhlYTNiNjtmb250LXNpemU6MjZweDttYXJn
+            aW4tdG9wOmF1dG87ZmxleDowIDAgYXV0b30KIC5scnVsZXtoZWlnaHQ6MnB4O3dpZHRoOjc0cHg7bWFyZ2luOjE2cHggMThweDti
+            b3JkZXItcmFkaXVzOjJweDtiYWNrZ3JvdW5kOmxpbmVhci1ncmFkaWVudCg5MGRlZyxyZ2JhKDE0MSwxMDcsMjU1LC43NSkscmdi
+            YSgxNDEsMTA3LDI1NSwwKSk7ZmxleDowIDAgYXV0b30KLS5saWJwYW5le2ZsZXg6MTttaW4td2lkdGg6MH0KKy5saWJwYW5le2Zs
+            ZXg6MTttaW4td2lkdGg6MDtkaXNwbGF5OmZsZXg7ZmxleC1kaXJlY3Rpb246Y29sdW1ufQogLmxpYnBhbmUgLmxoZWFke2Rpc3Bs
+            YXk6ZmxleDthbGlnbi1pdGVtczpiYXNlbGluZX0KIC5saWJwYW5lIGgye2ZvbnQtc2l6ZTo0MHB4O2ZvbnQtd2VpZ2h0OjcwMH0K
+            IC5saWJwYW5lIC5sbWV0YXtmb250LXNpemU6MjNweDtjb2xvcjojOGVhM2I2O21hcmdpbi1sZWZ0OjE4cHh9CkBAIC03NjEsOCAr
+            NzYzLDEwIEBAIGJvZHkucnRsIC5scnVsZXtiYWNrZ3JvdW5kOmxpbmVhci1ncmFkaWVudCgyNzBkZWcscmdiYSgxNDEsMTA3LDI1
+            NSwuNzUpLHJnYmEoMTQxCiAvKiAwLjkuNTY6IHRoZSBmb2N1c2VkIHBvc3RlciBncm93cyBPVVQgb2YgaXRzIGNlbGwgaW5zdGVh
+            ZCBvZiBiZWluZyBjbGlwcGVkIGJ5CiAgICB0aGUgcm93IGJveDogbm8gb3ZlcmZsb3cgY2xpcHBpbmcgaGVyZSwgcm9vbSBvbiBh
+            bGwgZm91ciBzaWRlcywgYW5kIHRoZSByb3cKICAgIHNpdHMgYWJvdmUgaXRzIG5laWdoYm91cnMgc28gdGhlIGdyb3duIGNhcmQg
+            aXMgbmV2ZXIgY292ZXJlZCAqLwotLmxpYnJvd3tvdmVyZmxvdzp2aXNpYmxlO3BhZGRpbmc6MjZweCAxMHB4O21hcmdpbi10b3A6
+            MTJweDtkaXNwbGF5OmZsZXg7ZmxleC13cmFwOndyYXA7cG9zaXRpb246cmVsYXRpdmU7ei1pbmRleDoyfQotLmxpYnJvdyAuY2Fy
+            ZHtmbGV4OjAgMCBhdXRvO3dpZHRoOmNhbGMoKDEwMCUgLSA3MHB4KS82KTttaW4td2lkdGg6MDtoZWlnaHQ6MzA1cHg7bWFyZ2lu
+            LWxlZnQ6MTRweDttYXJnaW4tYm90dG9tOjE0cHh9CisvKiAwLjkuNTc6IHRoZSB0d28gcHJldmlldyByb3dzIHNoYXJlIHRoZSBw
+            YW5lIGhlaWdodCBpbnN0ZWFkIG9mIGh1Z2dpbmcgdGhlIHRvcDoKKyAgIHRoZSBibG9jayBpcyBjZW50cmVkIGluIHRoZSBzcGFj
+            ZSBpdCBoYXMgYW5kIHRoZSBnYXAgYmV0d2VlbiB0aGUgcm93cyBncm93cyAqLworLmxpYnJvd3tvdmVyZmxvdzp2aXNpYmxlO3Bh
+            ZGRpbmc6MjZweCAxMHB4O21hcmdpbi10b3A6MTJweDtkaXNwbGF5OmZsZXg7ZmxleC13cmFwOndyYXA7cG9zaXRpb246cmVsYXRp
+            dmU7ei1pbmRleDoyO2ZsZXg6MSAxIGF1dG87YWxpZ24tY29udGVudDpjZW50ZXJ9CisubGlicm93IC5jYXJke2ZsZXg6MCAwIGF1
+            dG87d2lkdGg6Y2FsYygoMTAwJSAtIDcwcHgpLzYpO21pbi13aWR0aDowO2hlaWdodDoyOTJweDttYXJnaW4tbGVmdDoxNHB4O21h
+            cmdpbi1ib3R0b206NjBweH0KIC5saWJyb3cgLmNhcmQ6bnRoLWNoaWxkKDZuKzEpe21hcmdpbi1sZWZ0OjB9CiAvKiAwLjkuNTY6
+            IHRoZSBmb2N1c2VkIHBvc3RlciBncm93cyBvdXQgb2YgaXRzIGNlbGwgb24gYWxsIGZvdXIgc2lkZXMuIFRoZSByb3cKICAgIG5l
+            dmVyIGNsaXBzIGl0LCB0aGUgcm93IHNpdHMgYWJvdmUgdGhlIHJvd3MgYXJvdW5kIGl0LCBhbmQgdGhlIGNhcmQgbGlmdHMKZGlm
+            ZiAtLWdpdCBhL2pzL2NvbmZpZy5qcyBiL2pzL2NvbmZpZy5qcwppbmRleCAwZTI5MWQ1Li42NTc3MmI0IDEwMDY0NAotLS0gYS9q
+            cy9jb25maWcuanMKKysrIGIvanMvY29uZmlnLmpzCkBAIC0xLDIgKzEsMiBAQAogLy8gQnJhbmRpbmcgbGl2ZXMgaGVyZSBhbmQg
+            aW4gYXBwaW5mby5qc29uICgidGl0bGUiLCAiaWQiKS4gQ2hhbmdlIGFmdGVyIG5hbWluZy4KLXdpbmRvdy5BUFBfQ09ORklHID0g
+            eyBuYW1lOiAib1RUbyIsIHZlcnNpb246ICIwLjkuNTYiLCB0YWdsaW5lOiAiQnJpbmcgeW91ciBvd24gcGxheWxpc3QiLCB3ZWF0
+            aGVyOiB7IGxhdDogMzEuMjAsIGxvbjogMjkuOTIsIGxhYmVsOiAiQWxleGFuZHJpYSIgfSB9Oword2luZG93LkFQUF9DT05GSUcg
+            PSB7IG5hbWU6ICJvVFRvIiwgdmVyc2lvbjogIjAuOS41NyIsIHRhZ2xpbmU6ICJCcmluZyB5b3VyIG93biBwbGF5bGlzdCIsIHdl
+            YXRoZXI6IHsgbGF0OiAzMS4yMCwgbG9uOiAyOS45MiwgbGFiZWw6ICJBbGV4YW5kcmlhIiB9IH07CmRpZmYgLS1naXQgYS9wYWNr
+            YWdlLmpzb24gYi9wYWNrYWdlLmpzb24KaW5kZXggYTdhZDUzMC4uOTk5ODI1MyAxMDA2NDQKLS0tIGEvcGFja2FnZS5qc29uCisr
+            KyBiL3BhY2thZ2UuanNvbgpAQCAtMSw2ICsxLDYgQEAKIHsKICAgIm5hbWUiOiAib3R0by13ZWJvcyIsCi0gICJ2ZXJzaW9uIjog
+            IjAuOS41NiIsCisgICJ2ZXJzaW9uIjogIjAuOS41NyIsCiAgICJwcml2YXRlIjogdHJ1ZSwKICAgImRlc2NyaXB0aW9uIjogIm9U
+            VG86IGEgYnJpbmcteW91ci1vd24tcGxheWxpc3QgSVBUViBwbGF5ZXIgZm9yIExHIHdlYk9TIFRWcy4gTm8gY2hhbm5lbHMgaW5j
+            bHVkZWQuIiwKICAgInNjcmlwdHMiOiB7Cg==
         run: |
           set -e
-          echo "$PATCH_B64" | tr -d '\n' | base64 -d > /tmp/u.patch
+          echo "$PATCH_B64" | tr -d '\n ' | base64 -d > /tmp/u.patch
           git config user.name "matef-hub"
           git config user.email "matef-hub@users.noreply.github.com"
           git checkout -B fix/tv-notes-7 origin/main
           git apply --whitespace=nowarn /tmp/u.patch
           git add -A
-          git commit -m "0.9.57: wider gap between the two preview rows, rows centred in the pane height"
+          git commit -m "0.9.57: wider gap between the two preview rows, rows centred in the pane height, and a lighter X for hidden lists"
           git push --force origin fix/tv-notes-7
-          cat > /tmp/pr.md <<'EOF'
-          0.9.57 follows the TV review of the two-row preview.
-
-          - The gap between the two preview rows goes from 38 to 60, and the card height from 305 to 292, so both rows fit whole with room between them.
-          - The two rows are centred in the pane height, and the page keeps 32 px less dead space at the bottom.
-          - Nothing is clipped: the second row ends well inside the screen at 1280x720 and at 1920x1080.
-          - The focus behaviour from 0.9.56 is unchanged.
-          - Version 0.9.57 on screen, in the package and in the READMEs.
-          EOF
+          printf '%s\n' "0.9.57 follows the TV review of the two-row preview." "" "- The gap between the two preview rows goes from 38 to 60, and the card height from 305 to 292, so both rows fit whole with room between them." "- The two rows are centred in the pane height, and the page keeps 32 px less dead space at the bottom." "- Manage lists: the X that marks a hidden list is light so it reads at a glance, while the tick stays purple." "- Version 0.9.57 on screen, in the package and in the READMEs." > /tmp/pr.md
           gh pr create --base main --head fix/tv-notes-7 --title "0.9.57: wider gap between the two preview rows, rows centred in the pane height" --body-file /tmp/pr.md
           gh pr merge fix/tv-notes-7 --merge --delete-branch=false
       - name: Build and publish the release
@@ -141,21 +143,7 @@ jobs:
           python3 scripts/build-ipk.py 0.9.57 dist/otto.ipk
           python3 scripts/check-ipk.py dist/otto.ipk
           cp dist/otto.ipk otto-0.9.57-clean.ipk
-          cat > /tmp/notes.md <<'EOF'
-          Version 0.9.57 follows the TV review of the two-row preview.
-
-          - The gap between the two preview rows goes from 38 to 60, and the card height from 305 to 292, so both rows fit whole with room between them.
-          - The two rows are centred in the pane height, and the page keeps 32 px less dead space at the bottom.
-          - Nothing is clipped: the second row ends well inside the screen at 1280x720 and at 1920x1080.
-          - The focus behaviour from 0.9.56 is unchanged.
-
-          Install:
-
-          ```
-          ares-install --device mytv otto-0.9.57-clean.ipk
-          ```
-          EOF
+          printf '%s\n' "Version 0.9.57 follows the TV review of the two-row preview." "" "- The gap between the two preview rows goes from 38 to 60, and the card height from 305 to 292, so both rows fit whole with room between them." "- The two rows are centred in the pane height, and the page keeps 32 px less dead space at the bottom." "- Manage lists: the X that marks a hidden list is light so it reads at a glance, while the tick stays purple." "" "Install:" "" "ares-install --device mytv otto-0.9.57-clean.ipk" > /tmp/notes.md
           git tag -f v0.9.57
           git push -f origin refs/tags/v0.9.57
           gh release create v0.9.57 otto-0.9.57-clean.ipk --title "0.9.57" --notes-file /tmp/notes.md --latest
-          gh release view v0.9.57 --json tagName,assets,url
