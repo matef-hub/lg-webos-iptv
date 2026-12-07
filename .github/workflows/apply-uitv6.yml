@@ -1,41 +1,99 @@
-name: rel-0959
+name: push-0960
 on:
   push:
     branches: [ tmp/uitv6 ]
 permissions:
   contents: write
 jobs:
-  rel:
+  push:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Build, tag and publish 0.9.59
+      - name: Apply 0.9.60 and push the branch
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PATCH_GZ_B64: |
+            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
         run: |
           set -e
-          cat > /tmp/notes.md <<'NOTES_EOF'
-          ## 0.9.59
-
-          - The channel you are on plays in the panel on the right, muted, and the previous stream is torn down before the next one starts. Leaving the screen stops it, and a channel that cannot play keeps its logo and name.
-          - The Arabic clock keeps its marker after the time (8:12 م), and a language switch shows at once.
-          - Weather tries two sources and three transports: the helper service first, then open-meteo, then met.no (an old RSA certificate chain for TVs whose store predates the new Let's Encrypt hierarchy), then XMLHttpRequest. The reason for every failed step is in Settings > About.
-          - Provider logos sit on a light chip, so white artwork no longer looks like a blank white box.
-          - The preview panel follows the mirrored layout in Arabic, and the About card hugs its text.
-          NOTES_EOF
+          echo "$PATCH_GZ_B64" | base64 -d | gunzip > /tmp/p.diff
+          git config user.name "oTTo release bot"
+          git config user.email "release@users.noreply.github.com"
+          git checkout -B fix/tv-notes-10 origin/main
+          git apply --whitespace=nowarn /tmp/p.diff
           npm ci --no-audit --no-fund
           npm test
           node scripts/check-es5.js js/app.js js/logos.js
-          python3 scripts/build-ipk.py 0.9.59 otto-0.9.59-clean.ipk
-          python3 scripts/check-ipk.py otto-0.9.59-clean.ipk
-          ls -l otto-0.9.59-clean.ipk
-          sha256sum otto-0.9.59-clean.ipk
-          git tag -f v0.9.59 origin/main
-          git push origin refs/tags/v0.9.59
-          gh release create v0.9.59 otto-0.9.59-clean.ipk --title "0.9.59" --notes-file /tmp/notes.md
+          python3 scripts/build-ipk.py 0.9.60 dist/otto.ipk
+          python3 scripts/check-ipk.py dist/otto.ipk
+          rm -rf dist
+          git add -A
+          git commit -m "0.9.60: the movie and series sections follow the list Mohamed sent, and the Turkish series are gone"
+          git push -f origin fix/tv-notes-10
