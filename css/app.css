@@ -849,3 +849,20 @@ body.rtl .row h2 span,body.rtl .gridwrap h2 span{padding-left:56px;padding-right
 .libscroll{margin-bottom:8px}
 .libscroll.railmore{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 30px),rgba(0,0,0,0) 100%);mask-image:linear-gradient(180deg,#000 calc(100% - 30px),rgba(0,0,0,0) 100%)}
 .librail .litem.edit{border-top:1px solid rgba(255,255,255,0.10);border-radius:0;padding-top:2px}
+
+/* 0.9.59: the focused channel plays here, muted. The art sits behind it and comes
+   back on its own when a channel cannot play, so the box is never empty. */
+.pcmedia{position:relative;width:100%;height:276px;border-radius:14px;overflow:hidden;background:#0d1521}
+.pcmedia .pcart{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:0}
+.pvv2{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;background:#000;display:none}
+.pcmedia.on .pvv2{display:block}
+.pcmedia.on .pcart{display:none}
+/* 0.9.59: provider logos are often white artwork or white-background images, which
+   read as a blank white box on a dark tile. A light chip with a thin border makes
+   them look like logos, and the soft shadow keeps a white-on-transparent mark visible. */
+.lg2.has-img{background:#eef1f6;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px rgba(10,17,27,0.22)}
+.lg2.has-img img{width:88%;height:88%;object-fit:contain}
+.pcart.has-img{background:#eef1f6;box-shadow:inset 0 0 0 1px rgba(10,17,27,0.18)}
+.pcart.has-img img{max-width:86%;max-height:86%;filter:drop-shadow(0 1px 2px rgba(10,17,27,0.35))}
+/* 0.9.59: the weather detail in About, small and dim, wrapping instead of widening the card */
+.wxd{font-size:15px;line-height:21px;color:#8b93a7;word-break:break-word;max-width:700px}

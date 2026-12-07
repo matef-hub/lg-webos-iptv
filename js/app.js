@@ -1170,6 +1170,9 @@ c.appendChild(el("p","ssub","This measures your internet, not your provider. Pro
 } else {
 pane.appendChild(el("h2","","About"));
 var c=setCard(pane,APP_CONFIG.name,"Bring your own playlist. This app includes no channels.");
+/* 0.9.59: the About card hugs its text instead of a fixed wide block with a
+   large empty side */
+c.style.display="inline-block";c.style.verticalAlign="top";c.style.minWidth="0";c.style.maxWidth="760px";
 var q=(function(){try{return String(location.search||"");}catch(e){return "";}})();
 var shellNote="";
 if(/shell=windows/.test(q))shellNote=", Windows desktop build, hardware acceleration "+(/gpu=off/.test(q)?"off":"on");
@@ -1177,7 +1180,9 @@ else if(/Electron/i.test(navigator.userAgent))shellNote=", desktop build";
 var vl=el("p","ssub","Version "+(APP_CONFIG.version||"")+shellNote);
 vl.style.fontWeight="700";c.appendChild(vl);
 var wxr=window.__wxErr;
-c.appendChild(el("p","ssub",wxr?((I18N.isRTL()?"\u0627\u0644\u0637\u0642\u0633: \u0645\u0634 \u0638\u0627\u0647\u0631 \u2014 ":"Weather: not shown - ")+errText({message:wxr})+" ("+wxr+")"):((I18N.isRTL()?"\u0627\u0644\u0637\u0642\u0633: \u0645\u0639\u0631\u0648\u0636 ":"Weather: showing ")+((window.APP_CONFIG&&APP_CONFIG.weather&&APP_CONFIG.weather.label)||""))));
+c.appendChild(el("p","ssub",wxr?((I18N.isRTL()?"\u0627\u0644\u0637\u0642\u0633: \u0645\u0634 \u0638\u0627\u0647\u0631 \u2014 ":"Weather: not shown - ")+errText({message:wxr})):((I18N.isRTL()?"\u0627\u0644\u0637\u0642\u0633: \u0645\u0639\u0631\u0648\u0636 ":"Weather: showing ")+((window.APP_CONFIG&&APP_CONFIG.weather&&APP_CONFIG.weather.label)||""))));
+/* 0.9.59: the detail line stays here, small and dim, and wraps instead of stretching the card */
+if(wxr)c.appendChild(el("p","ssub wxd",wxr));
 c.appendChild(el("p","ssub","done by Mohamed atef"));
 c.appendChild(el("p","ssub","Helper service: "+(svcOK()?"available (fetches with other User-Agents, phone entry)":"not available")));
 }
@@ -1574,11 +1579,9 @@ tabs.appendChild(b);tabBtns.push(b);
 });
 w.appendChild(tabs);
 var colA=el("div","lcA"),colB=el("div","lcB"),pv=el("div","lcP");
-/* live preview as the full-screen background; panes overlay a dark gradient */
-var pvV=document.createElement("video");pvV.className="pvv";pvV.setAttribute("playsinline","");
-/* 0.9.57: the channels screen is a full-width list now. The video preview and the
-   info card that used to sit over it are gone, so nothing plays while browsing;
-   the stream starts when a channel is opened. */
+/* 0.9.59: the focused channel plays in the panel on the right, muted, in its own
+   element. It never takes focus and never opens a second screen. */
+var pvV=document.createElement("video");pvV.className="pvv2";pvV.setAttribute("playsinline","");pvV.muted=true;pvV.setAttribute("muted","");pvV.controls=false;
 w.appendChild(colA);w.appendChild(colB);
 var hbar=el("div","lchint");
 [["OK","Watch"],["Hold OK","Options"],["Blue","Favourites"]].forEach(function(h){
@@ -1589,8 +1592,10 @@ w.appendChild(hbar);
 /* 0.9.58: right column shows the focused channel. No guide data here: this
    provider sends no EPG, so there is no now/next and no progress bar. */
 var pv=el("div","lcC");
+var pvMed=el("div","pcmedia");
 var pvArt=el("div","pcart"),pvNm=el("div","pcnm",""),pvCt=el("div","pccat","");
-pv.appendChild(pvArt);pv.appendChild(pvNm);pv.appendChild(pvCt);
+pvMed.appendChild(pvV);pvMed.appendChild(pvArt);
+pv.appendChild(pvMed);pv.appendChild(pvNm);pv.appendChild(pvCt);
 pv.appendChild(el("div","pcsep"));
 pv.appendChild(el("div","pclbl",I18N.t("Description")));
 var pvDs=el("div","pcdesc",I18N.t("This provider sends no description for its channels."));
@@ -1601,7 +1606,11 @@ var pvLogo=pvArt,pvName=pvNm,pvCat=pvCt;
 /* preview player: uses the one connection while browsing; OK switches to fullscreen cleanly */
 var pvP={hls:null,it:null,t:0,fb:false};
 var markPlaying=function(it){if(!list)return;Array.prototype.forEach.call(list.querySelectorAll(".lrow2"),function(r){r.classList.toggle("on2",!!it&&r._item===it);});};
-var pvStop=function(){clearTimeout(pvP.t);if(pvP.hls){try{pvP.hls.destroy();}catch(e){}pvP.hls=null;}try{pvV.pause();}catch(e){}pvV.removeAttribute("src");try{pvV.load();}catch(e){}pvP.it=null;markPlaying(null);};
+/* 0.9.59: one preview only. The old stream is torn down completely (hls destroy,
+   pause, src removed, load) before another one can start, so streams never pile up. */
+var pvStop=function(){clearTimeout(pvP.t);pvP.t=0;if(pvP.hls){try{pvP.hls.destroy();}catch(e){}pvP.hls=null;}try{pvV.pause();}catch(e){}pvV.removeAttribute("src");try{pvV.load();}catch(e){}pvP.it=null;if(pvMed)pvMed.classList.remove("on");markPlaying(null);};
+pvV.addEventListener("playing",function(){if(pvP.it&&pvMed)pvMed.classList.add("on");});
+pvV.addEventListener("error",function(){if(pvMed)pvMed.classList.remove("on");});
 window.__pvStop=pvStop;
 var pvGo=function(){var q=null;try{q=pvV.play();}catch(e){}if(q&&q.catch)q.catch(function(){try{pvV.muted=true;}catch(e){}var q2=null;try{q2=pvV.play();}catch(e){}if(q2&&q2.catch)q2.catch(function(){});});};
 var pvStart=function(it){
@@ -1613,7 +1622,7 @@ if(/\.m3u8(\?|$)/i.test(url)&&Hls.isSupported()){
 pvP.hls=new Hls({capLevelToPlayerSize:true,startLevel:0,maxBufferLength:8,maxMaxBufferLength:12,autoStartLoad:true});
 pvP.hls.loadSource(url);pvP.hls.attachMedia(pvV);
 pvP.hls.on(Hls.Events.ERROR,function(_,d){
-if(d&&d.fatal&&pvP.it===it&&!pvP.fb){pvP.fb=true;try{pvP.hls.destroy();}catch(e){}pvP.hls=null;pvV.src=url;pvGo();}
+if(d&&d.fatal&&pvP.it===it){if(pvMed)pvMed.classList.remove("on");if(!pvP.fb){pvP.fb=true;try{pvP.hls.destroy();}catch(e){}pvP.hls=null;pvV.src=url;pvGo();}}
 });
 } else pvV.src=url;
 pvGo();
@@ -1646,7 +1655,7 @@ var k=0;
 var step=function(){
 if(k>=c.length){lg.className="lg2";lg.textContent=initials(it.name);return;}
 var im=document.createElement("img");im.alt="";
-im.onload=function(){if(lg._dead)return;lg.textContent="";lg.appendChild(im);};
+im.onload=function(){if(lg._dead)return;lg.textContent="";lg.className="lg2 has-img";lg.appendChild(im);};
 im.onerror=function(){k++;step();};
 im.src=c[k];
 };
@@ -1666,11 +1675,13 @@ if(!cand.length){pvLogo.textContent=initials(it.name);}
 else{var k2=0;var step2=function(){
 if(k2>=cand.length){pvLogo.textContent=initials(it.name);return;}
 var im=document.createElement("img");im.alt="";
-im.onload=function(){if(curIt!==it)return;pvLogo.textContent="";pvLogo.appendChild(im);};
+im.onload=function(){if(curIt!==it)return;pvLogo.textContent="";pvLogo.className="pcart has-img";pvLogo.appendChild(im);};
 im.onerror=function(){k2++;step2();};
 im.src=cand[k2];
 };step2();}
 clearTimeout(pvP.t);if(posEl)posEl.textContent=String(it._i||1)+" / "+String(live._n||0);
+/* 0.9.59: half a second on the row before the stream opens */
+pvP.t=setTimeout(function(){if(curIt===it)pvStart(it);},500);
 };
 var cats=[{k:"all",name:"All channels",n:(st.data.live||[]).length},{k:"fav",name:"Favourites",n:liveFavs().length},{k:"hist",name:"Recently watched",n:liveHist().length}].concat(liveCats().map(function(x){return {k:x.k,name:x.name,n:x.n};}));
 var hid=liveHidden();cats=cats.filter(function(x){return x.k.indexOf("c:")!==0||hid.indexOf(x.k.slice(2))<0;});
@@ -3323,46 +3334,94 @@ else if(c>=71&&c<=77)b='<g transform="translate(0 -4)">'+cl+'</g><circle cx="11"
 else if(c>=95)b='<g transform="translate(0 -4)">'+cl+'</g><path d="M17 20l-4 6h4l-2 5 6-7h-4z" fill="#ffd166"/>';
 else return "";
 return '<svg width="34" height="34" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">'+b+'</svg>';}
+var lastKey="";
 function tick(){var d=new Date(),h=d.getHours(),m=d.getMinutes();
 if(dl!==I18N.lang()){dl=I18N.lang();D=I18N.days();M=I18N.months();}
 /* 0.9.35: 12-hour clock */
 var h12=h%12||12,ap=I18N.isRTL()?(h<12?"\u0635":"\u0645"):(h<12?"AM":"PM");
+/* 0.9.59: the marker stays after the time in both languages. In an RTL bar the
+   digits and the marker are separate runs, so "8:12 PM" used to be laid out as
+   "PM 8:12"; the time is its own left-to-right unit now. */
+var key=h12+":"+m+"|"+dl+"|"+wxT+"|"+wxC+"|"+d.getDay()+"|"+d.getDate();
+if(key===lastKey)return;lastKey=key;
 cl.textContent="";
 var t=el("div","ct",h12+":"+(m<10?"0":"")+m+" "+ap);
+t.setAttribute("dir","ltr");t.style.unicodeBidi="isolate";
 var wx=el("div","cw");if(wxT)wx.appendChild(el("span","cwt",wxT));if(wxC){var wi=el("span","cwc","");wi.innerHTML=wxC;if(wxK)wi.title=wxK;wx.appendChild(wi);}
 var dt=el("div","cd",(I18N.isRTL()?D[d.getDay()]+"\u060C "+d.getDate()+" "+M[d.getMonth()]:D[d.getDay()]+", "+M[d.getMonth()]+" "+d.getDate()));
 cl.appendChild(t);if(wxT)cl.appendChild(wx);cl.appendChild(dt);}
 /* 0.9.55: when the weather call fails the slot is simply not drawn (the row keeps
-   its own spacing), and the reason is kept so Settings > About can show it. */
+   its own spacing), and the reason is kept so Settings > About can show it.
+   0.9.59: two sources, three transports, in order: the helper service (native, no CORS,
+   its own certificate store, and it retries once without verification when a
+   certificate is the problem), then open-meteo, then met.no (an old RSA chain from
+   HARICA RootCA 2015 for TVs whose certificate store is too old for the new Let's
+   Encrypt hierarchy open-meteo now serves), then XMLHttpRequest. Every failed step
+   leaves its reason behind for Settings > About. */
 function weather(){
 var w=window.APP_CONFIG&&APP_CONFIG.weather;
 if(!w){window.__wxErr="no weather config";return;}
-var u="https://api.open-meteo.com/v1/forecast?latitude="+w.lat+"&longitude="+w.lon+"&current=temperature_2m,weather_code";
-var done=false;
-var finish=function(ok,why,j){
+var OM="https://api.open-meteo.com/v1/forecast?latitude="+w.lat+"&longitude="+w.lon+"&current=temperature_2m,weather_code";
+var MET="https://api.met.no/weatherapi/locationforecast/2.0/compact?lat="+w.lat+"&lon="+w.lon;
+function omRead(j){var c=j&&j.current,t=c&&c.temperature_2m;if(typeof t!=="number")return null;return {t:t,c:c.weather_code};}
+/* met.no reports a symbol name; it is mapped onto the same open-meteo codes the
+   icon and the wording already understand, so the bar looks the same either way */
+function metCode(v){v=String(v||"");
+if(!v)return null;
+if(/^clearsky/.test(v))return 0;if(/^fair/.test(v))return 1;if(/^partlycloudy/.test(v))return 2;if(/^cloudy/.test(v))return 3;
+if(/fog/.test(v))return 45;if(/drizzle/.test(v))return 51;if(/sleet/.test(v))return 71;if(/snow/.test(v))return 71;
+if(/thunder/.test(v))return 95;if(/rain|shower/.test(v))return 61;return 3;}
+function metRead(j){var ts=j&&j.properties&&j.properties.timeseries,d=ts&&ts[0]&&ts[0].data,det=d&&d.instant&&d.instant.details;
+var t=det&&det.temperature!==undefined?det.temperature:(det&&det.air_temperature);
+if(typeof t!=="number")return null;
+var nx=d.next_1_hours||d.next_6_hours||{},sym=(nx.summary&&nx.summary.symbol_code)||"";
+return {t:t,c:metCode(sym)};}
+var SRC=[{n:"open-meteo",u:OM,read:omRead},{n:"met.no",u:MET,read:metRead}];
+var steps=[];
+SRC.forEach(function(a){steps.push({a:a,via:"helper"});steps.push({a:a,via:"fetch"});});
+SRC.forEach(function(a){steps.push({a:a,via:"xhr"});});
+var i=0,errs=[],done=false;
+var finish=function(ok,via,v){
 if(done)return;done=true;
-if(ok){var c=j&&j.current,t=c&&c.temperature_2m;
-if(typeof t==="number"){wxT=Math.round(t)+"\u00B0";wxC=wicon(c.weather_code);wxK=wcond(c.weather_code);window.__wxErr="";tick();return;}
-why="no temperature in the reply";}
-wxT="";wxC="";wxK="";window.__wxErr=why;tick();
+if(ok&&v&&typeof v.t==="number"){wxT=Math.round(v.t)+"\u00B0";wxC=wicon(v.c);wxK=wcond(v.c);window.__wxErr="";window.__wxVia=via||"";tick();return;}
+wxT="";wxC="";wxK="";window.__wxVia="";
+window.__wxErr=errs.length?errs.join("; "):"the request failed";tick();
 };
-var viaFetch=function(){
+var run=function(){
 if(done)return;
-if(!window.fetch){finish(false,"no fetch");return;}
-fetch(u).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(function(j){finish(true,"",j);},function(e){finish(false,(e&&e.message)||"the request failed");});
-};
-/* 0.9.58: XMLHttpRequest first. Some webOS webviews refuse fetch() from a file://
-   origin with a bare "failed to fetch" while XHR on the same URL goes through. */
+if(i>=steps.length){finish(false);return;}
+var s=steps[i++],a=s.a,next=function(){run();};
+if(s.via==="helper"){
+if(!svcOK()){next();return;}
+svcFetch(a.u,UAS[0],8000).then(function(r){
+var j=null;if(r&&r.status>=200&&r.status<300){try{j=JSON.parse(r.text);}catch(e){}}
+var v=j&&a.read(j);
+if(v)finish(true,a.n+" via helper",v);
+else{errs.push(a.n+" helper: "+(r&&r.status?"HTTP "+r.status:"unreadable reply"));next();}
+},function(e){errs.push(a.n+" helper: "+((e&&e.message)||"failed"));next();});
+return;
+}
+if(s.via==="fetch"){
+if(!window.fetch){errs.push("no fetch");next();return;}
+fetch(a.u).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(function(j){
+var v=a.read(j);if(v)finish(true,a.n+" via fetch",v);else{errs.push(a.n+" fetch: no temperature in the reply");next();}
+},function(e){errs.push(a.n+" fetch: "+((e&&e.message)||"failed"));next();});
+return;
+}
 try{
 var x=new XMLHttpRequest();
-x.open("GET",u,true);x.timeout=9000;
-x.onload=function(){if(x.status>=200&&x.status<300){var j=null;try{j=JSON.parse(x.responseText);}catch(e){}if(j)finish(true,"",j);else finish(false,"the reply was not readable");}else finish(false,"HTTP "+x.status);};
-x.onerror=function(){viaFetch();};
-x.ontimeout=function(){finish(false,"timeout");};
+x.open("GET",a.u,true);x.timeout=9000;
+x.onload=function(){var j=null;if(x.status>=200&&x.status<300){try{j=JSON.parse(x.responseText);}catch(e){}}
+var v=j&&a.read(j);
+if(v)finish(true,a.n+" via xhr",v);else{errs.push(a.n+" xhr: "+(x.status?"HTTP "+x.status:"unreadable reply"));next();}};
+x.onerror=function(){errs.push(a.n+" xhr: failed");next();};
+x.ontimeout=function(){errs.push(a.n+" xhr: timeout");next();};
 x.send();
-}catch(e){viaFetch();}
+}catch(e){errs.push(a.n+" xhr: "+((e&&e.message)||"failed"));next();}
+};
+run();
 }
-tick();setInterval(tick,20000);weather();setInterval(weather,1800000);
+tick();setInterval(tick,1000);weather();setInterval(weather,1800000);
 /* 0.9.57: the version left the top bar; Settings > About is the only place it shows */
 })();
 /* ---------- start ---------- */
