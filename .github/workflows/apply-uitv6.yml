@@ -1,67 +1,42 @@
-name: push-0960c
+name: rel-0960
 on:
   push:
     branches: [ tmp/uitv6 ]
 permissions:
   contents: write
 jobs:
-  push:
+  rel:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Apply the player Back fix and push the branch
+      - name: Build, tag and publish 0.9.60
         env:
-          PATCH_GZ_B64: |
-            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
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
-          echo "$PATCH_GZ_B64" | base64 -d | gunzip > /tmp/p.diff
-          git config user.name "oTTo release bot"
-          git config user.email "release@users.noreply.github.com"
-          git checkout -B fix/tv-notes-10 origin/fix/tv-notes-10
-          git apply --whitespace=nowarn /tmp/p.diff
+          cat > /tmp/notes.md <<'NOTES_EOF'
+          ## 0.9.60
+
+          - The Movies and Series tabs follow the order of the list you sent: 100 movie lists, 46 series lists. A provider category matches its list entry even when the name is written slightly differently (extra spaces, a different star glyph).
+          - Categories that are not in the list keep the provider's own order at the end of the tab instead of disappearing.
+          - The fixed lists stay on top of each tab: Continue watching, Favourites, Top rated and Newly added for movies; Recently viewed, Favourites, Top rated and Recently added for series. Search stays in the top bar only.
+          - Turkish series are gone: any series category that says Turkish is dropped before the rows are built. Movies are not filtered.
+          - Settings > Movies lists and Series lists still reorder, hide and show, and "Show all and reset order" still restores the provider order on top of the new one.
+          - One press of Back in the player returns to the episode list of the series you were watching, focused on the episode you were on. It used to take two presses and dropped you out to the rows.
+          NOTES_EOF
           npm ci --no-audit --no-fund
           npm test
           node scripts/check-es5.js js/app.js js/logos.js
-          python3 scripts/build-ipk.py 0.9.60 dist/otto.ipk
-          python3 scripts/check-ipk.py dist/otto.ipk
-          rm -rf dist
-          git add -A
-          git commit -m "0.9.60: one press of Back in the player returns to the series episode list"
-          git push origin fix/tv-notes-10
+          python3 scripts/build-ipk.py 0.9.60 otto-0.9.60-clean.ipk
+          python3 scripts/check-ipk.py otto-0.9.60-clean.ipk
+          ls -l otto-0.9.60-clean.ipk
+          sha256sum otto-0.9.60-clean.ipk
+          git tag -f v0.9.60 origin/main
+          git push origin refs/tags/v0.9.60
+          gh release create v0.9.60 otto-0.9.60-clean.ipk --title "0.9.60" --notes-file /tmp/notes.md
