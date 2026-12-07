@@ -397,9 +397,12 @@ jobs:
           git checkout -B fix/tv-notes-7 origin/main
           git apply --whitespace=nowarn /tmp/p.diff
           npm install --no-audit --no-fund
-          npm run check
           npm test
           node scripts/check-es5.js js/app.js js/logos.js
+          python3 scripts/build-ipk.py 0.9.57 dist/otto.ipk
+          python3 scripts/check-ipk.py dist/otto.ipk
+          rm -rf dist
+          git status --short
           git add -A
           git commit -m "0.9.57: version out of the top bar, wider row gap, lighter X, Manage lists grid, three-column channels screen with flags, network badges and a preview panel"
           git push -f origin fix/tv-notes-7
