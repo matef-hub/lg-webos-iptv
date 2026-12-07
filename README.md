@@ -37,7 +37,7 @@ You need a computer, the same network as the TV, and a free LG developer account
 4. Package and install from the project root:
    ```
    ares-package . services/io.byoplayer.tv.service -o dist --exclude test --exclude node_modules
-   ares-install --device mytv dist/io.byoplayer.tv_0.9.60_all.ipk
+   ares-install --device mytv dist/io.byoplayer.tv_0.9.61_all.ipk
    ```
 5. Open oTTo, then Settings, Add account, and enter your Xtream, M3U or Stalker source.
 
@@ -59,7 +59,7 @@ npm test             # parser tests (Node 18 or newer)
 To make an `.ipk` without the webOS CLI, use the repo's builder. It writes the archive the way `ares-package` does, because the TV's installer rejects other layouts:
 
 ```
-python3 scripts/build-ipk.py 0.9.60 dist/otto.ipk
+python3 scripts/build-ipk.py 0.9.61 dist/otto.ipk
 python3 scripts/check-ipk.py dist/otto.ipk
 ```
 
