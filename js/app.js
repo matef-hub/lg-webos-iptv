@@ -2,7 +2,7 @@
 var $=function(id){return document.getElementById(id);};
 var K=Nav.KEY, ROW_MAX=14, ROW_CHUNK=6;
 var st={tab:"home",view:"rows",data:{live:[],movies:[],series:[]},loaded:false,query:"",gridList:[],gridTitle:"",hint:"",hero:null,dv:0};
-var player={items:[],idx:0,hls:null,live:false,osdTimer:0};
+var player={items:[],idx:0,hls:null,live:false,osdTimer:0,epsCtx:null};
 var lastFocus=null, rowState={defs:[],n:0};
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=window.I18N?I18N.t(text):text;return e;}
 /* 0.9.58: no raw technical text reaches the interface. A network failure reads as
@@ -2341,7 +2341,8 @@ var rt=el("div","epr2","");
 if(e.rating)rt.appendChild(el("span","epst","\u2605 "+e.rating.toFixed(1)));
 if(e.dur)rt.appendChild(el("span","epd",fmtDur(e.dur)));
 c.appendChild(rt);
-c.onclick=function(){closeDialog();play(eps,i);};
+/* 0.9.60: remember the series list the player is opened from, so Back returns to it */
+c.onclick=function(){player.epsCtx={show:it,eps:eps,eid:e.id};closeDialog();play(eps,i);};
 c.onfocus=function(){var t=c.offsetTop,h=c.offsetHeight;if(t<box.scrollTop)box.scrollTop=t;else if(t+h>box.scrollTop+box.clientHeight)box.scrollTop=t+h-box.clientHeight+20;};
 box.appendChild(c);
 });
@@ -2734,6 +2735,8 @@ if(window.__pvStop)window.__pvStop();
 stopNextUp();stopMedia(); /* 0.9.38: save the current item's progress before switching */
 player.items=items;player.idx=idx;
 var it=items[idx],v=$("video");
+/* 0.9.60: keep the episode-list context in step when the next episode plays */
+if(it.type==="episode"){if(player.epsCtx&&player.epsCtx.eps===items)player.epsCtx.eid=it.id;}else player.epsCtx=null;
 $("player").classList.remove("hidden");
 applyAspect();try{v.playbackRate=1;}catch(e){}
 player.live=(it.type==="live");if(player.live)lrBegin(v);
@@ -2796,7 +2799,14 @@ if(document.hidden){try{if(v)v.pause();if(player.hls)player.hls.stopLoad();}catc
 else{try{if(player.hls)player.hls.startLoad(-1);}catch(e){}
 if(LR.pend){LR.pend=0;lrSchedule();}}
 });
-function closePlayer(){clearTimeout(player.sleepT);player.sleepAt=0;player.sleepM=0;hideCtl();stopMedia();refreshProgress();$("player").classList.add("hidden");restoreFocus();}
+function closePlayer(){clearTimeout(player.sleepT);player.sleepAt=0;player.sleepM=0;hideCtl();stopMedia();refreshProgress();$("player").classList.add("hidden");player.epsCtx=null;restoreFocus();}
+/* 0.9.60: one press of Back in the player returns to the episode list of the
+series it was opened from, not to the row of cards behind it. */
+function backFromPlayer(){
+var ec=player.epsCtx;player.epsCtx=null;
+closePlayer();
+if(ec&&ec.show&&ec.eps&&ec.eps.length)episodesDialog(ec.show,ec.eid);
+}
 function osd(s,keep){var o=$("osd"),c=$("ccbtn");o.textContent=I18N.t(s);o.classList.remove("fade");c.classList.remove("fade");clearTimeout(player.osdTimer);if(!keep)player.osdTimer=setTimeout(function(){o.classList.add("fade");c.classList.add("fade");},3500);}
 function refreshProgress(){if(st.view==="rows"&&st.tab==="home"){var y=$("content").scrollTop;render();$("content").scrollTop=y;}}
 /* ---- audio and subtitle panel ---- */
@@ -3237,7 +3247,7 @@ if(k===K.INFO||k===K.YELLOW){openTracks();return true;}
 if(k>=48&&k<=57&&!player.live&&isFinite(v.duration)&&v.duration>0){var pct=(k-48)*10;try{v.currentTime=v.duration*pct/100;}catch(e){}showCtl();osd("Jumped to "+pct+"%  ("+fmt(v.duration*pct/100)+")");return true;}
 if(k===K.RED){openTracks("menu");return true;}
 if(scrub.on&&(k===K.BACK||k===K.ESC||k===K.BKSP)){scrubCancel();return true;}
-if(k===K.BACK||k===K.ESC||k===K.BKSP||k===K.STOP){if(ctl.vis&&k!==K.STOP){hideCtl();return true;}hideCtl();closePlayer();return true;}
+if(k===K.BACK||k===K.ESC||k===K.BKSP||k===K.STOP){hideCtl();backFromPlayer();return true;}
 if(ctl.vis){if(ctlKey(k))return true;}
 else{
 if(k===K.PLAY||k===K.PAUSE){togglePlay();showCtl("c_pp");return true;}
