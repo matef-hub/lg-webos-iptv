@@ -1,44 +1,11 @@
 name: rel-0957
 on:
-  push:
-    branches: [ tmp/uitv6 ]
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
   rel:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - name: Build, tag and publish 0.9.57
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -e
-          cat > /tmp/notes.md <<'NOTES_EOF'
-          ## 0.9.57
-
-          - The version number is gone from the top bar. It still lives in Settings > About, together with the weather status line.
-          - Channels screen: a full-width list with shorter rows, so more channels fit and the names are bigger.
-          - Country flags in the category rail and as a logo fallback for channels without artwork. Matching is whole-word only, so "US" never matches "MUSIC".
-          - Built-in badges for well-known networks (beIN, OSN, MBC, Rotana, Al Jazeera, SSC, Dubai Sports, CBC, dmc, BBC, CNN, National Geographic, Discovery, Cartoon Network, Nickelodeon and more) when the provider sends no logo.
-          - Provider logos now sit on a dark tile, so white logos stay visible.
-          - Manage lists is a 6x4 card grid: OK hides or shows a list, Order mode moves a card with the arrows, and paging happens at the grid edges.
-          - A hidden list's cross reads light while the tick stays purple.
-          - Wider gap between the two preview rows, with the rows centred in the pane height.
-          NOTES_EOF
-          npm install --no-audit --no-fund
-          npm test
-          node scripts/check-es5.js js/app.js js/logos.js
-          python3 scripts/build-ipk.py 0.9.57 otto-0.9.57-clean.ipk
-          python3 scripts/check-ipk.py otto-0.9.57-clean.ipk
-          ls -l otto-0.9.57-clean.ipk
-          sha256sum otto-0.9.57-clean.ipk
-          git tag -f v0.9.57 origin/main
-          git push origin refs/tags/v0.9.57
-          gh release create v0.9.57 otto-0.9.57-clean.ipk --title "0.9.57" --notes-file /tmp/notes.md
+      - name: 0.9.57 is published
+        run: echo "v0.9.57 is already published; this workflow is kept for the record and no longer runs on push."
