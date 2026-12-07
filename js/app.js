@@ -1126,6 +1126,8 @@ if(/shell=windows/.test(q))shellNote=", Windows desktop build, hardware accelera
 else if(/Electron/i.test(navigator.userAgent))shellNote=", desktop build";
 var vl=el("p","ssub","Version "+(APP_CONFIG.version||"")+shellNote);
 vl.style.fontWeight="700";c.appendChild(vl);
+var wxr=window.__wxErr;
+c.appendChild(el("p","ssub",wxr?"Weather: not shown ("+wxr+")":"Weather: showing "+((window.APP_CONFIG&&APP_CONFIG.weather&&APP_CONFIG.weather.label)||"the configured place")));
 c.appendChild(el("p","ssub","done by Mohamed atef"));
 c.appendChild(el("p","ssub","Helper service: "+(svcOK()?"available (fetches with other User-Agents, phone entry)":"not available")));
 }
@@ -3229,9 +3231,12 @@ var t=el("div","ct",h12+":"+(m<10?"0":"")+m+" "+ap);
 var wx=el("div","cw");if(wxT)wx.appendChild(el("span","cwt",wxT));if(wxC){var wi=el("span","cwc","");wi.innerHTML=wxC;if(wxK)wi.title=wxK;wx.appendChild(wi);}
 var dt=el("div","cd",(I18N.isRTL()?D[d.getDay()]+"\u060C "+d.getDate()+" "+M[d.getMonth()]:D[d.getDay()]+", "+M[d.getMonth()]+" "+d.getDate()));
 cl.appendChild(t);if(wxT)cl.appendChild(wx);cl.appendChild(dt);}
-function weather(){var w=window.APP_CONFIG&&APP_CONFIG.weather;if(!w||!window.fetch)return;
-fetch("https://api.open-meteo.com/v1/forecast?latitude="+w.lat+"&longitude="+w.lon+"&current=temperature_2m,weather_code").then(function(r){return r.json();}).then(function(j){var c=j&&j.current,t=c&&c.temperature_2m;if(typeof t==="number"){wxT=Math.round(t)+"\u00B0";wxC=wicon(c.weather_code);wxK=wcond(c.weather_code);tick();}}).catch(function(){});}
+/* 0.9.55: when the weather call fails the slot is simply not drawn (the row keeps
+   its own spacing), and the reason is kept so Settings > About can show it. */
+function weather(){var w=window.APP_CONFIG&&APP_CONFIG.weather;if(!w||!window.fetch){window.__wxErr="no weather config or no fetch";return;}
+fetch("https://api.open-meteo.com/v1/forecast?latitude="+w.lat+"&longitude="+w.lon+"&current=temperature_2m,weather_code").then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(function(j){var c=j&&j.current,t=c&&c.temperature_2m;if(typeof t==="number"){wxT=Math.round(t)+"\u00B0";wxC=wicon(c.weather_code);wxK=wcond(c.weather_code);window.__wxErr="";}else{window.__wxErr="the reply had no temperature";}tick();}).catch(function(e){window.__wxErr=(e&&e.message)||"the request failed";tick();});}
 tick();setInterval(tick,20000);weather();setInterval(weather,1800000);
+var verEl=$("ver");if(verEl)verEl.textContent="v"+((window.APP_CONFIG&&APP_CONFIG.version)||"");
 })();
 /* ---------- start ---------- */
 var splashAt=Date.now();
