@@ -9,7 +9,7 @@ html[lang="ar"] .hero .tag{letter-spacing:1px}
 
 /* top bar */
 body.rtl #brand{margin-right:0;margin-left:28px}
-body.rtl #clock{right:auto;left:48px;text-align:left}
+body.rtl #clock{right:0;left:0;text-align:center}
 body.rtl #who{left:auto;right:48px}
 body.rtl #blogo{left:auto;right:48px}
 body.rtl #brand{left:auto !important;right:100px !important}
@@ -87,3 +87,6 @@ body.rtl .ctile .chid{right:auto;left:8px}
 body.rtl #who .wn{margin-left:0;margin-right:5px}
 
 .rtl .passwrap .passbtn{margin-left:0;margin-right:10px}
+
+/* an English section name inside the Arabic rail keeps its own direction, so it loses its last letters, not its first */
+body.rtl .litem .lt{unicode-bidi:plaintext;text-align:start}
