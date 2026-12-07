@@ -2,7 +2,7 @@
 var $=function(id){return document.getElementById(id);};
 var K=Nav.KEY, ROW_MAX=14, ROW_CHUNK=6;
 var st={tab:"home",view:"rows",data:{live:[],movies:[],series:[]},loaded:false,query:"",gridList:[],gridTitle:"",hint:"",hero:null,dv:0};
-var player={items:[],idx:0,hls:null,live:false,osdTimer:0,epsCtx:null};
+var player={items:[],idx:0,hls:null,live:false,osdTimer:0,epsCtx:null,movCtx:null};
 var lastFocus=null, rowState={defs:[],n:0};
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=window.I18N?I18N.t(text):text;return e;}
 /* 0.9.58: no raw technical text reaches the interface. A network failure reads as
@@ -2413,7 +2413,7 @@ tx.appendChild(el("h1","",it.name||""));
 var meta=el("div","meta",typeLabel(it.type)+(it.cat?" \u00B7 "+it.cat:""));tx.appendChild(meta);
 var plot=el("div","plot","");tx.appendChild(plot);
 var prg=Store.progressOf(it),canRes=it.type!=="series"&&prg&&prg.dur>0&&prg.pos>10&&prg.pos<prg.dur-30;
-playBtn=btn(tx,it.type==="series"?"Episodes":(canRes?"Resume":"Play"),function(){if(it.type==="series"){episodesDialog(it);}else{closeDialog();playWithCtx(it);}},true);
+playBtn=btn(tx,it.type==="series"?"Episodes":(canRes?"Resume":"Play"),function(){if(it.type==="series"){episodesDialog(it);}else{player.movCtx=it;closeDialog();playWithCtx(it);}},true);
 var fav=btn(tx,Store.isFav(it)?I18N.t("\u2665 In favourites"):I18N.t("\u2661 Add to favourites"),function(){Store.toggleFav(it);fav.textContent=Store.isFav(it)?I18N.t("\u2665 In favourites"):I18N.t("\u2661 Add to favourites");});
 btn(tx,"Back",closeDialog);
 var more=el("div","more");more.appendChild(el("h3","","More like this"));var mstrip=el("div","mstrip");more.appendChild(mstrip);wrap.appendChild(more);
@@ -2737,6 +2737,8 @@ player.items=items;player.idx=idx;
 var it=items[idx],v=$("video");
 /* 0.9.60: keep the episode-list context in step when the next episode plays */
 if(it.type==="episode"){if(player.epsCtx&&player.epsCtx.eps===items)player.epsCtx.eid=it.id;}else player.epsCtx=null;
+/* 0.9.61: a movie played from its own page returns there, and the next movie in the row replaces it */
+if(it.type==="movies"&&player.movCtx)player.movCtx=it;
 $("player").classList.remove("hidden");
 applyAspect();try{v.playbackRate=1;}catch(e){}
 player.live=(it.type==="live");if(player.live)lrBegin(v);
@@ -2799,13 +2801,14 @@ if(document.hidden){try{if(v)v.pause();if(player.hls)player.hls.stopLoad();}catc
 else{try{if(player.hls)player.hls.startLoad(-1);}catch(e){}
 if(LR.pend){LR.pend=0;lrSchedule();}}
 });
-function closePlayer(){clearTimeout(player.sleepT);player.sleepAt=0;player.sleepM=0;hideCtl();stopMedia();refreshProgress();$("player").classList.add("hidden");player.epsCtx=null;restoreFocus();}
+function closePlayer(){clearTimeout(player.sleepT);player.sleepAt=0;player.sleepM=0;hideCtl();stopMedia();refreshProgress();$("player").classList.add("hidden");player.epsCtx=null;player.movCtx=null;restoreFocus();}
 /* 0.9.60: one press of Back in the player returns to the episode list of the
 series it was opened from, not to the row of cards behind it. */
 function backFromPlayer(){
-var ec=player.epsCtx;player.epsCtx=null;
+var ec=player.epsCtx,mc=player.movCtx;player.epsCtx=null;player.movCtx=null;
 closePlayer();
-if(ec&&ec.show&&ec.eps&&ec.eps.length)episodesDialog(ec.show,ec.eid);
+if(ec&&ec.show&&ec.eps&&ec.eps.length){episodesDialog(ec.show,ec.eid);return;}
+if(mc&&mc.type==="movies")showDetail(mc);
 }
 function osd(s,keep){var o=$("osd"),c=$("ccbtn");o.textContent=I18N.t(s);o.classList.remove("fade");c.classList.remove("fade");clearTimeout(player.osdTimer);if(!keep)player.osdTimer=setTimeout(function(){o.classList.add("fade");c.classList.add("fade");},3500);}
 function refreshProgress(){if(st.view==="rows"&&st.tab==="home"){var y=$("content").scrollTop;render();$("content").scrollTop=y;}}
