@@ -1,7 +1,7 @@
 (function(){
 var $=function(id){return document.getElementById(id);};
 var K=Nav.KEY, ROW_MAX=14, ROW_CHUNK=6;
-var st={tab:"home",view:"rows",data:{live:[],movies:[],series:[]},loaded:false,query:"",gridList:[],gridTitle:"",hint:"",hero:null};
+var st={tab:"home",view:"rows",data:{live:[],movies:[],series:[]},loaded:false,query:"",gridList:[],gridTitle:"",hint:"",hero:null,dv:0};
 var player={items:[],idx:0,hls:null,live:false,osdTimer:0};
 var lastFocus=null, rowState={defs:[],n:0};
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=window.I18N?I18N.t(text):text;return e;}
@@ -369,6 +369,8 @@ if(light||p.perfMotion==="off")b.className+=" pf-nomotion";}
 try{applyPerf();}catch(e){}
 function applyPrefs(){
 var raw=st.raw;if(!raw)return;
+/* a new catalog makes the cached rows and counts stale: bump the version the cache key uses */
+st.dv=(st.dv||0)+1;
 var pr=Store.prefs(),par=pr.parental&&pr.parental.on,sort=pr.sortBy||"provider",out={};
 ["live","movies","series"].forEach(function(t){
 var l=(raw[t]||[]).filter(function(i){return !par||!(ADULT.test(i.cat||"")||ADULT.test(i.name||""));});
@@ -390,6 +392,11 @@ try{
 var pl=$("player");if(pl&&!pl.classList.contains("hidden"))return;
 var dg=$("dialog");if(dg&&!dg.classList.contains("hidden"))return;
 if(st.view==="search"||st.tab==="search")return;
+if(st.view==="grid"&&st.cat){
+var defs0=rowDefsAll(st.tab),hit0=null;
+for(var di=0;di<defs0.length;di++)if(defs0[di].title===st.cat.title){hit0=defs0[di];break;}
+if(hit0&&hit0.items.length){st.cat.items=hit0.items;st.gridList=hit0.items;}
+}
 var c=$("content"),y=c?c.scrollTop:0,act=document.activeElement,fid=null;
 if(act&&act._item)fid=act._item.type+"|"+act._item.id;
 render();if(c)c.scrollTop=y;
@@ -511,9 +518,15 @@ list.forEach(function(i){if(!(i.cat in m)){m[i.cat]=[];order.push(i.cat);}m[i.ca
 return order.map(function(c){return {title:c,items:m[c]};});
 }
 var _rowCache={};
-function rowCacheKey(k,t){var a=st.data[t]||[];return k+"|"+t+"|"+a.length+"|"+((a[0]&&a[0].id)||"");}
+function rowCacheKey(k,t){var a=st.data[t]||[];return k+"|"+t+"|"+(Store.active()||"")+"|"+(st.dv||0)+"|"+(window.Meta&&Meta.rev?Meta.rev():0)+"|"+a.length;}
+/* 0.9.54: rate a title the way its poster shows it - the TMDB rating when the
+   meta layer has one, the provider's own number otherwise - and let the vote
+   count break ties, so a lone provider 10.0 cannot sit on top of everything. */
+function effRating(i){var m=(window.Meta&&i.type!=="live")?Meta.cached(i.name||"",i.type==="series"?"series":"movie"):null;return (m&&m.rating>0)?m.rating:(i.rating||0);}
+function effVotes(i){var m=(window.Meta&&i.type!=="live")?Meta.cached(i.name||"",i.type==="series"?"series":"movie"):null;return (m&&m.votes)||0;}
 function topRated(t){var ck=rowCacheKey("tr",t);if(_rowCache[ck])return _rowCache[ck];
-var r=(st.data[t]||[]).filter(function(i){return i.rating>0;}).sort(function(a,b){return b.rating-a.rating;});
+var r=(st.data[t]||[]).filter(function(i){return effRating(i)>0;}).sort(function(a,b){var d=effRating(b)-effRating(a);return d||(effVotes(b)-effVotes(a));});
+if(Object.keys(_rowCache).length>32)_rowCache={};
 return (_rowCache[ck]=r);}
 function newest(t){
 var ck=rowCacheKey("nw",t);if(_rowCache[ck])return _rowCache[ck];
@@ -521,6 +534,7 @@ var l=st.data[t]||[],dated=l.filter(function(i){return i.added>0;});
 var out;
 if(dated.length>=Math.min(5,l.length)&&dated.length)out={dated:true,items:dated.sort(function(a,b){return b.added-a.added;})};
 else out={dated:false,items:l.slice()};
+if(Object.keys(_rowCache).length>32)_rowCache={};
 return (_rowCache[ck]=out);}
 function seriesLogoFor(name){var a=st.data.series||[];for(var i=0;i<a.length;i++)if(a[i].name===name&&a[i].logo)return a[i].logo;return "";}
 function contItems(){
@@ -568,11 +582,13 @@ defs=defs.filter(function(d){return h.indexOf(d.title)<0;});
 var pos=function(d){var i=o.indexOf(d.title);return i<0?1e6:i;};
 return defs.map(function(d,i){return {d:d,i:i};}).sort(function(a,b){return (pos(a.d)-pos(b.d))||(a.i-b.i);}).map(function(x){return x.d;});
 }
+function fmtNum(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,",");}
 function cntLabel(items){
 var a=0,m=0,l=0;for(var i=0;i<items.length;i++){var t=items[i]&&items[i].type;if(t==="series")a++;else if(t==="live")l++;else m++;}
 var k=(a&&!m&&!l)?"series":(l&&!a&&!m)?"channels":(m&&!a&&!l)?"movies":"titles";
 var ar=window.I18N&&I18N.t("Home")!=="Home",W={series:["series","\u0645\u0633\u0644\u0633\u0644"],channels:["channels","\u0642\u0646\u0627\u0629"],movies:["movies","\u0641\u064a\u0644\u0645"],titles:["titles","\u0639\u0646\u0648\u0627\u0646"]};
-return items.length+" "+W[k][ar?1:0];
+var one=!ar&&items.length===1,S={series:"series",channels:"channel",movies:"movie",titles:"title"};
+return fmtNum(items.length)+" "+(one?S[k]:W[k][ar?1:0]);
 }
 function rowMgrDialog(tab){
 var all=rowDefsAll(tab),cnt={},p=rowPref(tab),hid=(p.h||[]).slice(),o=p.o||[];
@@ -587,9 +603,10 @@ titles.forEach(function(t,i){
 var ln=el("div","rmline"+(moving===i?" mv":""));
 var tg=el("button","btn f sm rmtg"+(hid.indexOf(t)<0?" on":""),hid.indexOf(t)<0?"\u2713":"\u2715");
 tg.onclick=function(){var k=hid.indexOf(t);if(k<0)hid.push(t);else hid.splice(k,1);save();draw(i,"t");};
-var nm=el("button","btn f rmnm",(moving===i?"\u25BE  ":"")+I18N.t(t)+"   \u00B7   "+cnt[t]);
+var nm=el("button","btn f rmnm",(moving===i?"\u25BE  ":"")+I18N.t(t));
+var cnum=el("span","rmcnt",fmtNum(cnt[t]));
 nm.onclick=function(){if(moving===i){moving=-1;snap=null;save();draw(i,"n");}else{moving=i;snap=titles.slice();draw(i,"n");}};
-ln.appendChild(tg);ln.appendChild(nm);box.appendChild(ln);lines.push([tg,nm]);
+ln.appendChild(tg);ln.appendChild(nm);ln.appendChild(cnum);box.appendChild(ln);lines.push([tg,nm]);
 });
 var f=lines[fi]&&lines[fi][fk==="t"?0:1];
 if(f){f.focus({preventScroll:true});var l2=f.parentNode,top=l2.offsetTop,h=l2.offsetHeight;if(top<box.scrollTop)box.scrollTop=top;else if(top+h>box.scrollTop+box.clientHeight)box.scrollTop=top+h-box.clientHeight;}
@@ -599,6 +616,13 @@ showDialog(function(d){
 d.appendChild(el("h2","",I18N.t("Manage lists")));
 hint=el("div","rmhint","");d.appendChild(hint);
 box=el("div","rmbox");d.appendChild(box);
+/* the list scrolls with the focus: the box is taller than the dialog, so a row
+   below the fold has to come into view when the remote reaches it. */
+var follow=function(e){var t=e.target;if(!t||t===box||!box.contains(t))return;var ln=t.parentNode;if(!ln||!ln.offsetHeight)return;
+var top=ln.offsetTop,h=ln.offsetHeight,sc=box.scrollTop,ch=box.clientHeight;
+if(top<sc)box.scrollTop=top;else if(top+h>sc+ch)box.scrollTop=top+h-ch;};
+box.addEventListener("focusin",follow);
+d._oncloseExtra=function(){box.removeEventListener("focusin",follow);};
 var bar=el("div","rmbar");
 btn(bar,I18N.t("Show all and reset order"),function(){hid=[];titles=all.map(function(x){return x.title;});moving=-1;Store.setPref(rowPrefKey(tab),{h:[],o:[]});draw(0,"n");});
 btn(bar,I18N.t("Done"),closeDialog,true);
@@ -614,7 +638,7 @@ if(done){e.preventDefault();e.stopPropagation();}
 };
 /* 0.9.47: the key handler is removed when the dialog closes (it used to pile up on #dialog) */
 d.addEventListener("keydown",kh,true);
-d._onclose=function(){d.removeEventListener("keydown",kh,true);render();};
+d._onclose=function(){d.removeEventListener("keydown",kh,true);if(d._oncloseExtra)d._oncloseExtra();render();};
 draw(0,"n");
 });
 }
@@ -1174,9 +1198,13 @@ if(i<0||i>=defs.length)return;
 if(i!==cur){
 cur=i;var d=defs[i];
 h2.textContent=I18N.t(d.title);
-meta.textContent=cntLabel(d.items)+"  \u00B7  "+I18N.t("OK opens the full list");
+meta.textContent="\u00B7  "+cntLabel(d.items)+"  \u00B7  "+I18N.t("OK opens the full list");
 row.textContent="";
-d.items.slice(0,6).forEach(function(it){row.appendChild(card(it,d.items,true));});
+d.items.slice(0,12).forEach(function(it){row.appendChild(card(it,d.items,true));});
+/* the preview posters keep their 2:3 shape: the height follows the width, so
+   twelve of them fit the pane and one alone stays the size of the rest */
+var w0=row.firstChild&&row.firstChild.offsetWidth;
+if(w0>40)for(var ci=0;ci<row.children.length;ci++)row.children[ci].style.height=Math.round(w0*1.5)+"px";
 lazyLoad(row,0);
 }
 for(var k=0;k<btns.length;k++)btns[k].classList.toggle("on",k===i);
@@ -1186,7 +1214,7 @@ defs.forEach(function(d,i){
 if(!d.sp&&!ruleDone){scroll.appendChild(el("div","lrule",""));ruleDone=true;}
 var b=el("button","litem f");
 b.appendChild(el("span","lt",d.title));
-b.appendChild(el("span","ln",""+d.items.length));
+b.appendChild(el("span","ln",fmtNum(d.items.length)));
 b._title=d.title;
 b.onclick=function(){rememberFocus();st.libFocus=d.title;openCat(d.title,d.items);};
 b.addEventListener("focus",function(){show(i);try{if(b.scrollIntoView)b.scrollIntoView({block:"nearest"});}catch(e){}});
@@ -1731,7 +1759,7 @@ var choose=function(k){live.cat=k;live.shown=60;closeDialog();render();var f=$("
 var tile=function(name,n,k,col,glyph,extra){
 var b=el("button","ctile f"+(k===live.cat?" on":"")+(extra||""));
 var t=el("div","cart",glyph||name.replace(/[^A-Za-z0-9\u0600-\u06FF]/g,"").slice(0,2).toUpperCase());t.style.background="linear-gradient(135deg,"+col+",#14151d)";b.appendChild(t);
-b.appendChild(el("div","cname",name));b.appendChild(el("div","ccount",n+" channels"));return b;
+b.appendChild(el("div","cname",name));b.appendChild(el("div","ccount",fmtNum(n)+" channels"));return b;
 };
 var sect=function(title){scroll.appendChild(el("h3","cpsec",title));var g=el("div","cpgrid");scroll.appendChild(g);return g;};
 if(!pst.q){

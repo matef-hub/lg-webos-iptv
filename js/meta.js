@@ -81,7 +81,9 @@ function pick(j,kind,k){
        when the production itself is Arabic */
     titleAr:(r.original_language==="ar"?(r.name||r.title):(r.original_title||r.original_name||r.name||r.title))||"",
     year:((r.release_date||r.first_air_date||"")+"").slice(0,4),
-    rating:r.vote_average>0?+r.vote_average.toFixed(1):0,id:r.id,src:"tmdb"};
+    rating:r.vote_average>0?+r.vote_average.toFixed(1):0,id:r.id,src:"tmdb",
+    /* 0.9.54: keep the vote count so the rows can tell a real 8.4 from a lone 10.0 */
+    votes:r.vote_count||0,pop:r.popularity||0};
   m.ol=r.original_language||"";
   if(m.plot)return fixPoster(m,r,kind,k);
   /* Arabic overview missing: fall back to the English one */
