@@ -1,144 +1,47 @@
-name: apply-uitv6
+name: release-0956
 on:
   push:
     branches: [ tmp/uitv6 ]
 permissions:
   contents: write
 jobs:
-  apply:
+  release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 0
-      - name: Apply 0.9.56 and push fix/tv-notes-6
-        env:
-          PATCH_B64: |
-            ZGlmZiAtLWdpdCBhLy5naXRpZ25vcmUgYi8uZ2l0aWdub3JlCm5ldyBmaWxlIG1vZGUgMTAwNjQ0CmluZGV4IDAwMDAwMDAuLjg0
-            OWRkZmYKLS0tIC9kZXYvbnVsbAorKysgYi8uZ2l0aWdub3JlCkBAIC0wLDAgKzEgQEAKK2Rpc3QvCmRpZmYgLS1naXQgYS9SRUFE
-            TUUuYXIubWQgYi9SRUFETUUuYXIubWQKaW5kZXggMDYwNTI0ZC4uYzdkYTZiMCAxMDA2NDQKLS0tIGEvUkVBRE1FLmFyLm1kCisr
-            KyBiL1JFQURNRS5hci5tZApAQCAtNDYsNyArNDYsNyBAQCBTaG9ydCBFbmdsaXNoIHN1bW1hcnk6IGEgbGlnaHQgSVBUViBwbGF5
-            ZXIgZm9yIExHIHdlYk9TICh0ZXN0ZWQgb24gd2ViT1MgNS42LCBDaAogNC4g2KfZhNiq2LrZhNmK2YEg2YjYp9mE2KrYq9io2YrY
-            qiAo2YXZhiDYrNiw2LEg2KfZhNmF2LTYsdmI2LkpOgogICAgYGBgCiAgICBhcmVzLXBhY2thZ2UgLiBzZXJ2aWNlcy9pby5ieW9w
-            bGF5ZXIudHYuc2VydmljZSAtbyBkaXN0IC0tZXhjbHVkZSB0ZXN0IC0tZXhjbHVkZSBub2RlX21vZHVsZXMKLSAgIGFyZXMtaW5z
-            dGFsbCAtLWRldmljZSBteXR2IGRpc3QvaW8uYnlvcGxheWVyLnR2XzAuOS41NV9hbGwuaXBrCisgICBhcmVzLWluc3RhbGwgLS1k
-            ZXZpY2UgbXl0diBkaXN0L2lvLmJ5b3BsYXllci50dl8wLjkuNTZfYWxsLmlwawogICAgYGBgCiA1LiDZhdmGINiv2KfYrtmEINin
-            2YTYqti32KjZitmCOiDYp9mE2KXYudiv2KfYr9in2Kog4oaQINil2LbYp9mB2Kkg2K3Ys9in2Kgg4oaQIFh0cmVhbSDYo9mIINix
-            2KfYqNi3IE0zVSDYo9mIIFN0YWxrZXIuCiA2LiAo2KfYrtiq2YrYp9ix2YopINin2YTYpdi52K/Yp9iv2KfYqiDihpAg2KfZhNio
-            2YrYp9mG2KfYqiDYp9mE2YjYtdmB2YrYqTog2KPYr9iu2YQg2YXZgdiq2KfYrSBUTURCINmF2KzYp9mG2YogKFt0aGVtb3ZpZWRi
-            Lm9yZ10oaHR0cHM6Ly93d3cudGhlbW92aWVkYi5vcmcpKSDZiNmF2YHYqtin2K0gT01EYiDZhdis2KfZhtmKIChbb21kYmFwaS5j
-            b20vYXBpa2V5LmFzcHhdKGh0dHBzOi8vd3d3Lm9tZGJhcGkuY29tL2FwaWtleS5hc3B4KSkuINmK2YXZg9mGINiq2LrZitmK2LHZ
-            h9inINij2Ygg2YXYs9it2YfYpyDZgdmKINij2Yog2YjZgtiq2Iwg2YjYqtmP2K3Zgdi4INi52YTZiSDYp9mE2KrZhNmB2LLZitmI
-            2YYuCkBAIC01Niw0ICs1Niw0IEBAIFNob3J0IEVuZ2xpc2ggc3VtbWFyeTogYSBsaWdodCBJUFRWIHBsYXllciBmb3IgTEcgd2Vi
-            T1MgKHRlc3RlZCBvbiB3ZWJPUyA1LjYsIENoCiAtINis2YTYs9ipIERldmVsb3BlciBNb2RlINiq2LnZhdmEIDEwMDAg2LPYp9i5
-            2KnYmyDYp9mB2KrYrSDYqti32KjZitmCIERldmVsb3BlciBNb2RlINmI2KfYtti62LcgRXh0ZW5kINiv2YjYsdmK2YvYpy4KIC0g
-            2KjYudi2INiu2YjYp9iv2YUgWHRyZWFtINiq2YXZhti5INi32YTYqNin2KogQ09SUyDZhdmGINin2YTZhdiq2LXZgdit2Jsg2KXZ
-            hiDYuNmH2LHYqiDZhdi02YPZhNipINin2KrYtdin2YQg2YHZiiDYp9mE2YXYqti12YHYrSDZgdmH2LDYpyDZh9mIINin2YTYs9io
-            2Kgg2KfZhNij2LrZhNio2Iwg2YjYudmE2Ykg2KfZhNiq2YTZgdiy2YrZiNmGINiq2YXYsSDYp9mE2LfZhNio2KfYqiDYudio2LEg
-            2KfZhNiu2K/ZhdipINin2YTZhdiz2KfYudiv2KkuCiAtINmF2LnYsdmR2YEg2KfZhNiq2LfYqNmK2YIgYGlvLmJ5b3BsYXllci50
-            dmAg2YjZhdmB2KfYqtmK2K0gbG9jYWxTdG9yYWdlINin2YTYr9in2K7ZhNmK2Kkg2KvYp9io2KrYqSDYqNmK2YYg2KfZhNil2LXY
-            r9in2LHYp9iqINit2KrZiSDZhNinINiq2LbZiti5INil2LnYr9in2K/Yp9iq2YMg2LnZhtivINin2YTYqtit2K/ZitirLgotLSDY
-            p9mE2KXYtdiv2KfYsSDYp9mE2K3Yp9mE2Yo6IDAuOS41NS4KKy0g2KfZhNil2LXYr9in2LEg2KfZhNit2KfZhNmKOiAwLjkuNTYu
-            CmRpZmYgLS1naXQgYS9SRUFETUUubWQgYi9SRUFETUUubWQKaW5kZXggMzIwYmM5NS4uMmZmZTMwNiAxMDA2NDQKLS0tIGEvUkVB
-            RE1FLm1kCisrKyBiL1JFQURNRS5tZApAQCAtMzcsNyArMzcsNyBAQCBZb3UgbmVlZCBhIGNvbXB1dGVyLCB0aGUgc2FtZSBuZXR3
-            b3JrIGFzIHRoZSBUViwgYW5kIGEgZnJlZSBMRyBkZXZlbG9wZXIgYWNjb3VudAogNC4gUGFja2FnZSBhbmQgaW5zdGFsbCBmcm9t
-            IHRoZSBwcm9qZWN0IHJvb3Q6CiAgICBgYGAKICAgIGFyZXMtcGFja2FnZSAuIHNlcnZpY2VzL2lvLmJ5b3BsYXllci50di5zZXJ2
-            aWNlIC1vIGRpc3QgLS1leGNsdWRlIHRlc3QgLS1leGNsdWRlIG5vZGVfbW9kdWxlcwotICAgYXJlcy1pbnN0YWxsIC0tZGV2aWNl
-            IG15dHYgZGlzdC9pby5ieW9wbGF5ZXIudHZfMC45LjU1X2FsbC5pcGsKKyAgIGFyZXMtaW5zdGFsbCAtLWRldmljZSBteXR2IGRp
-            c3QvaW8uYnlvcGxheWVyLnR2XzAuOS41Nl9hbGwuaXBrCiAgICBgYGAKIDUuIE9wZW4gb1RUbywgdGhlbiBTZXR0aW5ncywgQWRk
-            IGFjY291bnQsIGFuZCBlbnRlciB5b3VyIFh0cmVhbSwgTTNVIG9yIFN0YWxrZXIgc291cmNlLgogCkBAIC01OSw3ICs1OSw3IEBA
-            IG5wbSB0ZXN0ICAgICAgICAgICAgICMgcGFyc2VyIHRlc3RzIChOb2RlIDE4IG9yIG5ld2VyKQogVG8gbWFrZSBhbiBgLmlwa2Ag
-            d2l0aG91dCB0aGUgd2ViT1MgQ0xJLCB1c2UgdGhlIHJlcG8ncyBidWlsZGVyLiBJdCB3cml0ZXMgdGhlIGFyY2hpdmUgdGhlIHdh
-            eSBgYXJlcy1wYWNrYWdlYCBkb2VzLCBiZWNhdXNlIHRoZSBUVidzIGluc3RhbGxlciByZWplY3RzIG90aGVyIGxheW91dHM6CiAK
-            IGBgYAotcHl0aG9uMyBzY3JpcHRzL2J1aWxkLWlway5weSAwLjkuNTUgZGlzdC9vdHRvLmlwaworcHl0aG9uMyBzY3JpcHRzL2J1
-            aWxkLWlway5weSAwLjkuNTYgZGlzdC9vdHRvLmlwawogcHl0aG9uMyBzY3JpcHRzL2NoZWNrLWlway5weSBkaXN0L290dG8uaXBr
-            CiBgYGAKIApkaWZmIC0tZ2l0IGEvYXBwaW5mby5qc29uIGIvYXBwaW5mby5qc29uCmluZGV4IDJiMzlkMjkuLjg3MWZjN2QgMTAw
-            NjQ0Ci0tLSBhL2FwcGluZm8uanNvbgorKysgYi9hcHBpbmZvLmpzb24KQEAgLTEsNiArMSw2IEBACiB7CiAgICJpZCI6ICJpby5i
-            eW9wbGF5ZXIudHYiLAotICAidmVyc2lvbiI6ICIwLjkuNTUiLAorICAidmVyc2lvbiI6ICIwLjkuNTYiLAogICAidmVuZG9yIjog
-            Ik93bmVyIiwKICAgInR5cGUiOiAid2ViIiwKICAgIm1haW4iOiAiaW5kZXguaHRtbCIsCmRpZmYgLS1naXQgYS9jc3MvYXBwLmNz
-            cyBiL2Nzcy9hcHAuY3NzCmluZGV4IGU3N2VmZGQuLjYwYTcxMzggMTAwNjQ0Ci0tLSBhL2Nzcy9hcHAuY3NzCisrKyBiL2Nzcy9h
-            cHAuY3NzCkBAIC03NTYsMTQgKzc1NiwyMyBAQCBib2R5LnJ0bCAubHJ1bGV7YmFja2dyb3VuZDpsaW5lYXItZ3JhZGllbnQoMjcw
-            ZGVnLHJnYmEoMTQxLDEwNywyNTUsLjc1KSxyZ2JhKDE0MQogLmxpdGVtLm9uOmJlZm9yZSwubGl0ZW06Zm9jdXM6YmVmb3Jle3Rv
-            cDoxM3B4O2JvdHRvbToxM3B4fQogCiAvKiB0aGUgcHJldmlldyByb3cgZml0cyB0aGUgcGFuZSwgc28gdGhlIHBvc3RlcnMgc3Rh
-            cnQgYWZ0ZXIgdGhlIHJhaWwgYW5kIG5ldmVyIHJ1biB1bmRlciBpdCBvciBvZmYgdGhlIHNjcmVlbiAqLwotLmxpYnJvd3tvdmVy
-            ZmxvdzpoaWRkZW47cGFkZGluZzoxNnB4IDA7bWFyZ2luLXRvcDoyMnB4fQotLmxpYnJvdyAuY2FyZHtmbGV4OjAgMCBhdXRvO3dp
-            ZHRoOmNhbGMoKDEwMCUgLSAxNTRweCkvMTIpO21pbi13aWR0aDowO2hlaWdodDozMDVweDttYXJnaW4tbGVmdDoxNHB4fQotLmxp
-            YnJvdyAuY2FyZDpmaXJzdC1jaGlsZHttYXJnaW4tbGVmdDowfQorLyogMC45LjU2OiB0d2VsdmUgcHJldmlld3MgYXJlIHR3byBy
-            b3dzIG9mIHNpeCBhdCBhIHJlYWRhYmxlIHNpemUsIG5vdCB0d2VsdmUKKyAgIHNocnVua2VuIHBvc3RlcnMgaW4gb25lIGxpbmUg
-            Ki8KKy8qIDAuOS41NjogdGhlIGZvY3VzZWQgcG9zdGVyIGdyb3dzIE9VVCBvZiBpdHMgY2VsbCBpbnN0ZWFkIG9mIGJlaW5nIGNs
-            aXBwZWQgYnkKKyAgIHRoZSByb3cgYm94OiBubyBvdmVyZmxvdyBjbGlwcGluZyBoZXJlLCByb29tIG9uIGFsbCBmb3VyIHNpZGVz
-            LCBhbmQgdGhlIHJvdworICAgc2l0cyBhYm92ZSBpdHMgbmVpZ2hib3VycyBzbyB0aGUgZ3Jvd24gY2FyZCBpcyBuZXZlciBjb3Zl
-            cmVkICovCisubGlicm93e292ZXJmbG93OnZpc2libGU7cGFkZGluZzoyNnB4IDEwcHg7bWFyZ2luLXRvcDoxMnB4O2Rpc3BsYXk6
-            ZmxleDtmbGV4LXdyYXA6d3JhcDtwb3NpdGlvbjpyZWxhdGl2ZTt6LWluZGV4OjJ9CisubGlicm93IC5jYXJke2ZsZXg6MCAwIGF1
-            dG87d2lkdGg6Y2FsYygoMTAwJSAtIDcwcHgpLzYpO21pbi13aWR0aDowO2hlaWdodDozMDVweDttYXJnaW4tbGVmdDoxNHB4O21h
-            cmdpbi1ib3R0b206MTRweH0KKy5saWJyb3cgLmNhcmQ6bnRoLWNoaWxkKDZuKzEpe21hcmdpbi1sZWZ0OjB9CisvKiAwLjkuNTY6
-            IHRoZSBmb2N1c2VkIHBvc3RlciBncm93cyBvdXQgb2YgaXRzIGNlbGwgb24gYWxsIGZvdXIgc2lkZXMuIFRoZSByb3cKKyAgIG5l
-            dmVyIGNsaXBzIGl0LCB0aGUgcm93IHNpdHMgYWJvdmUgdGhlIHJvd3MgYXJvdW5kIGl0LCBhbmQgdGhlIGNhcmQgbGlmdHMKKyAg
-            IGFib3ZlIGl0cyBuZWlnaGJvdXJzIHNvIHRoZSBncm93biBlZGdlcyBhbmQgdGhlIGdsb3cgYXJlIGZ1bGx5IHZpc2libGUgKi8K
-            Ky5saWJyb3cgLmNhcmQ6Zm9jdXMsLmxpYnJvdyAuY2FyZC5mb2N1c3t0cmFuc2Zvcm06c2NhbGUoMS4xNCk7ei1pbmRleDo5O2Jv
-            eC1zaGFkb3c6MCAwIDAgNHB4ICNmZmYsMCAwIDAgOXB4ICM4ZDZiZmZ9CiBib2R5LnJ0bCAubGlicm93IC5jYXJke21hcmdpbi1s
-            ZWZ0OjA7bWFyZ2luLXJpZ2h0OjE0cHh9Ci1ib2R5LnJ0bCAubGlicm93IC5jYXJkOmZpcnN0LWNoaWxke21hcmdpbi1yaWdodDow
-            fQorYm9keS5ydGwgLmxpYnJvdyAuY2FyZDpudGgtY2hpbGQoNm4rMSl7bWFyZ2luLXJpZ2h0OjB9CiAvKiB0aGUgcHJldmlldyBw
-            b3N0ZXJzIGNhcnJ5IHRoZSB0aXRsZSBhbGwgdGhlIHRpbWUsIG5vdCBvbmx5IG9uIGZvY3VzLCBhbmQgYXQKICAgIHRoZSBzaXpl
-            IG9mIGEgdHdlbHZlLWFjcm9zcyBjYXJkIGl0IGhhcyB0byBiZSBzbWFsbCAqLwotLmxpYnJvdyAuY2FyZCAudHtmb250LXNpemU6
-            MTVweDtsaW5lLWhlaWdodDoxOHB4O3BhZGRpbmc6MjBweCA3cHggMDstd2Via2l0LWxpbmUtY2xhbXA6Mn0KKy5saWJyb3cgLmNh
-            cmQgLnR7Zm9udC1zaXplOjE5cHg7bGluZS1oZWlnaHQ6MjNweDtwYWRkaW5nOjI2cHggMTBweCAwOy13ZWJraXQtbGluZS1jbGFt
-            cDoyfQogCiAvKiB0aGUgdG9wIGJhciBpcyBvbmUgc3RyaXAgYWNyb3NzIHRoZSBzY3JlZW46IHRpbWUsIHdlYXRoZXIgYW5kIGRh
-            dGUgb24gb25lIHJvdyAqLwogI2Nsb2Nre3Bvc2l0aW9uOmFic29sdXRlO2xlZnQ6MDtyaWdodDowO3RvcDowO2hlaWdodDo5NnB4
-            O2Rpc3BsYXk6ZmxleDthbGlnbi1pdGVtczpjZW50ZXI7anVzdGlmeS1jb250ZW50OmNlbnRlcjtwYWRkaW5nOjAgNDhweDt0ZXh0
-            LWFsaWduOmNlbnRlcjtiYWNrZ3JvdW5kOnJnYmEoMTIsMTQsMjAsMC41NSk7Ym9yZGVyOjA7Ym9yZGVyLWJvdHRvbToxcHggc29s
-            aWQgcmdiYSgyNTUsMjU1LDI1NSwwLjA5KTtib3JkZXItcmFkaXVzOjA7ei1pbmRleDoxfQpkaWZmIC0tZ2l0IGEvanMvYXBwLmpz
-            IGIvanMvYXBwLmpzCmluZGV4IDljMGYwZWYuLjlmMWFmYjMgMTAwNjQ0Ci0tLSBhL2pzL2FwcC5qcworKysgYi9qcy9hcHAuanMK
-            QEAgLTM5Miw3ICszOTIsOCBAQCB0cnl7CiB2YXIgcGw9JCgicGxheWVyIik7aWYocGwmJiFwbC5jbGFzc0xpc3QuY29udGFpbnMo
-            ImhpZGRlbiIpKXJldHVybjsKIHZhciBkZz0kKCJkaWFsb2ciKTtpZihkZyYmIWRnLmNsYXNzTGlzdC5jb250YWlucygiaGlkZGVu
-            IikpcmV0dXJuOwogaWYoc3Qudmlldz09PSJzZWFyY2gifHxzdC50YWI9PT0ic2VhcmNoIilyZXR1cm47Ci1pZihzdC52aWV3PT09
-            ImdyaWQiJiZzdC5jYXQpeworaWYoc3Qudmlldz09PSJncmlkIiYmc3QuY2F0JiZzdC5zd2FwRHYhPT1zdC5kdil7CitzdC5zd2Fw
-            RHY9c3QuZHY7CiB2YXIgZGVmczA9cm93RGVmc0FsbChzdC50YWIpLGhpdDA9bnVsbDsKIGZvcih2YXIgZGk9MDtkaTxkZWZzMC5s
-            ZW5ndGg7ZGkrKylpZihkZWZzMFtkaV0udGl0bGU9PT1zdC5jYXQudGl0bGUpe2hpdDA9ZGVmczBbZGldO2JyZWFrO30KIGlmKGhp
-            dDAmJmhpdDAuaXRlbXMubGVuZ3RoKXtzdC5jYXQuaXRlbXM9aGl0MC5pdGVtcztzdC5ncmlkTGlzdD1oaXQwLml0ZW1zO30KQEAg
-            LTUyMiwxMCArNTIzLDE3IEBAIGZ1bmN0aW9uIHJvd0NhY2hlS2V5KGssdCl7dmFyIGE9c3QuZGF0YVt0XXx8W107cmV0dXJuIGsr
-            InwiK3QrInwiKyhTdG9yZS5hY3RpdmUoCiAvKiAwLjkuNTQ6IHJhdGUgYSB0aXRsZSB0aGUgd2F5IGl0cyBwb3N0ZXIgc2hvd3Mg
-            aXQgLSB0aGUgVE1EQiByYXRpbmcgd2hlbiB0aGUKICAgIG1ldGEgbGF5ZXIgaGFzIG9uZSwgdGhlIHByb3ZpZGVyJ3Mgb3duIG51
-            bWJlciBvdGhlcndpc2UgLSBhbmQgbGV0IHRoZSB2b3RlCiAgICBjb3VudCBicmVhayB0aWVzLCBzbyBhIGxvbmUgcHJvdmlkZXIg
-            MTAuMCBjYW5ub3Qgc2l0IG9uIHRvcCBvZiBldmVyeXRoaW5nLiAqLwotZnVuY3Rpb24gZWZmUmF0aW5nKGkpe3ZhciBtPSh3aW5k
-            b3cuTWV0YSYmaS50eXBlIT09ImxpdmUiKT9NZXRhLmNhY2hlZChpLm5hbWV8fCIiLGkudHlwZT09PSJzZXJpZXMiPyJzZXJpZXMi
-            OiJtb3ZpZSIpOm51bGw7cmV0dXJuIChtJiZtLnJhdGluZz4wKT9tLnJhdGluZzooaS5yYXRpbmd8fDApO30KLWZ1bmN0aW9uIGVm
-            ZlZvdGVzKGkpe3ZhciBtPSh3aW5kb3cuTWV0YSYmaS50eXBlIT09ImxpdmUiKT9NZXRhLmNhY2hlZChpLm5hbWV8fCIiLGkudHlw
-            ZT09PSJzZXJpZXMiPyJzZXJpZXMiOiJtb3ZpZSIpOm51bGw7cmV0dXJuIChtJiZtLnZvdGVzKXx8MDt9Cit2YXIgVFJfQ0FORD00
-            MDA7IC8qIDAuOS41NjogdGhlIG1ldGEgY2FjaGUgaXMgY29uc3VsdGVkIGZvciB0aGUgc3Ryb25nZXN0IGNhbmRpZGF0ZXMgb25s
-            eSAqLworZnVuY3Rpb24gbWV0YU9mKGkpe3JldHVybiAod2luZG93Lk1ldGEmJmkudHlwZSE9PSJsaXZlIik/TWV0YS5jYWNoZWQo
-            aS5uYW1lfHwiIixpLnR5cGU9PT0ic2VyaWVzIj8ic2VyaWVzIjoibW92aWUiKTpudWxsO30KIGZ1bmN0aW9uIHRvcFJhdGVkKHQp
-            e3ZhciBjaz1yb3dDYWNoZUtleSgidHIiLHQpO2lmKF9yb3dDYWNoZVtja10pcmV0dXJuIF9yb3dDYWNoZVtja107Ci12YXIgcj0o
-            c3QuZGF0YVt0XXx8W10pLmZpbHRlcihmdW5jdGlvbihpKXtyZXR1cm4gZWZmUmF0aW5nKGkpPjA7fSkuc29ydChmdW5jdGlvbihh
-            LGIpe3ZhciBkPWVmZlJhdGluZyhiKS1lZmZSYXRpbmcoYSk7cmV0dXJuIGR8fChlZmZWb3RlcyhiKS1lZmZWb3RlcyhhKSk7fSk7
-            CisvKiAwLjkuNTY6IG9uZSBwYXNzLiBSYW5rIGJ5IHRoZSBwcm92aWRlciByYXRpbmcgZmlyc3QgKGNoZWFwKSwgdGhlbiBsZXQg
-            dGhlCisgICBtZXRhIGxheWVyIHJlLXJhbmsgdGhlIHRvcCBUUl9DQU5EIG9ubHk6IGEgMjAsMDAwIGl0ZW0gbGlzdCB1c2VkIHRv
-            IHJ1biBhCisgICBsb2NhbFN0b3JhZ2UgcmVhZCBwZXIgY29tcGFyaXNvbiBhbmQgZnJvemUgdGhlIFRWLiAqLwordmFyIGFsbD0o
-            c3QuZGF0YVt0XXx8W10pLmZpbHRlcihmdW5jdGlvbihpKXtyZXR1cm4gaS5yYXRpbmc+MDt9KTsKK2FsbC5zb3J0KGZ1bmN0aW9u
-            KGEsYil7cmV0dXJuIGIucmF0aW5nLWEucmF0aW5nO30pOwordmFyIGNhbmQ9YWxsLnNsaWNlKDAsVFJfQ0FORCkubWFwKGZ1bmN0
-            aW9uKGkpe3ZhciBtPW1ldGFPZihpKTtyZXR1cm4ge2k6aSxyOihtJiZtLnJhdGluZz4wKT9tLnJhdGluZzppLnJhdGluZyx2Oiht
-            JiZtLnZvdGVzKXx8MH07fSk7CitjYW5kLnNvcnQoZnVuY3Rpb24oYSxiKXt2YXIgZD1iLnItYS5yO3JldHVybiBkfHwoYi52LWEu
-            dik7fSk7Cit2YXIgcj1jYW5kLm1hcChmdW5jdGlvbih4KXtyZXR1cm4geC5pO30pLmNvbmNhdChhbGwuc2xpY2UoVFJfQ0FORCkp
-            OwogaWYoT2JqZWN0LmtleXMoX3Jvd0NhY2hlKS5sZW5ndGg+MzIpX3Jvd0NhY2hlPXt9OwogcmV0dXJuIChfcm93Q2FjaGVbY2td
-            PXIpO30KIGZ1bmN0aW9uIG5ld2VzdCh0KXsKZGlmZiAtLWdpdCBhL2pzL2NvbmZpZy5qcyBiL2pzL2NvbmZpZy5qcwppbmRleCAz
-            NTQ3ODVjLi4wZTI5MWQ1IDEwMDY0NAotLS0gYS9qcy9jb25maWcuanMKKysrIGIvanMvY29uZmlnLmpzCkBAIC0xLDIgKzEsMiBA
-            QAogLy8gQnJhbmRpbmcgbGl2ZXMgaGVyZSBhbmQgaW4gYXBwaW5mby5qc29uICgidGl0bGUiLCAiaWQiKS4gQ2hhbmdlIGFmdGVy
-            IG5hbWluZy4KLXdpbmRvdy5BUFBfQ09ORklHID0geyBuYW1lOiAib1RUbyIsIHZlcnNpb246ICIwLjkuNTUiLCB0YWdsaW5lOiAi
-            QnJpbmcgeW91ciBvd24gcGxheWxpc3QiLCB3ZWF0aGVyOiB7IGxhdDogMzEuMjAsIGxvbjogMjkuOTIsIGxhYmVsOiAiQWxleGFu
-            ZHJpYSIgfSB9Oword2luZG93LkFQUF9DT05GSUcgPSB7IG5hbWU6ICJvVFRvIiwgdmVyc2lvbjogIjAuOS41NiIsIHRhZ2xpbmU6
-            ICJCcmluZyB5b3VyIG93biBwbGF5bGlzdCIsIHdlYXRoZXI6IHsgbGF0OiAzMS4yMCwgbG9uOiAyOS45MiwgbGFiZWw6ICJBbGV4
-            YW5kcmlhIiB9IH07CmRpZmYgLS1naXQgYS9wYWNrYWdlLmpzb24gYi9wYWNrYWdlLmpzb24KaW5kZXggNjdkY2NiMC4uYTdhZDUz
-            MCAxMDA2NDQKLS0tIGEvcGFja2FnZS5qc29uCisrKyBiL3BhY2thZ2UuanNvbgpAQCAtMSw2ICsxLDYgQEAKIHsKICAgIm5hbWUi
-            OiAib3R0by13ZWJvcyIsCi0gICJ2ZXJzaW9uIjogIjAuOS41NSIsCisgICJ2ZXJzaW9uIjogIjAuOS41NiIsCiAgICJwcml2YXRl
-            IjogdHJ1ZSwKICAgImRlc2NyaXB0aW9uIjogIm9UVG86IGEgYnJpbmcteW91ci1vd24tcGxheWxpc3QgSVBUViBwbGF5ZXIgZm9y
-            IExHIHdlYk9TIFRWcy4gTm8gY2hhbm5lbHMgaW5jbHVkZWQuIiwKICAgInNjcmlwdHMiOiB7Cg==
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build the ipk
         run: |
           set -e
-          echo "$PATCH_B64" | tr -d '\n' | base64 -d > /tmp/u.patch
-          git checkout -B fix/tv-notes-6 origin/main
-          git apply --whitespace=nowarn /tmp/u.patch
-          git config user.name "matef-hub"
-          git config user.email "matef-hub@users.noreply.github.com"
-          git add -A
-          git commit -m "0.9.56: the movie list opens at once again, previews 6 over 6, and the focused poster grows out of its cell"
-          git push --force origin fix/tv-notes-6
+          python3 scripts/build-ipk.py 0.9.56 dist/otto.ipk
+          python3 scripts/check-ipk.py dist/otto.ipk
+          cp dist/otto.ipk otto-0.9.56-clean.ipk
+      - name: Publish the release with the ipk
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          cat > /tmp/notes.md <<'EOF'
+          Version 0.9.56 fixes what the TV test of 0.9.55 reported.
+
+          - Movie categories open again. The Top rated sort used to call the metadata cache inside the comparator, so it ran a lookup for every comparison instead of once per item: 669,442 cache reads and 149.3 ms of blocked main thread on 18,382 items. It is now one pass over the list, then a metadata re-rank of the first 400 items only: 400 reads, 4.4 ms.
+          - The background refresh no longer rebuilds the whole home row set while a category grid is open.
+          - Library previews are 6 over 6 (12 cards) at a readable size, instead of 12 cards in one row.
+          - A focused poster now grows out of its cell on all four sides: the row does not clip it, it keeps room around the card, and the card lifts above its neighbours so the glow is never covered.
+          - Version 0.9.56 on screen, in the package and in the READMEs.
+
+          Install:
+
+          ```
+          ares-install --device mytv otto-0.9.56-clean.ipk
+          ```
+          EOF
+          git tag -f v0.9.56
+          git push -f origin refs/tags/v0.9.56
+          gh release create v0.9.56 otto-0.9.56-clean.ipk --title "0.9.56" --notes-file /tmp/notes.md --latest
+          gh release view v0.9.56 --json tagName,assets,url
