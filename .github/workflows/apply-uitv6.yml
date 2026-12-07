@@ -1,93 +1,39 @@
-name: push-0961
+name: rel-0961
 on:
   push:
     branches: [ tmp/uitv6 ]
 permissions:
   contents: write
 jobs:
-  push:
+  rel:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Apply 0.9.61 and push the branch
+      - name: Build, tag and publish 0.9.61
         env:
-          PATCH_GZ_B64: |
-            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
-            9ers2enm6QshNhnl/gnJikGOqR4AAA==
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
-          echo "$PATCH_GZ_B64" | base64 -d | gunzip > /tmp/p.diff
-          git config user.name "oTTo release bot"
-          git config user.email "release@users.noreply.github.com"
-          git checkout -B fix/tv-notes-11 origin/main
-          git apply --whitespace=nowarn /tmp/p.diff
+          cat > /tmp/notes.md <<'NOTES_EOF'
+          ## 0.9.61
+
+          - Back in the player works the same for a movie as it does for a series episode: one press returns to the page of the movie that was playing, not to the section behind it.
+          - If autoplay moves on to the next title in the row, Back lands on the page of the movie that is playing.
+          - A second Back closes that page and goes back to the section, and live channels still stop on the first press.
+          NOTES_EOF
           npm ci --no-audit --no-fund
           npm test
           node scripts/check-es5.js js/app.js js/logos.js
-          python3 scripts/build-ipk.py 0.9.61 dist/otto.ipk
-          python3 scripts/check-ipk.py dist/otto.ipk
-          rm -rf dist
-          git add -A
-          git commit -m "0.9.61: Back in the movie player returns to the movie page"
-          git push origin fix/tv-notes-11
+          python3 scripts/build-ipk.py 0.9.61 otto-0.9.61-clean.ipk
+          python3 scripts/check-ipk.py otto-0.9.61-clean.ipk
+          ls -l otto-0.9.61-clean.ipk
+          sha256sum otto-0.9.61-clean.ipk
+          git tag -f v0.9.61 origin/main
+          git push origin refs/tags/v0.9.61
+          gh release create v0.9.61 otto-0.9.61-clean.ipk --title "0.9.61" --notes-file /tmp/notes.md
