@@ -364,7 +364,15 @@ body.rtl #dialog.compact .switch .btn{margin:0 0 10px 10px}
 
 .lcw{position:relative;height:1036px}
 .lcA{position:absolute;left:40px;top:112px;width:420px;height:880px;overflow:hidden}
-.lcB{position:absolute;left:490px;top:192px;width:700px;height:800px;overflow:hidden}
+.lcB{position:absolute;left:490px;top:192px;width:800px;height:800px;overflow:hidden}
+.lcC{position:absolute;left:1330px;top:192px;width:534px;height:760px;border-radius:18px;background:rgba(10,17,27,0.72);box-shadow:inset 0 0 0 1px rgba(255,255,255,0.07);padding:22px;overflow:hidden}
+.pcart{height:210px;border-radius:14px;background:#0d1521;display:flex;align-items:center;justify-content:center;color:#dfe4f0;font-size:64px;font-weight:700;overflow:hidden}
+.pcart img{max-width:78%;max-height:78%;object-fit:contain;display:block}
+.pcnm{font-size:30px;font-weight:700;line-height:36px;margin-top:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pccat{font-size:20px;color:#9fb0c6;margin-top:8px}
+.pcsep{height:1px;background:rgba(255,255,255,0.10);margin:18px 0}
+.pclbl{font-size:14px;letter-spacing:0.6px;color:#66748a;text-transform:uppercase}
+.pcdesc{font-size:17px;color:#5d6b80;line-height:24px;margin-top:10px}
 .lcP{position:absolute;right:56px;bottom:60px;width:580px;padding:0;text-shadow:0 2px 10px rgba(0,0,0,0.9)}
 .lcs{display:block;width:100%;text-align:left;font-size:24px;margin-bottom:10px}
 .lcat{display:block;width:100%;height:64px;margin:0 0 6px 0;padding:0 20px;border:0;border-radius:12px;background:#12151e;color:#cfd3e6;text-align:left;font-size:26px;white-space:nowrap;overflow:hidden}
@@ -374,11 +382,11 @@ body.rtl #dialog.compact .switch .btn{margin:0 0 10px 10px}
 .lcc{display:inline-block;width:70px;text-align:right;font-size:20px;color:#8a90a6;vertical-align:middle}
 .lcat:focus .lcc{color:#444}
 .lctitle{font-size:26px;color:#cfd3e6;height:56px;line-height:56px;padding-left:8px}
-.lclist{position:relative;height:736px;overflow:hidden}
-.lrow2{display:block;position:relative;width:100%;height:96px;margin:0 0 6px 0;padding:0;border:0;border-radius:12px;background:#12151e;color:#fff;text-align:left}
+.lclist{position:relative;height:744px;overflow:hidden}
+.lrow2{display:block;position:relative;width:100%;height:106px;margin:0 0 8px 0;padding:0;border:0;border-radius:12px;background:#12151e;color:#fff;text-align:left}
 .lrow2.on2{background:#1d2433}
-.lnum{position:absolute;left:0;top:0;width:46px;height:96px;line-height:96px;text-align:center;color:#8a90a6;font-size:22px}
-.lbars{position:absolute;right:16px;top:34px;display:none;align-items:flex-end;height:28px}
+.lnum{display:none}
+.lbars{position:absolute;right:70px;top:40px;display:none;align-items:flex-end;height:28px}
 .lrow2.on2 .lbars{display:flex}
 .lbars i{display:block;width:6px;background:#8d6bff;margin-left:4px;animation:lbar 0.9s infinite ease-in-out}
 .lbars i:nth-child(1){height:12px}
@@ -387,11 +395,11 @@ body.rtl #dialog.compact .switch .btn{margin:0 0 10px 10px}
 @keyframes lbar{0%,100%{transform:scaleY(0.4)}50%{transform:scaleY(1)}}
 body.pf-nomotion .lbars i{animation:none}
 .lrow2:focus{outline:none;box-shadow:0 0 0 4px #8d6bff;background:#242a3b}
-.lg2{position:absolute;left:52px;top:12px;width:72px;height:72px;border-radius:14px;background:#f2f4fa;color:#3a4160;font-size:26px;font-weight:700;line-height:72px;text-align:center;overflow:hidden}
-.lg2 img{width:72px;height:72px;object-fit:contain}
-.lt2{position:absolute;left:142px;right:70px;top:16px}
-.ln2{font-size:26px;line-height:32px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lc2{font-size:19px;line-height:24px;color:#8a90a6;white-space:nowrap;overflow:hidden}
+.lg2{position:absolute;left:11px;top:11px;width:150px;height:84px;border-radius:10px;background:#1b2130;color:#dfe4f0;font-size:34px;font-weight:700;line-height:84px;text-align:center;overflow:hidden}
+.lg2 img{width:100%;height:100%;object-fit:contain;display:block}
+.lt2{position:absolute;left:176px;right:14px;top:12px}
+.ln2{font-size:23px;line-height:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lc2{font-size:14px;line-height:18px;color:#8a90a6;white-space:nowrap;overflow:hidden}
 .lh2{position:absolute;right:18px;top:24px;color:#ff5c8a;font-size:26px}
 .lrow2.lmore{height:70px;line-height:70px;text-align:center;font-size:24px}
 
@@ -415,9 +423,18 @@ body.pf-nomotion .lbars i{animation:none}
 .pf-light .hero .bg{transform:none}
 
 .lclist{font-size:0}
-.lrow2{display:inline-block;width:600px;vertical-align:top;font-size:20px}
-.lrow2.lmore{width:690px}
-.lfav{display:inline-block;vertical-align:top;width:80px;height:96px;margin:0 0 6px 10px;padding:0;border:0;border-radius:12px;background:#12151e;color:#9aa0b4;font-size:40px;line-height:96px;text-align:center}
+.cflag{width:34px;height:23px;border-radius:4px;margin-right:12px;vertical-align:middle;object-fit:cover;box-shadow:0 0 0 1px rgba(255,255,255,0.18)}
+.cflag.nflag{object-fit:contain;box-shadow:none;height:19px}
+.lcat .cflag+.lcn{width:246px}
+.lbd{margin-top:7px}
+.lbd span{display:inline-block;font-size:12px;font-weight:700;color:#cfd6e6;background:#222b3c;border-radius:5px;padding:2px 8px;margin-right:6px}
+.lchint{position:absolute;left:56px;right:56px;top:1016px;display:flex;align-items:center;font-size:22px;color:#868ca1;white-space:nowrap}
+.lchint .lch{margin-right:34px}
+.lchint b{color:#fff;background:#232838;border-radius:7px;padding:3px 11px;font-size:19px;margin-right:10px}
+.lcpos{margin-left:auto;color:#868ca1;font-size:22px}
+.lrow2{display:inline-block;width:734px;vertical-align:top;font-size:20px}
+.lrow2.lmore{width:800px;height:90px;line-height:90px}
+.lfav{display:inline-block;vertical-align:top;width:56px;height:106px;margin:0 0 8px 10px;padding:0;border:0;border-radius:12px;background:#12151e;color:#9aa0b4;font-size:26px;line-height:106px;text-align:center}
 .lfav.on{color:#ff5c8a}
 .lfav:focus{outline:none;box-shadow:0 0 0 4px #8d6bff;background:#242a3b;color:#fff}
 .lfav.on:focus{color:#ff5c8a}
@@ -677,10 +694,28 @@ body.rtl .aphead>*+*{margin-left:0;margin-right:30px}
 .rmline{height:76px;white-space:nowrap;display:flex;align-items:center}
 .rmline .rmtg{width:76px;padding:14px 0;text-align:center;margin-right:14px;color:#aab2c8}
 .rmline .rmtg.on{color:#8d6bff}
+/* 0.9.57: a hidden list reads at a glance from the sofa: the X is light, the tick stays purple */
+.rmline .rmtg:not(.on){color:#ffffff}
 .rmline .rmnm{flex:1 1 auto;min-width:0;width:auto;text-align:left;overflow:hidden;text-overflow:ellipsis;unicode-bidi:isolate}
 .rmline .rmcnt{flex:0 0 auto;margin-left:20px;font-size:22px;font-weight:600;color:#8d6bff;unicode-bidi:isolate}
 body.rtl .rmline .rmcnt{margin-left:0;margin-right:20px}
 .rmline.mv .rmnm{background:#5b3fd0;color:#fff;box-shadow:0 0 0 3px #fff}
+/* 0.9.57: Manage lists as a card grid: 6 across, 4 rows a page, one calm colour
+   per list, the name and the count on the card, tick for shown, X for hidden */
+.mggrid{display:flex;flex-wrap:wrap;width:1600px;margin-top:24px}
+.mgcard{position:relative;width:246px;height:144px;margin:0 24px 24px 0;border-radius:16px;padding:18px 18px 14px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;text-align:left;border:0;box-shadow:0 8px 18px rgba(0,0,0,.35);transition:transform .16s ease-out}
+.mgcard:nth-child(6n){margin-right:0}
+.mgcard .mgnm{font-size:24px;font-weight:700;line-height:28px;max-height:56px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;unicode-bidi:isolate}
+.mgcard .mgct{font-size:22px;font-weight:700;color:#e7eaf5;letter-spacing:.3px;unicode-bidi:isolate}
+.mgcard .mgbd{position:absolute;top:10px;right:14px;font-size:22px;font-weight:800;color:#fff;opacity:.92}
+.mgcard.hid::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:16px;background:rgba(4,10,18,.58)}
+.mgcard.hid .mgnm,.mgcard.hid .mgct{position:relative;z-index:1;color:#aab2c8}
+.mgcard.hid .mgbd{z-index:2}
+.mgcard.hid .mgbd{top:8px;right:10px;width:32px;height:32px;line-height:32px;text-align:center;background:rgba(0,0,0,.45);border-radius:50%}
+.mgcard.mv{box-shadow:0 0 0 4px #8d6bff,0 16px 30px rgba(0,0,0,.55);transform:translateY(-8px) scale(1.04);z-index:6}
+.mgcard:focus{outline:none;box-shadow:0 0 0 4px #fff,0 0 0 9px #8d6bff,0 16px 30px rgba(0,0,0,.55);transform:scale(1.06);z-index:5}
+.mgpg{font-size:22px;color:#8ea3b6;margin-left:auto;align-self:center}
+
 .rmbar{margin-top:18px}
 body.rtl .rmline .rmtg{margin-right:0;margin-left:14px}body.rtl .rmline .rmnm{text-align:right}
 
@@ -718,7 +753,7 @@ body.rtl .homecards>*+*{margin-left:0;margin-right:26px}
 .hcard .hs{font-size:24px;color:#94a9bb;margin-top:10px;line-height:34px;overflow:hidden;white-space:nowrap}
 .hcard:focus,.hcard.focus{outline:none;border:2px solid #8d6bff;background:linear-gradient(166deg,rgba(141,107,255,.22),rgba(255,255,255,.05));box-shadow:0 0 0 1px rgba(141,107,255,.35),0 30px 70px rgba(0,0,0,.45);transform:scale(1.02);z-index:3}
 .hcard:focus .hi{background:rgba(141,107,255,.22);color:#eafffb}
-.lib{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;padding:172px 72px 104px}
+.lib{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;padding:172px 72px 72px}
 .librail{width:420px;flex:0 0 auto;display:flex;flex-direction:column;min-height:0;margin-right:60px}
 body.rtl .librail{margin-right:0;margin-left:60px}
 .libscroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:0 2px}
@@ -733,7 +768,7 @@ body.rtl .librail{margin-right:0;margin-left:60px}
 .litem:focus{outline:none;color:#fff;background:rgba(255,255,255,.10)}
 .litem.edit{color:#8ea3b6;font-size:26px;margin-top:auto;flex:0 0 auto}
 .lrule{height:2px;width:74px;margin:16px 18px;border-radius:2px;background:linear-gradient(90deg,rgba(141,107,255,.75),rgba(141,107,255,0));flex:0 0 auto}
-.libpane{flex:1;min-width:0}
+.libpane{flex:1;min-width:0;display:flex;flex-direction:column}
 .libpane .lhead{display:flex;align-items:baseline}
 .libpane h2{font-size:40px;font-weight:700}
 .libpane .lmeta{font-size:23px;color:#8ea3b6;margin-left:18px}
@@ -761,8 +796,10 @@ body.rtl .lrule{background:linear-gradient(270deg,rgba(141,107,255,.75),rgba(141
 /* 0.9.56: the focused poster grows OUT of its cell instead of being clipped by
    the row box: no overflow clipping here, room on all four sides, and the row
    sits above its neighbours so the grown card is never covered */
-.librow{overflow:visible;padding:26px 10px;margin-top:12px;display:flex;flex-wrap:wrap;position:relative;z-index:2}
-.librow .card{flex:0 0 auto;width:calc((100% - 70px)/6);min-width:0;height:305px;margin-left:14px;margin-bottom:14px}
+/* 0.9.57: the two preview rows share the pane height instead of hugging the top:
+   the block is centred in the space it has and the gap between the rows grows */
+.librow{overflow:visible;padding:26px 10px;margin-top:12px;display:flex;flex-wrap:wrap;position:relative;z-index:2;flex:1 1 auto;align-content:center}
+.librow .card{flex:0 0 auto;width:calc((100% - 70px)/6);min-width:0;height:292px;margin-left:14px;margin-bottom:60px}
 .librow .card:nth-child(6n+1){margin-left:0}
 /* 0.9.56: the focused poster grows out of its cell on all four sides. The row
    never clips it, the row sits above the rows around it, and the card lifts

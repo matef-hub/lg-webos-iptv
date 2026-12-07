@@ -603,51 +603,81 @@ var all=rowDefsAll(tab),cnt={},p=rowPref(tab),hid=(p.h||[]).slice(),o=p.o||[];
 all.forEach(function(d){cnt[d.title]=d.items.length;});
 var titles=all.map(function(d){return d.title;});
 titles=titles.map(function(t,i){return {t:t,i:i};}).sort(function(a,b){var x=o.indexOf(a.t),y=o.indexOf(b.t);x=x<0?1e6:x;y=y<0?1e6:y;return (x-y)||(a.i-b.i);}).map(function(x){return x.t;});
-var moving=-1,snap=null,box,hint;
+/* 0.9.57: the lists are a card grid, 6 across and 4 rows a page. Every card has
+its own calm colour, the name and the count, a tick when it is shown and an X
+when it is hidden. OK toggles, the Order button starts move mode, arrows walk the
+grid, and a page turns when the focus leaves the grid at its left or right edge. */
+var PER=24,COLS=6,moving=-1,snap=null,page=0,box,hint,pg,ordBtn;
 var save=function(){Store.setPref(rowPrefKey(tab),{h:hid.slice(),o:titles.slice()});};
-var draw=function(fi,fk){
-box.textContent="";var lines=[];
-titles.forEach(function(t,i){
-var ln=el("div","rmline"+(moving===i?" mv":""));
-var tg=el("button","btn f sm rmtg"+(hid.indexOf(t)<0?" on":""),hid.indexOf(t)<0?"\u2713":"\u2715");
-tg.onclick=function(){var k=hid.indexOf(t);if(k<0)hid.push(t);else hid.splice(k,1);save();draw(i,"t");};
-var nm=el("button","btn f rmnm",(moving===i?"\u25BE  ":"")+I18N.t(t));
-var cnum=el("span","rmcnt",fmtNum(cnt[t]));
-nm.onclick=function(){if(moving===i){moving=-1;snap=null;save();draw(i,"n");}else{moving=i;snap=titles.slice();draw(i,"n");}};
-ln.appendChild(tg);ln.appendChild(nm);ln.appendChild(cnum);box.appendChild(ln);lines.push([tg,nm]);
-});
-var f=lines[fi]&&lines[fi][fk==="t"?0:1];
-if(f){f.focus({preventScroll:true});var l2=f.parentNode,top=l2.offsetTop,h=l2.offsetHeight;if(top<box.scrollTop)box.scrollTop=top;else if(top+h>box.scrollTop+box.clientHeight)box.scrollTop=top+h-box.clientHeight;}
-hint.textContent=I18N.t(moving>=0?"Move mode: Up/Down to move, OK to confirm, Back to cancel":"OK on a list name to move it. OK on the tick to show or hide it.");
+var pages=function(){return Math.max(1,Math.ceil(titles.length/PER));};
+var cardAt=function(i){var j=i-page*PER,cs=box.children;return (j>=0&&j<cs.length)?cs[j]:null;};
+var focusAt=function(i){var c=cardAt(i);if(!c)return;try{c.focus({preventScroll:true});}catch(e){c.focus();}};
+var draw=function(fi){
+box.textContent="";
+var start=page*PER,end=Math.min(titles.length,start+PER);
+for(var i=start;i<end;i++){
+var t=titles[i],on=hid.indexOf(t)<0,h=(i*15+212)%360;
+var c=el("button","mgcard f"+(on?"":" hid")+(moving===i?" mv":""));
+c.setAttribute("data-i",String(i));
+c.style.background="linear-gradient(150deg,hsl("+h+",44%,30%),hsl("+((h+22)%360)+",38%,17%))";
+c.appendChild(el("div","mgnm",I18N.t(t)));
+c.appendChild(el("div","mgct",fmtNum(cnt[t])));
+c.appendChild(el("div","mgbd",on?"\u2713":"\u2715"));
+c.onclick=(function(idx){return function(){
+if(moving>=0){if(moving===idx){moving=-1;snap=null;save();}draw(idx);return;}
+var k=hid.indexOf(titles[idx]);if(k<0)hid.push(titles[idx]);else hid.splice(k,1);save();draw(idx);
+};})(i);
+box.appendChild(c);
+}
+pg.textContent=titles.length>PER?(I18N.t("Page")+" "+(page+1)+" / "+pages()):"";
+hint.textContent=I18N.t(moving>=0?"Move mode: arrows move the card, OK drops it, Back cancels":"OK on a card to show or hide it");
+focusAt(fi);
+};
+var kh=function(e){
+var k=e.keyCode,act=document.activeElement,handled=true;
+var di=(act&&act.getAttribute)?act.getAttribute("data-i"):null;
+var i=(di===null||di===undefined||di==="")?-1:parseInt(di,10);
+if(moving>=0){
+if(k===K.UP||k===K.DOWN||k===K.LEFT||k===K.RIGHT){
+var d=(k===K.LEFT)?-1:(k===K.RIGHT)?1:(k===K.UP)?-COLS:COLS;
+var n=i+d,ok=n>=0&&n<titles.length;
+if(ok&&d===-1&&i%COLS===0)ok=false;
+if(ok&&d===1&&i%COLS===COLS-1)ok=false;
+if(ok){var tmp=titles[i];titles[i]=titles[n];titles[n]=tmp;moving=n;
+if(n<page*PER||n>=(page+1)*PER)page=Math.floor(n/PER);
+draw(n);}
+}else if(k===K.ENTER){moving=-1;snap=null;save();draw(i);}
+else if(k===K.BACK||k===K.ESC||k===K.BKSP){if(snap)titles=snap.slice();moving=-1;snap=null;draw(i);}
+else handled=false;
+}else{
+if(i<0)handled=false;
+if(k===K.LEFT){if(i<0){handled=false;}else if(i%COLS===0){if(page>0){page--;draw(Math.min(titles.length-1,(page+1)*PER-1));}}else focusAt(i-1);}
+else if(k===K.RIGHT){if(i<0){handled=false;}else if(i%COLS===COLS-1){if(page<pages()-1){page++;draw(page*PER);}}else focusAt(i+1);}
+else if(k===K.UP){if(i<0){handled=false;}else if(i-COLS>=page*PER)focusAt(i-COLS);else ordBtn.focus();}
+else if(k===K.DOWN){if(i<0){handled=false;}else if(i+COLS<titles.length&&i+COLS<(page+1)*PER)focusAt(i+COLS);else ordBtn.focus();}
+else if(k===K.ENTER){if(i>=0){var q=hid.indexOf(titles[i]);if(q<0)hid.push(titles[i]);else hid.splice(q,1);save();draw(i);}}
+else handled=false;
+}
+if(handled){e.preventDefault();e.stopPropagation();}
 };
 showDialog(function(d){
 d.appendChild(el("h2","",I18N.t("Manage lists")));
 hint=el("div","rmhint","");d.appendChild(hint);
-box=el("div","rmbox");d.appendChild(box);
-/* the list scrolls with the focus: the box is taller than the dialog, so a row
-   below the fold has to come into view when the remote reaches it. */
-var follow=function(e){var t=e.target;if(!t||t===box||!box.contains(t))return;var ln=t.parentNode;if(!ln||!ln.offsetHeight)return;
-var top=ln.offsetTop,h=ln.offsetHeight,sc=box.scrollTop,ch=box.clientHeight;
-if(top<sc)box.scrollTop=top;else if(top+h>sc+ch)box.scrollTop=top+h-ch;};
-box.addEventListener("focusin",follow);
-d._oncloseExtra=function(){box.removeEventListener("focusin",follow);};
+box=el("div","mggrid");d.appendChild(box);
 var bar=el("div","rmbar");
-btn(bar,I18N.t("Show all and reset order"),function(){hid=[];titles=all.map(function(x){return x.title;});moving=-1;Store.setPref(rowPrefKey(tab),{h:[],o:[]});draw(0,"n");});
+ordBtn=btn(bar,I18N.t("Order"),function(){
+if(moving>=0){moving=-1;snap=null;save();draw(0);return;}
+var act=document.activeElement,di=(act&&act.getAttribute)?act.getAttribute("data-i"):null;
+var i=(di===null||di===undefined||di==="")?0:parseInt(di,10);
+snap=titles.slice();moving=(i>=0?i:0);draw(moving);
+});
+btn(bar,I18N.t("Show all and reset order"),function(){hid=[];titles=all.map(function(x){return x.title;});moving=-1;snap=null;page=0;Store.setPref(rowPrefKey(tab),{h:[],o:[]});draw(0);});
 btn(bar,I18N.t("Done"),closeDialog,true);
+pg=el("div","mgpg","");bar.appendChild(pg);
 d.appendChild(bar);
-var kh=function(e){
-if(moving<0)return;
-var k=e.keyCode,done=false,t;
-if(k===K.UP||k===K.LEFT){if(moving>0){t=titles[moving];titles[moving]=titles[moving-1];titles[moving-1]=t;moving--;}done=true;draw(moving,"n");}
-else if(k===K.DOWN||k===K.RIGHT){if(moving<titles.length-1){t=titles[moving];titles[moving]=titles[moving+1];titles[moving+1]=t;moving++;}done=true;draw(moving,"n");}
-else if(k===K.ENTER){var m0=moving;moving=-1;snap=null;save();done=true;draw(m0,"n");}
-else if(k===K.BACK||k===K.ESC||k===K.BKSP){var tt=titles[moving],orig=snap||titles;titles=orig;var m1=Math.max(0,titles.indexOf(tt));moving=-1;snap=null;done=true;draw(m1,"n");}
-if(done){e.preventDefault();e.stopPropagation();}
-};
-/* 0.9.47: the key handler is removed when the dialog closes (it used to pile up on #dialog) */
 d.addEventListener("keydown",kh,true);
-d._onclose=function(){d.removeEventListener("keydown",kh,true);if(d._oncloseExtra)d._oncloseExtra();render();};
-draw(0,"n");
+d._onclose=function(){d.removeEventListener("keydown",kh,true);render();};
+draw(0);
 });
 }
 function resumable(it){var pr=Store.progressOf(it);return it&&it.type!=="live"&&pr&&pr.dur>0&&pr.pos>10&&pr.pos<pr.dur-30;}
@@ -1534,15 +1564,28 @@ w.appendChild(tabs);
 var colA=el("div","lcA"),colB=el("div","lcB"),pv=el("div","lcP");
 /* live preview as the full-screen background; panes overlay a dark gradient */
 var pvV=document.createElement("video");pvV.className="pvv";pvV.setAttribute("playsinline","");
-w.insertBefore(pvV,tabs);
-var shade=el("div","lcshade");w.insertBefore(shade,tabs);
-w.appendChild(colA);w.appendChild(colB);w.appendChild(pv);
-/* channel meta over the video, bottom right */
-var pvRow=el("div","pvrow"),pvLogo=el("div","pvlogo"),pvT=el("div","pvtt"),pvName=el("div","pvname",""),pvCat=el("div","pvcat","");
-pvT.appendChild(pvName);pvT.appendChild(pvCat);pvRow.appendChild(pvLogo);pvRow.appendChild(pvT);pv.appendChild(pvRow);
-var pvNow=el("div","pvnow",""),pvNext=el("div","pvnext",""),pvHint=el("div","pvhint","OK  Watch      Hold OK  Options");
-pv.appendChild(pvNow);pv.appendChild(pvNext);
-var favB=el("button","btn f sm lcfav","");favB.style.marginTop="14px";pv.appendChild(favB);pv.appendChild(pvHint);
+/* 0.9.57: the channels screen is a full-width list now. The video preview and the
+   info card that used to sit over it are gone, so nothing plays while browsing;
+   the stream starts when a channel is opened. */
+w.appendChild(colA);w.appendChild(colB);
+var hbar=el("div","lchint");
+[["OK","Watch"],["Hold OK","Options"],["Blue","Favourites"]].forEach(function(h){
+var sp=el("span","lch");sp.appendChild(el("b","",h[0]));sp.appendChild(document.createTextNode("  "+I18N.t(h[1])));hbar.appendChild(sp);
+});
+var posEl=el("div","lcpos","");hbar.appendChild(posEl);
+w.appendChild(hbar);
+/* 0.9.58: right column shows the focused channel. No guide data here: this
+   provider sends no EPG, so there is no now/next and no progress bar. */
+var pv=el("div","lcC");
+var pvArt=el("div","pcart"),pvNm=el("div","pcnm",""),pvCt=el("div","pccat","");
+pv.appendChild(pvArt);pv.appendChild(pvNm);pv.appendChild(pvCt);
+pv.appendChild(el("div","pcsep"));
+pv.appendChild(el("div","pclbl",I18N.t("Description")));
+var pvDs=el("div","pcdesc",I18N.t("This provider sends no description for its channels."));
+pv.appendChild(pvDs);
+var favB=el("button","btn f sm lcfav","");favB.style.marginTop="18px";pv.appendChild(favB);
+w.appendChild(pv);
+var pvLogo=pvArt,pvName=pvNm,pvCat=pvCt;
 /* preview player: uses the one connection while browsing; OK switches to fullscreen cleanly */
 var pvP={hls:null,it:null,t:0,fb:false};
 var markPlaying=function(it){if(!list)return;Array.prototype.forEach.call(list.querySelectorAll(".lrow2"),function(r){r.classList.toggle("on2",!!it&&r._item===it);});};
@@ -1573,19 +1616,49 @@ if(curIt)favB.textContent=favTxt(curIt);
 var toggleF=function(it){var on=Store.toggleFav(it);setStatus((on?"Added to":"Removed from")+" favourites: "+it.name);syncFav();if(!on&&live.cat==="fav"){var keep=curIt;fillList();var f=list.querySelector(".lrow2");if(f)f.focus({preventScroll:true});}};
 favB.onclick=function(){if(curIt)toggleF(curIt);};
 var curIt=null;
+/* 0.9.57: artwork order is provider logo, then the built-in network badge,
+   then the country flag, then the initials tile. */
+function catLine(it,fl){
+var c=it.cat||"";
+if(fl&&!countryOf(c))return fl.l+(c?"  \u00B7  "+c:"");
+return c;
+}
+function artInto(lg,it,fl){
+var c=[];
+if(it.logo)c.push(it.logo);
+var nb=netBadgeFor(it.name||"");
+if(nb)c.push(nb);
+if(fl&&fl.f)c.push(fl.f);
+if(!c.length)return;
+var k=0;
+var step=function(){
+if(k>=c.length){lg.className="lg2";lg.textContent=initials(it.name);return;}
+var im=document.createElement("img");im.alt="";
+im.onload=function(){if(lg._dead)return;lg.textContent="";lg.appendChild(im);};
+im.onerror=function(){k++;step();};
+im.src=c[k];
+};
+step();
+}
 var showPv=function(it){
-curIt=it;favB.textContent=favTxt(it);pvName.textContent=it.name||"";pvCat.textContent=it.cat||"";
-pvLogo.textContent=initials(it.name);pvLogo.style.background="#232838";pvNow.textContent="";pvNext.textContent="";
-if(it.logo){var im=document.createElement("img");im.onload=function(){if(curIt===it){pvLogo.textContent="";pvLogo.appendChild(im);}};im.src=it.logo;}
-var src=activeSource();
-if(src&&src.kind==="free")pvNow.textContent=I18N.t("Official free stream");
-epgFor(it,function(e){
-if(curIt!==it)return;
-if(!e){if(src&&src.kind==="xtream")pvNow.textContent=I18N.t("No programme guide for this channel");return;}
-pvNow.textContent=I18N.t("Now: ")+e[0].title+(e[0].s?"   "+hhmm(e[0].s)+" - "+hhmm(e[0].e):"");
-if(e[1])pvNext.textContent=I18N.t("Next: ")+e[1].title+(e[1].s?"   "+hhmm(e[1].s):"");
-});
-clearTimeout(pvP.t);pvP.t=setTimeout(function(){pvStart(it);},700);
+curIt=it;favB.textContent=favTxt(it);pvName.textContent=it.name||"";
+var fl=countryOf(it.cat)||countryOf(it.name);
+pvCat.textContent=catLine(it,fl);
+pvLogo.textContent="";pvLogo.className="pcart";
+var nb=netBadgeFor(it.name||"");
+var cand=[];
+if(it.logo)cand.push(it.logo);
+if(nb)cand.push(nb);
+if(fl&&fl.f)cand.push(fl.f);
+if(!cand.length){pvLogo.textContent=initials(it.name);}
+else{var k2=0;var step2=function(){
+if(k2>=cand.length){pvLogo.textContent=initials(it.name);return;}
+var im=document.createElement("img");im.alt="";
+im.onload=function(){if(curIt!==it)return;pvLogo.textContent="";pvLogo.appendChild(im);};
+im.onerror=function(){k2++;step2();};
+im.src=cand[k2];
+};step2();}
+clearTimeout(pvP.t);if(posEl)posEl.textContent=String(it._i||1)+" / "+String(live._n||0);
 };
 var cats=[{k:"all",name:"All channels",n:(st.data.live||[]).length},{k:"fav",name:"Favourites",n:liveFavs().length},{k:"hist",name:"Recently watched",n:liveHist().length}].concat(liveCats().map(function(x){return {k:x.k,name:x.name,n:x.n};}));
 var hid=liveHidden();cats=cats.filter(function(x){return x.k.indexOf("c:")!==0||hid.indexOf(x.k.slice(2))<0;});
@@ -1617,7 +1690,12 @@ var mng=el("button","btn f lcs","Manage / find categories");mng.onclick=function
 var catBtns=[];
 var scrollInto=function(box,t){var top=t.offsetTop,h=t.offsetHeight;if(top<box.scrollTop+6)box.scrollTop=Math.max(0,top-6);else if(top+h>box.scrollTop+box.clientHeight-6)box.scrollTop=top+h-box.clientHeight+60;};
 cats.forEach(function(x){
-var b=el("button","lcat f"+(x.k===live.cat?" on":""));b.appendChild(el("span","lcn",x.name));b.appendChild(el("span","lcc",String(x.n)));
+var b=el("button","lcat f"+(x.k===live.cat?" on":""));
+var cf=countryOf(x.name);
+if(cf&&cf.f){var ci=document.createElement("img");ci.className="cflag";ci.alt="";ci.src=cf.f;b.appendChild(ci);}
+else{var nbc=netBadgeFor(x.name);
+if(nbc){var ni=document.createElement("img");ni.className="cflag nflag";ni.alt="";ni.src=nbc;b.appendChild(ni);}}
+b.appendChild(el("span","lcn",x.name));b.appendChild(el("span","lcc",String(x.n)));
 b.onclick=function(){live.cat=x.k;live.mode="ch";live.shown=60;Store.setPref("liveLast_"+Store.active(),x.k);catBtns.forEach(function(y){y.classList.remove("on");});b.classList.add("on");tabBtns.forEach(function(y,i2){y.classList.toggle("on",i2===1);});fillList();var f=colB.querySelector(".lrow2");if(f)f.focus({preventScroll:true});};
 colA.appendChild(b);catBtns.push(b);
 });
@@ -1652,17 +1730,20 @@ title.textContent=I18N.t("Events");
 list.appendChild(el("div","empty","No live events from this source. Events show here when a provider supplies them."));
 return;
 }
-var items=liveItems(),to=Math.min(items.length,live.shown);
+var items=liveItems(),to=Math.min(items.length,live.shown);live._n=items.length;
 title.textContent=(live.mode==="guide"?I18N.t("Guide")+"  \u00B7  ":"")+I18N.t(catLabel())+"  \u00B7  "+items.length+I18N.t(" channels");
 if(!items.length){list.appendChild(el("div","empty",live.cat==="fav"?"No favourite channels yet. Hold OK on a channel to add one.":live.cat==="hist"?"Nothing watched yet.":"No channels match."));return;}
 for(var i=0;i<to;i++)(function(it,idx){
 var b=el("button","lrow2 f"+(pvP.it===it?" on2":""));
-b.appendChild(el("div","lnum",String(idx+1)));
 var lg=el("div","lg2",initials(it.name));b.appendChild(lg);
-var tx=el("div","lt2");tx.appendChild(el("div","ln2",it.name||""));var sub=el("div","lc2",it.cat||"");tx.appendChild(sub);b.appendChild(tx);
+var fl=countryOf(it.cat)||countryOf(it.name);
+var tx=el("div","lt2");tx.appendChild(el("div","ln2",it.name||""));var sub=el("div","lc2",catLine(it,fl));tx.appendChild(sub);
+var qt=String(it.name||"").toUpperCase().split(/[^A-Z0-9]+/),bd=qt.indexOf("4K")>-1||qt.indexOf("UHD")>-1?"4K":qt.indexOf("FHD")>-1?"FHD":qt.indexOf("HD")>-1?"HD":"";
+if(bd){var bw=el("div","lbd");bw.appendChild(el("span","",bd));tx.appendChild(bw);}
+b.appendChild(tx);
 var bars=el("div","lbars");bars.appendChild(el("i"));bars.appendChild(el("i"));bars.appendChild(el("i"));b.appendChild(bars);
-b._item=it;
-if(it.logo){var im=document.createElement("img");im.alt="";im.onload=function(){lg.textContent="";lg.appendChild(im);};im.src=it.logo;}
+b._item=it;it._i=idx+1;
+artInto(lg,it,fl);
 b.onclick=function(){rememberFocus();openItem(it,items);};
 list.appendChild(b);
 var hb=el("button","lfav f"+(Store.isFav(it)?" on":""),Store.isFav(it)?"\u2665":"\u2661");hb._it=it;hb.onclick=function(){toggleF(it);};hearts.push(hb);list.appendChild(hb);
@@ -3244,7 +3325,7 @@ cl.appendChild(t);if(wxT)cl.appendChild(wx);cl.appendChild(dt);}
 function weather(){var w=window.APP_CONFIG&&APP_CONFIG.weather;if(!w||!window.fetch){window.__wxErr="no weather config or no fetch";return;}
 fetch("https://api.open-meteo.com/v1/forecast?latitude="+w.lat+"&longitude="+w.lon+"&current=temperature_2m,weather_code").then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(function(j){var c=j&&j.current,t=c&&c.temperature_2m;if(typeof t==="number"){wxT=Math.round(t)+"\u00B0";wxC=wicon(c.weather_code);wxK=wcond(c.weather_code);window.__wxErr="";}else{window.__wxErr="the reply had no temperature";}tick();}).catch(function(e){window.__wxErr=(e&&e.message)||"the request failed";tick();});}
 tick();setInterval(tick,20000);weather();setInterval(weather,1800000);
-var verEl=$("ver");if(verEl)verEl.textContent="v"+((window.APP_CONFIG&&APP_CONFIG.version)||"");
+/* 0.9.57: the version left the top bar; Settings > About is the only place it shows */
 })();
 /* ---------- start ---------- */
 var splashAt=Date.now();
