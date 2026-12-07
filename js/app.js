@@ -5,6 +5,18 @@ var st={tab:"home",view:"rows",data:{live:[],movies:[],series:[]},loaded:false,q
 var player={items:[],idx:0,hls:null,live:false,osdTimer:0};
 var lastFocus=null, rowState={defs:[],n:0};
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=window.I18N?I18N.t(text):text;return e;}
+/* 0.9.58: no raw technical text reaches the interface. A network failure reads as
+   one short sentence in the user's language; the detail is kept for Settings > About. */
+function errText(e){
+var m=String((e&&(e.message||e.final))||""),ar=window.I18N&&I18N.isRTL();
+window.__lastErr=m;
+if(/failed to fetch|networkerror|load failed|fetch failed|net::|ERR_[A-Z]|offline|unreachable/i.test(m))return ar?"\u062a\u0639\u0630\u0651\u0631 \u0627\u0644\u0627\u062a\u0635\u0627\u0644 \u0628\u0627\u0644\u0633\u064a\u0631\u0641\u0631":"Could not reach the server";
+if(/timed? ?out|abort/i.test(m))return ar?"\u0627\u0644\u0633\u064a\u0631\u0641\u0631 \u0645\u0627 \u0631\u062f\u0651\u0634 \u0641\u064a \u0627\u0644\u0648\u0642\u062a":"The server did not answer in time";
+var h=/\b(?:HTTP |answered )([45]\d\d)/.exec(m);
+if(h)return ar?"\u0627\u0644\u0633\u064a\u0631\u0641\u0631 \u0631\u062f\u0651 \u0628\u062e\u0637\u0623 "+h[1]:"The server answered "+h[1];
+if(!m)return ar?"\u062d\u0635\u0644 \u062e\u0637\u0623":"Something went wrong";
+return ar?"\u062d\u0635\u0644 \u062e\u0637\u0623 \u0641\u064a \u0627\u0644\u062a\u0634\u063a\u064a\u0644":"Something went wrong";
+}
 var barT=0;
 function showBar(){var b=$("status");if(!b)return;var pl=$("player");if(pl&&!pl.classList.contains("hidden")){b.style.opacity="0";return;}
 if(!b.textContent&&typeof st!=="undefined"&&st.hint)b.textContent=st.hint;
@@ -1165,7 +1177,7 @@ else if(/Electron/i.test(navigator.userAgent))shellNote=", desktop build";
 var vl=el("p","ssub","Version "+(APP_CONFIG.version||"")+shellNote);
 vl.style.fontWeight="700";c.appendChild(vl);
 var wxr=window.__wxErr;
-c.appendChild(el("p","ssub",wxr?"Weather: not shown ("+wxr+")":"Weather: showing "+((window.APP_CONFIG&&APP_CONFIG.weather&&APP_CONFIG.weather.label)||"the configured place")));
+c.appendChild(el("p","ssub",wxr?((I18N.isRTL()?"\u0627\u0644\u0637\u0642\u0633: \u0645\u0634 \u0638\u0627\u0647\u0631 \u2014 ":"Weather: not shown - ")+errText({message:wxr})+" ("+wxr+")"):((I18N.isRTL()?"\u0627\u0644\u0637\u0642\u0633: \u0645\u0639\u0631\u0648\u0636 ":"Weather: showing ")+((window.APP_CONFIG&&APP_CONFIG.weather&&APP_CONFIG.weather.label)||""))));
 c.appendChild(el("p","ssub","done by Mohamed atef"));
 c.appendChild(el("p","ssub","Helper service: "+(svcOK()?"available (fetches with other User-Agents, phone entry)":"not available")));
 }
@@ -2100,7 +2112,7 @@ return env.text("https://api.subdl.com/api/v1/subtitles?api_key="+encodeURICompo
 var j;try{j=JSON.parse(t);}catch(e){return "SubDL answered, but not in the expected format: "+String(t).slice(0,80);}
 if(j.status===false)return "SubDL rejected the key: "+String(j.error||"unknown reason");
 return "Key works. SubDL answered normally.";
-},function(e){return "Could not reach SubDL: "+((e&&e.message)||"failed");});
+},function(e){return I18N.t("Could not reach SubDL")+": "+errText(e);});
 }
 function savedDialog(title,line,key){
 showDialog(function(d){
@@ -2132,9 +2144,9 @@ clearInterval(st.phoneTimer);st.phoneTimer=0;
 if(mode==="key"){var got=(x.data&&x.data.key)||"";if(!got){msg.textContent=I18N.t("The phone sent an empty answer. Close this and try again.");return;}closeDialog();if(onkey)onkey(got);return;}
 var dd=x.data,src={name:dd.name||"My provider",kind:"xtream",server:joinServer(dd.server,dd.port),user:dd.user,pass:dd.pass};
 Store.addSource(src);closeDialog();loadSource(src);
-st.pollFail=0;}).catch(function(e){st.pollFail=(st.pollFail||0)+1;if(st.pollFail>=3){var pe=document.getElementById("phoneerr");if(!pe){pe=el("p","note","");pe.id="phoneerr";box.appendChild(pe);}pe.textContent=I18N.t("The helper on the TV is not answering (")+((e&&e.message)||"error")+"). Close this and try again.";}});
+st.pollFail=0;}).catch(function(e){st.pollFail=(st.pollFail||0)+1;if(st.pollFail>=3){var pe=document.getElementById("phoneerr");if(!pe){pe=el("p","note","");pe.id="phoneerr";box.appendChild(pe);}pe.textContent=I18N.t("The helper on the TV is not answering.")+" "+errText(e)+" "+I18N.t("Close this and try again.");}});
 },2000);
-},function(e){msg.textContent=I18N.t("Could not start: ")+((e&&e.message)||"helper failed")+". Type the details on the TV instead.";});
+},function(e){msg.textContent=I18N.t("Could not start.")+" "+errText(e)+" "+I18N.t("Type the details on the TV instead.");});
 });
 }
 function addDialog(kind,edit){
@@ -2173,7 +2185,7 @@ tmsg.textContent=I18N.t("Testing... (about 10 to 30 seconds)");
 loadXtream(t,true).then(function(r){
 if(r&&r.info){var ui=r.info.user_info,x="Login OK at "+r.base+".  Status "+(ui.status||"?")+(ui.exp_date&&+ui.exp_date>0?", expires "+fmtDate(ui.exp_date):"")+", connections "+(ui.active_cons!=null?ui.active_cons:"?")+"/"+(ui.max_connections!=null?ui.max_connections:"?")+".";tmsg.textContent=x;}
 else tmsg.textContent=I18N.t("No login reply. User \"")+t.user+"\" (upper/lower case matters), password "+t.pass.length+" chars. Press Save and load for the full list of what was tried.";
-},function(e){tmsg.textContent=String((e&&e.message)||"failed").slice(0,420);});
+},function(e){tmsg.textContent=errText(e);});
 });
 if(svcOK())btn(row,"Type from phone (QR)",function(){phoneDialog();});
 } else if(kind==="m3u"&&svcOK())btn(row,"Type link from phone (QR)",function(){phoneDialog("key",function(u){st.pendingUrl=u.trim();addDialog("m3u",edit);},"Playlist link");});
@@ -2973,7 +2985,7 @@ findS.busy=false;findS.results=r.items;findS.alt=r.alt||[];findS.log=r.log||[];f
 findS.msg=r.items.length?(r.items.length+" found. Press OK on one to load it."):("No "+Tracks.langName(findS.lang)+" subtitle found for this title.");
 if(r.items.length&&r.errors.length)findS.msg+="  "+r.errors.join("; ");
 if(tpage==="find")renderTracks(true);
-}).catch(function(e){findS.busy=false;findS.msg="Search failed: "+((e&&e.message)||"error");if(tpage==="find")renderTracks(true);});
+}).catch(function(e){findS.busy=false;findS.msg=I18N.t("Search failed")+": "+errText(e);if(tpage==="find")renderTracks(true);});
 };
 if(!findS.auto&&!findS.busy&&findS.results===null&&findS.q){findS.auto=true;setTimeout(function(){if(tpage==="find"&&!findS.busy&&findS.results===null){doSearch();renderTracks(true);}},0);}
 if(findS.busy)note("Searching MySubs"+(subEnv().key?" and SubDL":"")+"...");
@@ -2983,7 +2995,7 @@ findS.msg="Loading...";renderTracks(true);
 r.get().then(function(buf){return Tracks.addBuffer(buf,r.src+"  \u00B7  "+String(r.label||"subtitle").slice(0,48),r.lang);}).then(function(){
 var rows=Tracks.list().subs,last=rows[rows.length-1];if(last)Tracks.choose("sub",last);
 findS.msg="Loaded and switched on. Use Subtitle delay if the timing is off.";if(tpage==="find")renderTracks(true);
-}).catch(function(e){findS.msg="Could not load: "+((e&&e.message)||"failed");if(tpage==="find")renderTracks(true);});
+}).catch(function(e){findS.msg=I18N.t("Could not load")+": "+errText(e);if(tpage==="find")renderTracks(true);});
 };
 var subRow=function(r,extra){
 opt(Tracks.langName(r.lang)+"  \u00B7  "+(extra?extra+"  \u00B7  ":"")+(r.label||"subtitle")+(r.votes?"  \u00B7  \u2605 "+r.votes:"")+(r.dl?"  \u00B7  "+r.dl+" downloads":""),function(){loadSub(r);});
@@ -3033,9 +3045,9 @@ if(!x.done)return;
 stopPhonePoll();var u=(x.data.key||"").trim();tpage="tracks";
 if(!/^https?:\/\//i.test(u)){player.tmsg="The phone sent something that is not a link starting with http:// or https://.";renderTracks(false);return;}
 player.tmsg="Link received. Loading...";renderTracks(false);
-Tracks.addSidecar(u,"",Tracks.guessLang(u)).then(function(){var rows=Tracks.list().subs,last=rows[rows.length-1];if(last)Tracks.choose("sub",last);renderTracks(false);}).then(function(){player.tmsg="Subtitles loaded from your phone link and switched on.";if(tpage==="tracks")renderTracks(false);}).catch(function(e){player.tmsg="Could not load that link: "+((e&&e.message)||"failed");if(tpage==="tracks")renderTracks(false);});
+Tracks.addSidecar(u,"",Tracks.guessLang(u)).then(function(){var rows=Tracks.list().subs,last=rows[rows.length-1];if(last)Tracks.choose("sub",last);renderTracks(false);}).then(function(){player.tmsg="Subtitles loaded from your phone link and switched on.";if(tpage==="tracks")renderTracks(false);}).catch(function(e){player.tmsg=I18N.t("Could not load that link")+": "+errText(e);if(tpage==="tracks")renderTracks(false);});
 }).catch(function(){});},2000);
-},function(e){pm.textContent=I18N.t("Could not start: ")+((e&&e.message)||"helper failed");});
+},function(e){pm.textContent=I18N.t("Could not start.")+" "+errText(e);});
 }
 /* 0.9.30: every page of this panel ends with a Back button. */
 opt("Back",function(){if(tpage==="menu"||tpage==="tracks"){closeTracks();}else{tpage="menu";renderTracks(false);}});
@@ -3065,7 +3077,7 @@ var msg=el("div","note",player.tmsg||"");player.tmsg="";
 var add=el("button","opt f","Load subtitles");
 add.onclick=function(){var u=inp.value.trim();if(!/^https?:\/\//i.test(u)){msg.textContent=I18N.t("Enter a link starting with http:// or https://");return;}
 msg.textContent=I18N.t("Loading...");
-Tracks.addSidecar(u,"",Tracks.guessLang(u)).then(function(tr){msg.textContent=I18N.t("Added.");if(tr){var rows=Tracks.list().subs,m=rows.filter(function(x){return x.on===false;}).pop();var last=rows[rows.length-1];if(last)Tracks.choose("sub",last);}renderTracks(true);}).catch(function(e){msg.textContent=I18N.t("Could not load: ")+((e&&e.message)||"failed")+". The subtitle server may block this app.";});};
+Tracks.addSidecar(u,"",Tracks.guessLang(u)).then(function(tr){msg.textContent=I18N.t("Added.");if(tr){var rows=Tracks.list().subs,m=rows.filter(function(x){return x.on===false;}).pop();var last=rows[rows.length-1];if(last)Tracks.choose("sub",last);}renderTracks(true);}).catch(function(e){msg.textContent=I18N.t("Could not load")+": "+errText(e);});};
 t.appendChild(add);
 var ph=el("button","opt f","Send link from phone (QR)");ph.onclick=function(){tpage="phone";renderTracks(false);};t.appendChild(ph);
 t.appendChild(msg);
@@ -3322,8 +3334,34 @@ var dt=el("div","cd",(I18N.isRTL()?D[d.getDay()]+"\u060C "+d.getDate()+" "+M[d.g
 cl.appendChild(t);if(wxT)cl.appendChild(wx);cl.appendChild(dt);}
 /* 0.9.55: when the weather call fails the slot is simply not drawn (the row keeps
    its own spacing), and the reason is kept so Settings > About can show it. */
-function weather(){var w=window.APP_CONFIG&&APP_CONFIG.weather;if(!w||!window.fetch){window.__wxErr="no weather config or no fetch";return;}
-fetch("https://api.open-meteo.com/v1/forecast?latitude="+w.lat+"&longitude="+w.lon+"&current=temperature_2m,weather_code").then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(function(j){var c=j&&j.current,t=c&&c.temperature_2m;if(typeof t==="number"){wxT=Math.round(t)+"\u00B0";wxC=wicon(c.weather_code);wxK=wcond(c.weather_code);window.__wxErr="";}else{window.__wxErr="the reply had no temperature";}tick();}).catch(function(e){window.__wxErr=(e&&e.message)||"the request failed";tick();});}
+function weather(){
+var w=window.APP_CONFIG&&APP_CONFIG.weather;
+if(!w){window.__wxErr="no weather config";return;}
+var u="https://api.open-meteo.com/v1/forecast?latitude="+w.lat+"&longitude="+w.lon+"&current=temperature_2m,weather_code";
+var done=false;
+var finish=function(ok,why,j){
+if(done)return;done=true;
+if(ok){var c=j&&j.current,t=c&&c.temperature_2m;
+if(typeof t==="number"){wxT=Math.round(t)+"\u00B0";wxC=wicon(c.weather_code);wxK=wcond(c.weather_code);window.__wxErr="";tick();return;}
+why="no temperature in the reply";}
+wxT="";wxC="";wxK="";window.__wxErr=why;tick();
+};
+var viaFetch=function(){
+if(done)return;
+if(!window.fetch){finish(false,"no fetch");return;}
+fetch(u).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(function(j){finish(true,"",j);},function(e){finish(false,(e&&e.message)||"the request failed");});
+};
+/* 0.9.58: XMLHttpRequest first. Some webOS webviews refuse fetch() from a file://
+   origin with a bare "failed to fetch" while XHR on the same URL goes through. */
+try{
+var x=new XMLHttpRequest();
+x.open("GET",u,true);x.timeout=9000;
+x.onload=function(){if(x.status>=200&&x.status<300){var j=null;try{j=JSON.parse(x.responseText);}catch(e){}if(j)finish(true,"",j);else finish(false,"the reply was not readable");}else finish(false,"HTTP "+x.status);};
+x.onerror=function(){viaFetch();};
+x.ontimeout=function(){finish(false,"timeout");};
+x.send();
+}catch(e){viaFetch();}
+}
 tick();setInterval(tick,20000);weather();setInterval(weather,1800000);
 /* 0.9.57: the version left the top bar; Settings > About is the only place it shows */
 })();
