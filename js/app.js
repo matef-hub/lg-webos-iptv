@@ -567,6 +567,36 @@ return c;});
 var histByShow=null;
 function lastEpOf(name){var best=null;Store.history().forEach(function(h){if(h.type==="episode"&&h.show===name&&(!best||h.t>best.t))best=h;});return best;}
 function minsLabel(pr,pre){var left=Math.max(1,Math.round((pr.dur-pr.pos)/60));return (pre?pre+" \u00B7 ":"")+left+I18N.t(" min left");}
+
+/* 0.9.60: the section order Mohamed sent (100 movie lists, 46 series lists). The
+   rows follow it; anything the provider has that is not on the list keeps its own
+   order at the end, and Manage lists can still reorder, hide and show every row. */
+var CAT_ORDER={
+movies:["Box Office Movies 2026\u2b50", "English Movies\u2b502026", "English Movies\u2b502027", "EN Movies\u2b50HDCAM 2026", "Arabic Movies\u2b502026", "AR Movies\u2b50HDCAM 2026", "Box Office Movies 2025\u2b50", "English Movies\u2b502025", "Arabic Movies\u2b502025", "Netflix - Movies [2026]", "Netflix - Movies [2025]", "EN Movies\u2b50HDCAM 2025", "AR Movies\u2b50HDCAM 2025", "TOP ARABIC\u2b502025", "Box Office Movies 2024\u2b50", "Box Office Movies 2023\u2b50", "EN Movies - HDCAM", "AR Movies - HDCAM", "Netflix - Movies [2024]", "English Movies\u2b502024", "Arabic Movies\u2b502024", "FIFA 2026 \u26bd \u0645\u0628\u0627\u0631\u064a\u0627\u062a \u0628\u0637\u0648\u0644\u0629 \u0643\u0623\u0633 \u0627\u0644\u0639\u0627\u0644\u0645", "Arabic Movies\u2b502023", "English Movies\u2b502023", "\u0627\u0641\u0644\u0627\u0645 \u0641\u0648\u0631 \u0643\u064a\u0647 - 4K [2026]", "\u0627\u0641\u0644\u0627\u0645 \u0641\u0648\u0631 \u0643\u064a\u0647 - 4K [2025]", "\u0627\u0641\u0644\u0627\u0645 \u0641\u0648\u0631 \u0643\u064a\u0647 - 4K [2024]", "HORROR\u2b502026", "HORROR\u2b502025", "HORROR\u2b502024", "ANIME\u2b502026", "ANIME\u2b502025", "ANIME\u2b502024", "TOP\u2b50MOVIES EVER", "TOP\u2b50ARABIC", "TOP\u2b50ACTION", "TOP\u2b50SCI-FI", "TOP HORROR\u2b50", "\u0627\u0641\u0644\u0627\u0645 \u0641\u0648\u0631 \u0643\u064a\u0647 - 4K", "4K Marvels Movies\u2b50\u0627\u0641\u0644\u0627\u0645 \u0645\u0627\u0631\u0641\u064a\u0644", "Netflix - Movies", "Conan Detective Movies - \u0633\u0644\u0633\u0644\u0629 \u0627\u0641\u0644\u0627\u0645 \u0643\u0648\u0646\u0627\u0646", "\u0645\u062f\u0628\u0644\u062c \u0628\u0627\u0644\u0645\u0635\u0631\u064a [MOD-EGY]", "English Movies [MOD-AR]", "Arabic Movies - 2022", "English Movies - 2022", "Arabic Movies - 2021", "English Movies - 2021", "AR-Movies 2000-2010", "AR-Movies 2011-2020", "EN-Movies 1900-2000", "EN-Movies 2001-2010", "EN-Movies 2011-2020", "Arabic Movies - Classic", "Movies In English [SUB]", "Movies Without Subtitles [PURE]", "Movie - Series", "COMEDY - \u0645\u0633\u0631\u062d\u064a\u0627\u062a", "Customers Orders", "WeekEnd\u2b50Evening", "Anime - \u0645\u062a\u0631\u062c\u0645", "Anime - \u0645\u062f\u0628\u0644\u062c", "Horror - \u0631\u0639\u0628", "Marvel Universe Movies", "Shows - \u0639\u0631\u0648\u0636 \u0648 \u0645\u0646\u0648\u0639\u0627\u062a", "Documentaries - \u0648\u062b\u0627\u0626\u0642\u064a", "Will Smith - Movies", "Mel Gibson - Movies", "Jet Li - Movies", "Bruce Lee - Movies", "Jim Carrey - Movies", "Tom Hanks - Movies", "Leonardo DiCaprio - Movies", "Liam Neeson - Movies", "Shah Rukh Khan - Movies", "Samuel L. Jackson - Movies", "Jean-Claude Van Damme - Movies", "Robert De Niro - Movies", "Jason Statham - Movies", "Jackie Chan - Movies", "Denzel Washington - Movies", "Charlie Chaplin - Movies", "James Bond - Movies", "Tom Cruise - Movies", "\u0627\u0641\u0644\u0627\u0645 - \u0627\u062d\u0645\u062f \u0632\u0643\u064a", "\u0627\u0641\u0644\u0627\u0645 - \u0645\u062d\u0645\u0648\u062f \u0639\u0628\u062f \u0627\u0644\u0639\u0632\u064a\u0632", "\u0627\u0641\u0644\u0627\u0645 - \u062a\u0627\u0645\u0631 \u062d\u0633\u0646\u064a", "\u0627\u0641\u0644\u0627\u0645 - \u0627\u062d\u0645\u062f \u062d\u0644\u0645\u064a", "\u0627\u0641\u0644\u0627\u0645 - \u0645\u062d\u0645\u062f \u0631\u0645\u0636\u0627\u0646", "\u0627\u0641\u0644\u0627\u0645 - \u0639\u0627\u062f\u0644 \u0627\u0645\u0627\u0645", "\u0627\u0641\u0644\u0627\u0645 - \u0645\u062d\u0645\u062f \u0647\u0646\u064a\u062f\u064a", "\u0627\u0641\u0644\u0627\u0645 - \u0627\u062d\u0645\u062f \u0627\u0644\u0633\u0642\u0627", "\u0627\u0641\u0644\u0627\u0645 - \u0643\u0631\u064a\u0645 \u0639\u0628\u062f \u0627\u0644\u0639\u0632\u064a\u0632", "\u0627\u0641\u0644\u0627\u0645 - \u0646\u0648\u0631 \u0627\u0644\u0634\u0631\u064a\u0641", "\u0627\u0641\u0644\u0627\u0645 - \u0633\u0639\u0627\u062f \u062d\u0633\u0646\u064a", "\u0627\u0641\u0644\u0627\u0645 - \u0646\u0628\u064a\u0644\u0629 \u0639\u0628\u064a\u062f", "\u0627\u0641\u0644\u0627\u0645 - \u0627\u0633\u0645\u0627\u0639\u064a\u0644 \u064a\u0627\u0633\u064a\u0646", "New Year Evening\u2b50\u0633\u0647\u0631\u0629 \u0631\u0627\u0633 \u0627\u0644\u0633\u0646\u0629", "\u2b50\u062a\u0648\u0627\u0634\u064a\u062d \u0648\u0645\u0646\u0648\u0639\u0627\u062a \u0627\u0633\u0644\u0627\u0645\u064a\u0629 \u0631\u0645\u0636\u0627\u0646\u064a\u0629\u2b50", "\u2b50\u0645\u0646\u0648\u0639\u0627\u062a \u0631\u0645\u0636\u0627\u0646\u064a\u0629\u2b50"],
+series:["Foreign Series - \u064a\u0639\u0631\u0636 \u0627\u0644\u0627\u0646", "Arabic Series - \u064a\u0639\u0631\u0636 \u0627\u0644\u0627\u0646", "Netflix Series 2026 - \u0646\u062a\u0641\u0644\u064a\u0643\u0633", "Foreign Series [2026]", "Foreign Series [2025]", "Arabic Series [2026]", "Arabic Series [2025]", "Ramadan Series 2026\u2b50\u0645\u0633\u0644\u0633\u0644\u0627\u062a \u0631\u0645\u0636\u0627\u0646", "Netflix Series 2025 - \u0646\u062a\u0641\u0644\u064a\u0643\u0633", "Islamic\u2b50\u0627\u0633\u0644\u0627\u0645\u064a\u0627\u062a", "4k SERIES\u2b50High Quality", "Netflix\u2b50Arabic Series [\u0646\u062a\u0641\u0644\u064a\u0643\u0633 \u0639\u0631\u0628\u064a]", "Star Wars World\u2b50", "Asian Series [2026]", "Anime Series [2026]", "Anime Series [2025]", "TOP - Arabic Series\u2b50", "TOP - American Series\u2b50", "TOP - ANIME SERIES\u2b50", "TOP - Netflix Series\u2b50", "TV SHOWS\u2b50\u0628\u0631\u0627\u0645\u062c \u062a\u0644\u0641\u0632\u064a\u0648\u0646\u064a\u0629", "Shows\u2b50Sitcom", "Al Quran Alkareem - \u0627\u0644\u0642\u0631\u0627\u0646 \u0627\u0644\u0643\u0631\u064a\u0645", "Arabic Series [2024]", "Foreign Series [2024]", "Netflix Series 2024 - \u0646\u062a\u0641\u0644\u064a\u0643\u0633", "Netflix Series - \u0646\u062a\u0641\u0644\u064a\u0643\u0633", "Netflix Anime - \u0646\u062a\u0641\u0644\u064a\u0643\u0633 \u0627\u0646\u0645\u064a", "Egyptian Series - \u0645\u0633\u0644\u0633\u0644\u0627\u062a \u0645\u0635\u0631\u064a\u0629", "American Series - \u0645\u0633\u0644\u0633\u0644\u0627\u062a \u0627\u0645\u0631\u064a\u0643\u064a\u0629", "Disney\u2b50\u0645\u0633\u0644\u0633\u0644\u0627\u062a \u062f\u064a\u0632\u0646\u064a", "Mini Series\u2b50\u0645\u0633\u0644\u0633\u0644\u0627\u062a \u0642\u0635\u064a\u0631\u0629", "Shahid - \u0645\u0633\u0644\u0633\u0644\u0627\u062a \u0634\u0627\u0647\u062f", "WATCH IT - \u0645\u0633\u0644\u0633\u0644\u0627\u062a \u0648\u0627\u062a\u0634 \u0627\u062a", "YOUTUBE\u2b50\u064a\u0648\u062a\u064a\u0648\u0628", "YouTube - Kids\u2b50\u062a\u0631\u0641\u064a\u0647\u064a \u0644\u0644\u0627\u0637\u0641\u0627\u0644", "Marvel TV Series", "Arabic Series [2023]", "Foreign Series [2023]", "Series - English Subtitle\u2b50[EN-SUB]", "Ramez Fi Ramadan - \u0631\u0627\u0645\u0632 \u0641\u064a \u0631\u0645\u0636\u0627\u0646", "Documentary - \u0648\u062b\u0627\u0626\u0642\u064a", "Tesla Education - \u062a\u0639\u0644\u064a\u0645\u064a", "British Series", "Kids - Series", "Anime - Series"]
+};
+/* the provider writes the same name with or without a space before the star, so
+   the match ignores spaces and treats every star the same */
+function catKey(t){return String(t||"").toLowerCase().replace(/[\s\u00a0]+/g,"").replace(/[\u2b50\u2605\u272a\u2728]/g,"*");}
+function orderCats(defs,tab){
+var ord=CAT_ORDER[tab];
+if(!ord||!ord.length)return defs;
+var pos={};
+for(var i=0;i<ord.length;i++){var k=catKey(ord[i]);if(pos[k]===undefined)pos[k]=i;}
+var fixed=[],cats=[];
+for(var j=0;j<defs.length;j++){(defs[j].sp?fixed:cats).push(defs[j]);}
+var keyed=cats.map(function(d,i){return {d:d,i:i,k:catKey(d.title)};});
+keyed.sort(function(a,b){
+var x=pos[a.k],y=pos[b.k];
+if(x===undefined&&y===undefined)return a.i-b.i;
+if(x===undefined)return 1;
+if(y===undefined)return -1;
+return x-y;
+});
+return fixed.concat(keyed.map(function(z){return z.d;}));
+}
+/* 0.9.60: no Turkish series, by the category the provider puts them in */
+function isTurkishCat(t){return /turkish|t[u\u00fc]rk|\u062a\u0631\u0643\u064a|\u062a\u0631\u0643\u0649/.test(String(t||"").toLowerCase());}
 function rowDefsAll(tab){
 var defs=[],dn=function(arr){return arr.length;};
 if(tab==="home"){
@@ -575,13 +605,16 @@ var hist=contItems();if(hist.length)defs.push({title:"Continue watching",items:h
 ["movies","series"].forEach(function(t){var n=newest(t);if(n.items.length)defs.push({title:(n.dated?"Recently added ":"Start of your list \u00B7 ")+(t==="movies"?"movies":"series"),items:n.items});});
 } else {
 defs=groupByCat(st.data[tab]||[]);
+/* 0.9.60: the provider's own order gives way to the list Mohamed sent */
+if(tab==="series")defs=defs.filter(function(d){return !isTurkishCat(d.title);});
+if(tab==="movies"||tab==="series")defs=orderCats(defs,tab);
 if(tab!=="live"){
 var myf=Store.favItems().filter(function(h){return tab==="series"?h.type==="series":(h.type!=="series"&&h.type!=="live");});
 /* 0.9.52: the section the remote lands on first is what he watched last */
 var rv=contItems().filter(function(h){return tab==="series"?(h.type==="series"||h.type==="episode"):(h.type!=="series"&&h.type!=="episode"&&h.type!=="live");});
 var r=topRated(tab);var n=newest(tab);
 var extra=[];
-if(rv.length)extra.push({title:"Recently viewed",items:rv,sp:1});
+if(rv.length)extra.push({title:tab==="movies"?"Continue watching":"Recently viewed",items:rv,sp:1});
 if(myf.length)extra.push({title:"\u2665 My favourites",items:myf,sp:1});
 if(r.length)extra.push({title:"Top rated",items:r,sp:1});
 if(n.items.length)extra.push({title:n.dated?"Recently added":"Start of your list",items:n.items,sp:1});
