@@ -1260,33 +1260,18 @@ var m=null;
 try{m=(window.Meta&&Meta.cached)?Meta.cached(it.name||"",it.type==="series"?"series":"movie"):null;}catch(e){m=null;}
 return (m&&m.poster)||it.logo||"";
 }
-/* 0.9.65: four posters per card again. The front poster comes from the card's
-own list, so each card still shows its own kind; the three behind come from one
-shared set of six, and each card starts at a different point in it, so the four
-cards do not repeat the same three. One fetch and one decode per file. */
-var HSH={back:null};
-function homeBacks(){
-if(HSH.back)return HSH.back;
-var out=[],seen={},srcs=[st.data.movies,st.data.series,st.data.live],i,j,a,s;
-for(j=0;j<srcs.length&&out.length<6;j++){
-a=srcs[j]||[];
-for(i=0;i<a.length&&out.length<6;i++){s=homeArt(a[i]);if(!s||seen[s])continue;seen[s]=1;out.push(s);}
-}
-if(out.length&&out.length<6){var base=out.slice();i=0;while(out.length<6){out.push(base[i%base.length]);i++;}}
-HSH.back=out;return out;
-}
-/* the back layers are small: the same TMDB file at 185px instead of 342px */
+/* 0.9.66: four posters per card, and every one of them comes from that card's
+own list. Nothing is borrowed from another section and nothing is padded: a
+card with two items shows two posters. */
 function homeSmall(u){
 u=String(u||"");
 if(u.indexOf("/t/p/")<0)return u;
 return u.replace(/\/t\/p\/(w\d+|original)\//,"/t/p/w185/");
 }
-function homeShots(items,max,off){
-var out=[],seen={},i,s,backs=homeBacks(),n=backs.length;
-for(i=0;i<items.length&&out.length<1;i++){s=homeArt(items[i]);if(!s||seen[s])continue;seen[s]=1;out.push(s);}
-for(i=0;n&&i<n&&out.length<max;i++){s=backs[(off+i)%n];if(seen[s])continue;seen[s]=1;out.push(s);}
-if(!out.length)for(i=0;i<backs.length&&out.length<max;i++)out.push(backs[i]);
-if(out.length&&out.length<max){var base=out.slice();i=0;while(out.length<max){out.push(base[i%base.length]);i++;}}
+var HOME_LAYERS=4;
+function homeShots(items,max){
+var out=[],seen={},i,s;
+for(i=0;i<items.length&&out.length<max;i++){s=homeArt(items[i]);if(!s||seen[s])continue;seen[s]=1;out.push(s);}
 return out;
 }
 function homeShot(img,src){
@@ -1337,10 +1322,10 @@ go();
 }
 function homeCard(kind,items,title,sub,fn){
 var b=el("button","hcard hc-"+kind+" f");
-/* each card starts at a different point in the shared set, so the four
-   collages do not show the same three posters */
-var off={"live":0,"movies":1,"series":2,"fav":3}[kind]||0;
-var pile=el("div","pile"),shots=homeShots(items,4,off);
+/* the pile fills from the card's own list: one layer per item, up to four.
+   Two favourites give two posters, six give four, and nothing is borrowed
+   from another section or repeated to look full */
+var pile=el("div","pile"),shots=homeShots(items,HOME_LAYERS);
 var pcls=["p1","p2","p3"],pi;
 for(pi=0;pi<3;pi++){
 if(!shots[pi+1])break;
@@ -1376,7 +1361,6 @@ return b;
 }
 function homeCards(c){
 c.classList.add("homebg");
-HSH.back=null;
 var wrap=el("div","homecards");
 var favs=Store.favItems();
 wrap.appendChild(homeCard("live",st.data.live,"Live TV","On air right now",function(){st.tab="live";st.view="rows";render();}));

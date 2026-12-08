@@ -768,6 +768,11 @@ are fetched and decoded once instead of sixteen times. */
 .hcard .p3{width:200px;height:278px;left:212px;top:172px;transform:rotate(8deg);opacity:.85}
 .hcard .p4{width:240px;height:332px;left:68px;top:98px;transform:rotate(-3deg);border:2px solid rgba(255,255,255,.42);box-shadow:0 22px 40px rgba(0,0,0,.6)}
 .hc-live .p4{width:272px;height:153px;left:68px;top:146px;transform:rotate(-2deg)}
+/* the live card holds channel logos, not posters, so its back layers keep the
+   16:9 shape */
+.hc-live .p1{width:148px;height:84px;left:-22px;top:60px;transform:rotate(-10deg);opacity:.5}
+.hc-live .p2{width:156px;height:88px;left:262px;top:40px;transform:rotate(9deg);opacity:.58}
+.hc-live .p3{width:166px;height:94px;left:240px;top:176px;transform:rotate(6deg);opacity:.8}
 /* 0.9.65: the collage gets its pulse of life back, at a price the TV can pay.
    Three slow things, transform and opacity only, nothing else animates: the
    whole stack drifts a few pixels, the front poster breathes a hair (ken-burns
