@@ -1,28 +1,39 @@
-name: push-bump-0966
+name: rel-0966
 on:
   push:
     branches: [ tmp/uitv6 ]
 permissions:
   contents: write
 jobs:
-  push:
+  rel:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 0
-      - name: Bump to 0.9.66 and push rel/0.9.66
+      - name: Build the ipk from main and publish the release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
           git config user.name "Mohamed Atef"
           git config user.email "matef@users.noreply.github.com"
-          git checkout -B rel/0.9.66
-          sed -i 's/0\.9\.65/0.9.66/g' appinfo.json package.json js/config.js README.md README.ar.md
-          npm run build || true
-          npm run check
-          git commit -am "0.9.66"
-          git remote set-url origin https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git
-          git push -f origin rel/0.9.66
+          mkdir -p dist
+          python3 scripts/build-ipk.py 0.9.66 dist/otto-0.9.66-clean.ipk
+          python3 scripts/check-ipk.py dist/otto-0.9.66-clean.ipk
+          ls -l dist
+          sha256sum dist/otto-0.9.66-clean.ipk
+          git tag -f v0.9.66 origin/main
+          git push -f origin refs/tags/v0.9.66
+          cat > /tmp/notes.md <<'N'
+          The home collage, one section at a time.
+
+          - Every card's collage now draws only from its own section: Live TV shows channel logos, Movies shows film posters, Series shows series posters, and Favourites shows exactly what is saved in it.
+          - The shared six-poster set that mixed the sections together is gone, and with it the per-card offset and the repeat padding, so a card with two items shows two posters and nothing is borrowed from another section.
+          - A card's layer count follows its own list, up to four layers, so Favourites fills up as more titles are saved.
+          - The Live TV card's back layers are 16:9 now, so channel logos are not cropped like posters.
+          - Version 0.9.66.
+          N
+          sed -i 's/^          //' /tmp/notes.md
+          gh release create v0.9.66 dist/otto-0.9.66-clean.ipk --title "v0.9.66" --notes-file /tmp/notes.md
