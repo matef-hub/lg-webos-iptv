@@ -744,15 +744,46 @@ body.rtl #tabs{right:auto;left:300px}
 .homecards{display:flex;padding:190px 96px 0}
 .homecards>*+*{margin-left:26px}
 body.rtl .homecards>*+*{margin-left:0;margin-right:26px}
-.hcard{position:relative;flex:1;min-width:0;height:700px;border-radius:26px;border:1px solid rgba(255,255,255,.13);background:linear-gradient(166deg,rgba(255,255,255,.10),rgba(255,255,255,.03));padding:44px 46px;display:flex;flex-direction:column;color:#fff;text-align:left;transition:transform .15s ease-out}
-.hcard .hi{width:158px;height:158px;border-radius:34px;margin:80px auto 0;display:flex;align-items:center;justify-content:center;background:rgba(120,190,235,.13);color:#a8d6f2}
-.hcard .hi svg{width:86px;height:86px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
-.hcard .hb{margin-top:auto}
-.hcard .ht{font-size:46px;font-weight:700;line-height:52px;height:52px;overflow:hidden;white-space:nowrap}
-.hcard .hn{font-size:30px;font-weight:600;color:#5fe0d0;margin-top:12px;height:38px}
-.hcard .hs{font-size:24px;color:#94a9bb;margin-top:10px;line-height:34px;overflow:hidden;white-space:nowrap}
-.hcard:focus,.hcard.focus{outline:none;border:2px solid #8d6bff;background:linear-gradient(166deg,rgba(141,107,255,.22),rgba(255,255,255,.05));box-shadow:0 0 0 1px rgba(141,107,255,.35),0 30px 70px rgba(0,0,0,.45);transform:scale(1.02);z-index:3}
-.hcard:focus .hi{background:rgba(141,107,255,.22);color:#eafffb}
+/* 0.9.62: the home cards are poster collages. Four layers sit at different
+depths and slide at different speeds when the card takes focus (parallax).
+Only transform and opacity animate, so the TV stays cheap. */
+.hcard{position:relative;flex:1;min-width:0;height:700px;border-radius:26px;border:1px solid rgba(255,255,255,.14);overflow:hidden;padding:0;color:#fff;text-align:left;background:#0f131c;transition:transform .18s ease-out,box-shadow .18s ease-out}
+.hc-live{background:linear-gradient(165deg,#ff4d6d,#ff7a4d 58%,#5c0f22)}
+.hc-movies{background:linear-gradient(165deg,#8b5cf6,#a855f7 58%,#2a0f57)}
+.hc-series{background:linear-gradient(165deg,#0f9e8e,#22c39a 58%,#053b37)}
+.hc-fav{background:linear-gradient(165deg,#f59e0b,#fb7185 58%,#4e0f20)}
+.hcard .pile{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;animation:hfloat 9s ease-in-out infinite alternate}
+@keyframes hfloat{from{transform:translate3d(0,5px,0)}to{transform:translate3d(0,-7px,0)}}
+.hcard .pl{position:absolute;border-radius:14px;object-fit:cover;background:#0d1119;box-shadow:0 22px 44px rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.18);transition:transform .45s cubic-bezier(.22,.61,.36,1),opacity .45s linear;will-change:transform}
+.hcard .p1{width:170px;height:236px;left:-36px;top:64px;transform:rotate(-14deg);opacity:.5}
+.hcard .p2{width:178px;height:248px;left:246px;top:44px;transform:rotate(13deg);opacity:.58}
+.hcard .p3{width:200px;height:278px;left:212px;top:172px;transform:rotate(8deg);opacity:.85}
+.hcard .p4{width:240px;height:332px;left:68px;top:98px;transform:rotate(-3deg);border:2px solid rgba(255,255,255,.42);box-shadow:0 34px 62px rgba(0,0,0,.7)}
+.hc-live .p1{width:148px;height:84px;left:-22px;top:60px;transform:rotate(-10deg);opacity:.5}
+.hc-live .p2{width:156px;height:88px;left:262px;top:40px;transform:rotate(9deg);opacity:.58}
+.hc-live .p3{width:166px;height:94px;left:240px;top:176px;transform:rotate(6deg);opacity:.8}
+.hc-live .p4{width:272px;height:153px;left:68px;top:146px;transform:rotate(-2deg)}
+.hcard .screen{display:block;overflow:hidden;background:#05070c}
+.hcard .screen .shot{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:.85}
+.hcard .screen .pv{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;background:#05070c;opacity:0;transition:opacity .45s linear}
+.hcard.pv-on .screen .pv{opacity:1}
+.hcard .screen .ld{position:absolute;left:12px;top:12px;width:11px;height:11px;border-radius:50%;background:#ff3b5c;box-shadow:0 0 0 4px rgba(255,59,92,.22);opacity:0;transition:opacity .3s linear}
+.hcard.pv-on .screen .ld{opacity:1}
+.hcard .wash{position:absolute;left:0;top:0;right:0;bottom:0;background:linear-gradient(200deg,rgba(255,255,255,.18),rgba(255,255,255,0) 46%)}
+.hcard .scrim{position:absolute;left:0;top:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(4,6,12,0) 0%,rgba(4,6,12,.10) 42%,rgba(4,6,12,.68) 68%,rgba(4,6,12,.95) 86%)}
+.hcard .hb{position:absolute;left:36px;right:36px;bottom:34px}
+.hcard .ht{font-size:50px;font-weight:700;line-height:56px;height:56px;overflow:hidden;white-space:nowrap}
+.hcard .hn{font-size:29px;font-weight:600;color:#8ff0e2;margin-top:10px;height:38px}
+.hcard .hs{font-size:23px;color:#c6d2dd;margin-top:8px;line-height:32px;overflow:hidden;white-space:nowrap}
+.hcard:focus,.hcard.focus{outline:none;border:3px solid #fff;box-shadow:0 0 0 5px rgba(255,255,255,.22),0 0 58px 14px rgba(255,255,255,.30),0 44px 96px rgba(0,0,0,.62);transform:translate3d(0,-20px,0) scale(1.055);z-index:3}
+.hc-live:focus,.hc-live.focus{box-shadow:0 0 0 5px rgba(255,255,255,.24),0 0 64px 16px rgba(255,77,109,.60),0 44px 96px rgba(0,0,0,.62)}
+.hc-movies:focus,.hc-movies.focus{box-shadow:0 0 0 5px rgba(255,255,255,.24),0 0 64px 16px rgba(168,85,247,.60),0 44px 96px rgba(0,0,0,.62)}
+.hc-series:focus,.hc-series.focus{box-shadow:0 0 0 5px rgba(255,255,255,.24),0 0 64px 16px rgba(34,195,154,.60),0 44px 96px rgba(0,0,0,.62)}
+.hc-fav:focus,.hc-fav.focus{box-shadow:0 0 0 5px rgba(255,255,255,.24),0 0 64px 16px rgba(251,113,133,.60),0 44px 96px rgba(0,0,0,.62)}
+.hcard:focus .p1{transform:translate3d(-18px,-22px,0) rotate(-18deg) scale(1.02);opacity:.66}
+.hcard:focus .p2{transform:translate3d(20px,-30px,0) rotate(17deg) scale(1.02);opacity:.74}
+.hcard:focus .p3{transform:translate3d(-12px,-40px,0) rotate(5deg) scale(1.04);opacity:.95}
+.hcard:focus .p4{transform:translate3d(0,-16px,0) rotate(-1deg) scale(1.05)}
 .lib{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;padding:172px 72px 72px}
 .librail{width:420px;flex:0 0 auto;display:flex;flex-direction:column;min-height:0;margin-right:60px}
 body.rtl .librail{margin-right:0;margin-left:60px}
