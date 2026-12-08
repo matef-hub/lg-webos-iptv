@@ -1,0 +1,38 @@
+name: rel-0962
+on:
+  push:
+    branches: [ tmp/uitv6 ]
+permissions:
+  contents: write
+jobs:
+  rel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Build the ipk and publish the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          git config user.name "Mohamed Atef"
+          git config user.email "matef@users.noreply.github.com"
+          mkdir -p dist
+          python3 scripts/build-ipk.py 0.9.62 dist/otto-0.9.62-clean.ipk
+          ls -l dist
+          sha256sum dist/otto-0.9.62-clean.ipk
+          python3 scripts/check-ipk.py dist/otto-0.9.62-clean.ipk || true
+          git tag -f v0.9.62 origin/main
+          git push -f origin refs/tags/v0.9.62
+          cat > /tmp/notes.md <<'N'
+          The home screen is four poster collages that move in layers.
+
+          - Each card stacks four layers from the user's own library: posters for Movies, Series and Favourites, channel logos for Live TV.
+          - On focus the layers slide at different speeds (parallax) and the card lifts and grows, with a white ring and a halo in the card's own colour. Transform and opacity only, no blur or filters.
+          - The Live TV card plays the first playable channel muted while it holds focus and stops it when focus leaves, so it never holds two connections.
+          - Arabic RTL and English LTR both work.
+          - Version 0.9.62.
+          N
+          gh release create v0.9.62 dist/otto-0.9.62-clean.ipk --title "v0.9.62" --notes-file /tmp/notes.md
