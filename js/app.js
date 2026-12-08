@@ -141,7 +141,11 @@ loadSource(src);
 });
 }
 function rememberFocus(){var a=document.activeElement;if(a&&a.classList&&a.classList.contains("f"))lastFocus=a;}
-function restoreFocus(){var t=lastFocus;if(t&&document.body.contains(t)){t.focus({preventScroll:true});return;}var c=document.querySelector("#content .f")||document.querySelector(".tab.on");if(c)c.focus({preventScroll:true});}
+function restoreFocus(){var t=lastFocus;if(t&&document.body.contains(t)){t.focus({preventScroll:true});return;}
+/* 0.9.65: when there is nothing to restore, the home screen hands the cursor
+   to Movies instead of Live, so opening the app never starts a stream */
+var hm=document.querySelector("#content .hcard.hc-movies");
+var c=hm||document.querySelector("#content .f")||document.querySelector(".tab.on");if(c)c.focus({preventScroll:true});}
 function cssUrl(u){return 'url("'+String(u||"").replace(/["\\\n\r]/g,"")+'")';}
 /* ---------- data loading ---------- */
 function fetchT(url,ms,raw){
@@ -1256,15 +1260,32 @@ var m=null;
 try{m=(window.Meta&&Meta.cached)?Meta.cached(it.name||"",it.type==="series"?"series":"movie"):null;}catch(e){m=null;}
 return (m&&m.poster)||it.logo||"";
 }
-/* two different posters per card: one in front, one tilted behind. A small
-   library reuses what it has so the stack never looks half empty */
-function homeShots(items,max){
-var out=[],seen={},i;
-for(i=0;i<items.length&&out.length<max;i++){
-var s=homeArt(items[i]);
-if(!s||seen[s])continue;
-seen[s]=1;out.push(s);
+/* 0.9.65: four posters per card again. The front poster comes from the card's
+own list, so each card still shows its own kind; the three behind come from one
+shared set of six, and each card starts at a different point in it, so the four
+cards do not repeat the same three. One fetch and one decode per file. */
+var HSH={back:null};
+function homeBacks(){
+if(HSH.back)return HSH.back;
+var out=[],seen={},srcs=[st.data.movies,st.data.series,st.data.live],i,j,a,s;
+for(j=0;j<srcs.length&&out.length<6;j++){
+a=srcs[j]||[];
+for(i=0;i<a.length&&out.length<6;i++){s=homeArt(a[i]);if(!s||seen[s])continue;seen[s]=1;out.push(s);}
 }
+if(out.length&&out.length<6){var base=out.slice();i=0;while(out.length<6){out.push(base[i%base.length]);i++;}}
+HSH.back=out;return out;
+}
+/* the back layers are small: the same TMDB file at 185px instead of 342px */
+function homeSmall(u){
+u=String(u||"");
+if(u.indexOf("/t/p/")<0)return u;
+return u.replace(/\/t\/p\/(w\d+|original)\//,"/t/p/w185/");
+}
+function homeShots(items,max,off){
+var out=[],seen={},i,s,backs=homeBacks(),n=backs.length;
+for(i=0;i<items.length&&out.length<1;i++){s=homeArt(items[i]);if(!s||seen[s])continue;seen[s]=1;out.push(s);}
+for(i=0;n&&i<n&&out.length<max;i++){s=backs[(off+i)%n];if(seen[s])continue;seen[s]=1;out.push(s);}
+if(!out.length)for(i=0;i<backs.length&&out.length<max;i++)out.push(backs[i]);
 if(out.length&&out.length<max){var base=out.slice();i=0;while(out.length<max){out.push(base[i%base.length]);i++;}}
 return out;
 }
@@ -1316,11 +1337,16 @@ go();
 }
 function homeCard(kind,items,title,sub,fn){
 var b=el("button","hcard hc-"+kind+" f");
-var pile=el("div","pile"),shots=homeShots(items,2);
-if(shots[1]){
+/* each card starts at a different point in the shared set, so the four
+   collages do not show the same three posters */
+var off={"live":0,"movies":1,"series":2,"fav":3}[kind]||0;
+var pile=el("div","pile"),shots=homeShots(items,4,off);
+var pcls=["p1","p2","p3"],pi;
+for(pi=0;pi<3;pi++){
+if(!shots[pi+1])break;
 var back=document.createElement("img");
-back.className="pl p3";back.alt="";back.decoding="async";
-pile.appendChild(back);homeShot(back,shots[1]);
+back.className="pl "+pcls[pi];back.alt="";back.decoding="async";
+pile.appendChild(back);homeShot(back,homeSmall(shots[pi+1]));
 }
 if(kind==="live"){
 var sc=el("div","pl p4 screen");
@@ -1350,6 +1376,7 @@ return b;
 }
 function homeCards(c){
 c.classList.add("homebg");
+HSH.back=null;
 var wrap=el("div","homecards");
 var favs=Store.favItems();
 wrap.appendChild(homeCard("live",st.data.live,"Live TV","On air right now",function(){st.tab="live";st.view="rows";render();}));
@@ -1357,6 +1384,9 @@ wrap.appendChild(homeCard("movies",st.data.movies,"Movies","Your film library",f
 wrap.appendChild(homeCard("series",st.data.series,"Series","Seasons and episodes",function(){st.tab="series";st.view="rows";render();}));
 wrap.appendChild(homeCard("fav",favs,"Favourites","Saved by you",function(){st.tab="favs";openGrid(I18N.t("Favourites"),favs,false,false);}));
 c.appendChild(wrap);
+/* 0.9.65: the cursor lands on Movies when the home screen comes up, never on
+   Live, so the app does not open a stream or a preview by itself */
+if(!st.noFocus){var mv=wrap.querySelector(".hc-movies")||wrap.querySelector(".hcard");if(mv){try{mv.focus({preventScroll:true});}catch(e){}}}
 }
 /* Sections on the left, six items of the focused section on the right. Only
    those six posters are fetched; the rest wait until a section is opened. */
