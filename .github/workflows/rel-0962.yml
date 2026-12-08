@@ -101,6 +101,7 @@ jobs:
           B64
           tr -d ' \n' < /tmp/c.b64 | base64 -d > /tmp/c.diff
           git apply --verbose /tmp/c.diff
+          npm run build || true
           npm run check
           git commit -am "0.9.66: home collage posters come from each card own section again"
           git remote set-url origin https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git
