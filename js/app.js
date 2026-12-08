@@ -1240,31 +1240,115 @@ settingsPane(cur,pane);
 var on=rail.querySelector(".ritem.on");if(on)on.focus({preventScroll:true});
 }
 /* ---------- 0.9.52: home cards, and the Movies/Series rail ---------- */
-var HIC={
-tv:'<svg viewBox="0 0 96 96"><rect x="8" y="18" width="80" height="56" rx="9"/><path d="M40 36l20 10-20 10z" fill="currentColor" stroke="none"/><path d="M32 84h32"/></svg>',
-movies:'<svg viewBox="0 0 96 96"><path d="M14 34h68v44a8 8 0 0 1-8 8H22a8 8 0 0 1-8-8z"/><path d="M14 34l8-16h68l-8 16z"/><path d="M36 18l-8 16M56 18l-8 16M76 18l-8 16"/></svg>',
-series:'<svg viewBox="0 0 96 96"><path d="M48 12l36 16-36 16L12 28z"/><path d="M12 46l36 16 36-16"/><path d="M12 62l36 16 36-16"/></svg>',
-fav:'<svg viewBox="0 0 96 96"><path d="M48 12l11 23 25 3-18 18 4 25-22-12-22 12 4-25-18-18 25-3z"/></svg>'
-};
-function homeCard(ic,title,items,sub,fn){
-var b=el("button","hcard f");
-var i=el("div","hi");i.innerHTML=ic;b.appendChild(i);
+/* 0.9.62: the four home cards are poster collages. Each card stacks four
+   layers at different depths, and on focus they slide at different speeds
+   (parallax). Transform and opacity only, so the TV keeps it cheap. */
+function homeArt(it){
+if(!it)return "";
+if(it.type==="live"){
+if(it.logo)return it.logo;
+var nb="";try{nb=(window.netBadgeFor&&netBadgeFor(it.name||""))||"";}catch(e){}
+if(nb)return nb;
+var fl=null;try{fl=window.countryOf?countryOf(it.cat||it.name):null;}catch(e){}
+return (fl&&fl.f)||"";
+}
+var m=null;
+try{m=(window.Meta&&Meta.cached)?Meta.cached(it.name||"",it.type==="series"?"series":"movie"):null;}catch(e){m=null;}
+return (m&&m.poster)||it.logo||"";
+}
+/* four different posters; a small library reuses what it has so the stack
+   never looks half empty */
+function homeShots(items,max){
+var out=[],seen={},i;
+for(i=0;i<items.length&&out.length<max;i++){
+var s=homeArt(items[i]);
+if(!s||seen[s])continue;
+seen[s]=1;out.push(s);
+}
+if(out.length&&out.length<max){var base=out.slice();i=0;while(out.length<max){out.push(base[i%base.length]);i++;}}
+return out;
+}
+function homeShot(img,src){
+if(window.IQ&&IQ.pending){IQ.pending.push({_img:img,_src:src});pumpImgs();}
+else img.src=src;
+}
+var HP={hls:null,v:null,card:null,t:0};
+function homePvStop(){
+clearTimeout(HP.t);HP.t=0;
+if(HP.hls){try{HP.hls.destroy();}catch(e){}HP.hls=null;}
+var v=HP.v;HP.v=null;
+if(v){try{v.pause();}catch(e){}try{v.removeAttribute("src");}catch(e){}try{v.load();}catch(e){}}
+if(HP.card){try{HP.card.classList.remove("pv-on");}catch(e){}}
+HP.card=null;
+}
+window.__homePvStop=homePvStop;
+/* the first channel plays muted on the card while it holds focus, and stops
+   the moment focus leaves: one connection, never two */
+function homePvStart(card,idx){
+var list=st.data.live||[];
+if(!card||!document.body.contains(card))return;
+var it=list[idx||0];
+var v=card.querySelector("video.pv");
+if(!it||!it.url||!v){homePvStop();return;}
+homePvStop();HP.card=card;HP.v=v;
+var url=String(it.url);
+var fail=function(){var n=(idx||0)+1;if(n<3&&n<list.length&&list[n]&&list[n].url)homePvStart(card,n);else homePvStop();};
+var go=function(){try{var p=v.play();if(p&&p.catch)p.catch(function(){});}catch(e){}};
+v.addEventListener("playing",function(){if(HP.v===v&&HP.card===card)card.classList.add("pv-on");});
+v.addEventListener("error",fail);
+if(/\.m3u8(\?|$)/i.test(url)&&!window.Hls){ensureHls(function(){if(window.Hls&&HP.card===card)homePvStart(card,idx);else homePvStop();});return;}
+if(/\.m3u8(\?|$)/i.test(url)&&Hls.isSupported()){
+HP.hls=new Hls({capLevelToPlayerSize:true,startLevel:0,maxBufferLength:6,maxMaxBufferLength:10,autoStartLoad:true});
+HP.hls.loadSource(url);HP.hls.attachMedia(v);
+HP.hls.on(Hls.Events.ERROR,function(_,d){if(d&&d.fatal)fail();});
+}else{v.src=url;}
+go();
+}
+function homeCard(kind,items,title,sub,fn){
+var b=el("button","hcard hc-"+kind+" f");
+var pile=el("div","pile"),shots=homeShots(items,4),i;
+for(i=0;i<3;i++){
+if(!shots[i])break;
+var im=document.createElement("img");
+im.className="pl p"+(i+1);im.alt="";im.decoding="async";
+pile.appendChild(im);homeShot(im,shots[i]);
+}
+if(kind==="live"){
+var sc=el("div","pl p4 screen");
+if(shots[3]){var sh=document.createElement("img");sh.className="shot";sh.alt="";sc.appendChild(sh);homeShot(sh,shots[3]);}
+var vd=document.createElement("video");
+vd.className="pv";vd.muted=true;vd.setAttribute("muted","");vd.setAttribute("playsinline","");vd.setAttribute("preload","none");
+sc.appendChild(vd);
+sc.appendChild(el("span","ld",""));
+pile.appendChild(sc);
+}else if(shots[3]){
+var hr=document.createElement("img");
+hr.className="pl p4";hr.alt="";hr.decoding="async";
+pile.appendChild(hr);homeShot(hr,shots[3]);
+}
+b.appendChild(el("div","wash",""));
+b.appendChild(pile);
+b.appendChild(el("div","scrim",""));
 var bot=el("div","hb");
 bot.appendChild(el("div","ht",title));
 bot.appendChild(el("div","hn",cntLabel(items)));
 bot.appendChild(el("div","hs",sub));
 b.appendChild(bot);
 b.onclick=function(){rememberFocus();fn();};
+if(kind==="live"){
+b.addEventListener("focus",function(){clearTimeout(HP.t);HP.t=setTimeout(function(){homePvStart(b,0);},900);});
+b.addEventListener("blur",function(){homePvStop();});
+}
 return b;
 }
 function homeCards(c){
 c.classList.add("homebg");
 var wrap=el("div","homecards");
 var favs=Store.favItems();
-wrap.appendChild(homeCard(HIC.tv,"Live TV",st.data.live,"On air right now",function(){st.tab="live";st.view="rows";render();}));
-wrap.appendChild(homeCard(HIC.movies,"Movies",st.data.movies,"Your film library",function(){st.tab="movies";st.view="rows";render();}));
-wrap.appendChild(homeCard(HIC.series,"Series",st.data.series,"Seasons and episodes",function(){st.tab="series";st.view="rows";render();}));
-wrap.appendChild(homeCard(HIC.fav,"Favorite",favs,"Saved by you",function(){st.tab="favs";openGrid(I18N.t("Favourites"),favs,false,false);}));
+wrap.appendChild(homeCard("live",st.data.live,"Live TV","On air right now",function(){st.tab="live";st.view="rows";render();}));
+wrap.appendChild(homeCard("movies",st.data.movies,"Movies","Your film library",function(){st.tab="movies";st.view="rows";render();}));
+wrap.appendChild(homeCard("series",st.data.series,"Series","Seasons and episodes",function(){st.tab="series";st.view="rows";render();}));
+wrap.appendChild(homeCard("fav",favs,"Favourites","Saved by you",function(){st.tab="favs";openGrid(I18N.t("Favourites"),favs,false,false);}));
 c.appendChild(wrap);
 }
 /* Sections on the left, six items of the focused section on the right. Only
@@ -1327,6 +1411,7 @@ if(btns[start]&&!st.noFocus){try{btns[start].focus({preventScroll:true});}catch(
 function render(){
 I18N.apply();
 if(window.__pvStop)window.__pvStop();
+if(window.__homePvStop)window.__homePvStop();
 $("brand").textContent=APP_CONFIG.name;
 var TABL={home:"Home",live:"Live TV",movies:"Movies",series:"Series",search:"Search",sources:"Settings"};
 Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(b){if(!TABL[b.dataset.tab])return;var lb=I18N.t(TABL[b.dataset.tab]);if(b.dataset.ic){b.setAttribute("aria-label",lb);b.title=lb;}else{b.textContent=lb;}});
