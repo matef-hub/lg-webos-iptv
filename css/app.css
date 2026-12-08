@@ -159,12 +159,24 @@ body.rtl #dialog.compact .switch .btn{margin:0 0 10px 10px}
 #splash{position:absolute;background-color:#0c0d12;top:0;right:0;bottom:0;left:0;z-index:100;background:radial-gradient(circle at 50% 38%,#2a2160 0%,#0c0d12 62%);transition:opacity .45s}
 #splash.out{opacity:0;pointer-events:none}
 .sp-c{position:absolute;left:0;right:0;top:250px;text-align:center}
-.sp-name{font-size:84px;font-weight:800;margin-top:12px;letter-spacing:1px}
-.sp-name span{background:linear-gradient(90deg,#8d6bff,#33d6c5);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* 0.9.65: the splash says the name instead of drawing a progress bar. The four
+   letters run in one behind the other, overshoot a touch, and settle in a row
+   under the icon. Transform and opacity only, about a second, and it plays
+   once: nothing here keeps animating while the app loads. */
+.sp-name{font-size:84px;font-weight:800;margin-top:12px;letter-spacing:1px;display:flex;justify-content:center;align-items:flex-end}
+.sp-name span{display:inline-block;background:linear-gradient(90deg,#8d6bff,#33d6c5);-webkit-background-clip:text;background-clip:text;color:transparent;animation:sprun .8s cubic-bezier(.22,.9,.28,1) both}
+.sp-name span:nth-child(1){animation-delay:.02s}
+.sp-name span:nth-child(2){animation-delay:.13s}
+.sp-name span:nth-child(3){animation-delay:.24s}
+.sp-name span:nth-child(4){animation-delay:.35s}
+@keyframes sprun{
+0%{transform:translate3d(-130px,30px,0) rotate(-16deg) scale(.72);opacity:0}
+45%{transform:translate3d(12px,-12px,0) rotate(7deg) scale(1.07);opacity:1}
+72%{transform:translate3d(-4px,3px,0) rotate(-3deg) scale(.99)}
+100%{transform:translate3d(0,0,0) rotate(0) scale(1);opacity:1}
+}
 .sp-tag{font-size:30px;color:#c4c8d8;margin-top:10px}
-.sp-line{width:420px;height:4px;margin:56px auto 18px;background:rgba(255,255,255,0.13);border-radius:4px;overflow:hidden}
-.sp-line i{display:block;width:40%;height:100%;background:linear-gradient(90deg,#8d6bff,#8d6bff);border-radius:4px;animation:spl 1.3s ease-in-out infinite}
-@keyframes spl{0%{margin-left:-40%}100%{margin-left:100%}}
+.sp-load{margin-top:52px}
 .sp-load{font-size:22px;color:#868ca1}
 .sp-credit{position:absolute;left:48px;bottom:40px;font-size:22px;color:#9aa0b6}
 
@@ -739,20 +751,46 @@ body.rtl #tabs{right:auto;left:300px}
 .homecards{display:flex;padding:190px 96px 0}
 .homecards>*+*{margin-left:26px}
 body.rtl .homecards>*+*{margin-left:0;margin-right:26px}
-/* 0.9.63: the home cards stay poster collages, but light: two layers per card
-instead of four, no idle float animation, no video on focus, one soft shadow
-instead of three. Only transform animates, and quickly. */
+/* 0.9.65: four posters per card again, but nothing inside the collage moves.
+Every layer is placed once with a plain transform: no idle float, no parallax
+on focus, no blur, no filter, no transition. The three back layers share one
+small set of posters across all four cards (see homeShots), so the same files
+are fetched and decoded once instead of sixteen times. */
 .hcard{position:relative;flex:1;min-width:0;height:700px;border-radius:26px;border:1px solid rgba(255,255,255,.14);overflow:hidden;padding:0;color:#fff;text-align:left;background:#0f131c;transition:transform .14s ease-out,box-shadow .14s ease-out}
 .hc-live{background:linear-gradient(165deg,#ff4d6d,#ff7a4d 58%,#5c0f22)}
 .hc-movies{background:linear-gradient(165deg,#8b5cf6,#a855f7 58%,#2a0f57)}
 .hc-series{background:linear-gradient(165deg,#0f9e8e,#22c39a 58%,#053b37)}
 .hc-fav{background:linear-gradient(165deg,#f59e0b,#fb7185 58%,#4e0f20)}
 .hcard .pile{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden}
-.hcard .pl{position:absolute;border-radius:14px;object-fit:cover;background:#0d1119;box-shadow:0 16px 30px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.18);transition:transform .16s ease-out}
+.hcard .pl{position:absolute;border-radius:14px;object-fit:cover;background:#0d1119;box-shadow:0 16px 30px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.18)}
+.hcard .p1{width:170px;height:236px;left:-36px;top:64px;transform:rotate(-14deg);opacity:.5}
+.hcard .p2{width:178px;height:248px;left:246px;top:44px;transform:rotate(13deg);opacity:.58}
 .hcard .p3{width:200px;height:278px;left:212px;top:172px;transform:rotate(8deg);opacity:.85}
 .hcard .p4{width:240px;height:332px;left:68px;top:98px;transform:rotate(-3deg);border:2px solid rgba(255,255,255,.42);box-shadow:0 22px 40px rgba(0,0,0,.6)}
-.hc-live .p3{width:166px;height:94px;left:240px;top:176px;transform:rotate(6deg);opacity:.8}
 .hc-live .p4{width:272px;height:153px;left:68px;top:146px;transform:rotate(-2deg)}
+/* 0.9.65: the collage gets its pulse of life back, at a price the TV can pay.
+   Three slow things, transform and opacity only, nothing else animates: the
+   whole stack drifts a few pixels, the front poster breathes a hair (ken-burns
+   style), and the two outer back posters fade between two opacities. The four
+   cards run out of step so nothing moves in unison, and the live card only
+   drifts, so the video underneath is never scaled. The global pf-nomotion rule
+   (light mode, reduced motion) switches all of it off. */
+.hcard .pile{animation:hdrift 14s ease-in-out infinite alternate}
+@keyframes hdrift{from{transform:translate3d(0,5px,0)}to{transform:translate3d(0,-7px,0)}}
+.hc-movies .p4,.hc-series .p4,.hc-fav .p4{animation:hbreathe 26s ease-in-out infinite alternate}
+@keyframes hbreathe{from{transform:rotate(-3deg) scale(1)}to{transform:rotate(-2.3deg) scale(1.04)}}
+.hcard .p1{animation:hfade1 12s ease-in-out infinite alternate}
+@keyframes hfade1{from{opacity:.42}to{opacity:.62}}
+.hcard .p2{animation:hfade2 14s ease-in-out infinite alternate}
+@keyframes hfade2{from{opacity:.5}to{opacity:.7}}
+.hc-movies .pile{animation-duration:15s;animation-delay:-3.5s}
+.hc-series .pile{animation-duration:16.5s;animation-delay:-7s}
+.hc-fav .pile{animation-duration:13s;animation-delay:-10.5s}
+.hc-movies .p4{animation-delay:-3.5s}
+.hc-series .p4{animation-delay:-7s}
+.hc-fav .p4{animation-delay:-10.5s}
+.hc-movies .p1,.hc-series .p2,.hc-fav .p3{animation-delay:-4s}
+.hc-movies .p2,.hc-series .p1,.hc-fav .p2{animation-delay:-8s}
 .hcard .screen{display:block;overflow:hidden;background:#05070c}
 .hcard .screen .shot{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:.92}
 .hcard .screen .ld{position:absolute;left:12px;top:12px;width:11px;height:11px;border-radius:50%;background:#ff3b5c;box-shadow:0 0 0 4px rgba(255,59,92,.22)}
@@ -769,8 +807,6 @@ instead of three. Only transform animates, and quickly. */
 .hc-movies:focus,.hc-movies.focus{box-shadow:0 0 0 4px rgba(255,255,255,.22),0 0 32px 5px rgba(168,85,247,.45),0 22px 44px rgba(0,0,0,.55)}
 .hc-series:focus,.hc-series.focus{box-shadow:0 0 0 4px rgba(255,255,255,.22),0 0 32px 5px rgba(34,195,154,.45),0 22px 44px rgba(0,0,0,.55)}
 .hc-fav:focus,.hc-fav.focus{box-shadow:0 0 0 4px rgba(255,255,255,.22),0 0 32px 5px rgba(251,113,133,.45),0 22px 44px rgba(0,0,0,.55)}
-.hcard:focus .p3{transform:translate3d(-10px,-16px,0) rotate(4deg);opacity:.95}
-.hcard:focus .p4{transform:translate3d(0,-8px,0) scale(1.02)}
 .lib{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;padding:172px 72px 72px}
 .librail{width:420px;flex:0 0 auto;display:flex;flex-direction:column;min-height:0;margin-right:60px}
 body.rtl .librail{margin-right:0;margin-left:60px}
