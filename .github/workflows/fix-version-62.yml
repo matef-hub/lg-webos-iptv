@@ -1,0 +1,34 @@
+name: fix-version-62
+on:
+  push:
+    branches: [ tmp/uitv6 ]
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Apply the patch, prove it green, push the branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          git config user.name "Mohamed Atef"
+          git config user.email "matef@users.noreply.github.com"
+          git checkout -B fix/version-62
+          cat > /tmp/fix.b64 <<'B64'
+          ZGlmZiAtLWdpdCBhL2pzL2NvbmZpZy5qcyBiL2pzL2NvbmZpZy5qcwppbmRleCA5NWE1ZTFiLi45MDdmOGJlIDEwMDY0NAotLS0gYS9qcy9jb25maWcuanMKKysrIGIvanMvY29uZmlnLmpzCkBAIC0xLDIgKzEsMiBAQAogLy8gQnJhbmRpbmcgbGl2ZXMgaGVyZSBhbmQgaW4gYXBwaW5mby5qc29uICgidGl0bGUiLCAiaWQiKS4gQ2hhbmdlIGFmdGVyIG5hbWluZy4KLXdpbmRvdy5BUFBfQ09ORklHID0geyBuYW1lOiAib1RUbyIsIHZlcnNpb246ICIwLjkuNjEiLCB0YWdsaW5lOiAiQnJpbmcgeW91ciBvd24gcGxheWxpc3QiLCB3ZWF0aGVyOiB7IGxhdDogMzEuMjAsIGxvbjogMjkuOTIsIGxhYmVsOiAiQWxleGFuZHJpYSIgfSB9Oword2luZG93LkFQUF9DT05GSUcgPSB7IG5hbWU6ICJvVFRvIiwgdmVyc2lvbjogIjAuOS42MiIsIHRhZ2xpbmU6ICJCcmluZyB5b3VyIG93biBwbGF5bGlzdCIsIHdlYXRoZXI6IHsgbGF0OiAzMS4yMCwgbG9uOiAyOS45MiwgbGFiZWw6ICJBbGV4YW5kcmlhIiB9IH07Cg==
+          B64
+          tr -d ' \t\r\n' < /tmp/fix.b64 | base64 -d > /tmp/fix.diff
+          git apply --check /tmp/fix.diff
+          git apply --whitespace=nowarn /tmp/fix.diff
+          npm run build
+          npm run check
+          git add js/config.js
+          git commit -m "0.9.62: bump the version string in js/config.js"
+          git remote set-url origin https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git
+          git push -f origin fix/version-62
