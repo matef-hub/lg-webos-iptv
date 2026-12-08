@@ -1,31 +1,38 @@
-name: push-bump-0964
+name: rel-0964
 on:
   push:
     branches: [ tmp/uitv6 ]
 permissions:
   contents: write
 jobs:
-  push:
+  rel:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 0
-      - name: Bump to 0.9.64 and push the branch
+      - name: Build the ipk from main and publish the release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
           git config user.name "Mohamed Atef"
           git config user.email "matef@users.noreply.github.com"
-          git checkout -B rel/0.9.64
-          sed -i 's/0\.9\.63/0.9.64/g' appinfo.json package.json js/config.js README.md README.ar.md
-          git diff --stat
-          node scripts/check-es5.js
-          npm test
-          npm run build
-          npm run check
-          git commit -am "0.9.64"
-          git remote set-url origin https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git
-          git push -f origin rel/0.9.64
+          mkdir -p dist
+          python3 scripts/build-ipk.py 0.9.64 dist/otto-0.9.64-clean.ipk
+          python3 scripts/check-ipk.py dist/otto-0.9.64-clean.ipk
+          ls -l dist
+          sha256sum dist/otto-0.9.64-clean.ipk
+          git tag -f v0.9.64 origin/main
+          git push -f origin refs/tags/v0.9.64
+          cat > /tmp/notes.md <<'N'
+          The home screen, the channel logos, and the bars at the bottom.
+
+          - The home cards draw two layers instead of four, with no idle animation and one soft shadow, so the screen is lighter and the focus moves faster.
+          - The muted preview of the first channel is back on cheaper terms: it waits 1.4 seconds on the focused card, runs one video at a time, asks HLS for the lowest rendition with a short buffer, and stops the moment focus leaves. Reduced motion turns it off.
+          - Channel logos sit on a dark tile instead of a white plate, in the channel list and in the preview panel, so a white logo stays visible. A channel with no logo shows its name or initials there.
+          - The key-legend bars are gone from every screen, and the lists take the space they used.
+          - Version 0.9.64.
+          N
+          gh release create v0.9.64 dist/otto-0.9.64-clean.ipk --title "v0.9.64" --notes-file /tmp/notes.md
