@@ -1256,8 +1256,8 @@ var m=null;
 try{m=(window.Meta&&Meta.cached)?Meta.cached(it.name||"",it.type==="series"?"series":"movie"):null;}catch(e){m=null;}
 return (m&&m.poster)||it.logo||"";
 }
-/* four different posters; a small library reuses what it has so the stack
-   never looks half empty */
+/* two different posters per card: one in front, one tilted behind. A small
+   library reuses what it has so the stack never looks half empty */
 function homeShots(items,max){
 var out=[],seen={},i;
 for(i=0;i<items.length&&out.length<max;i++){
@@ -1272,61 +1272,68 @@ function homeShot(img,src){
 if(window.IQ&&IQ.pending){IQ.pending.push({_img:img,_src:src});pumpImgs();}
 else img.src=src;
 }
+/* 0.9.63: the muted preview of the first channel is back, but cheap: it waits
+   1.4s on the focused card, runs one video at a time, asks HLS for the lowest
+   rendition with a short buffer, and stops the moment focus leaves. Nothing
+   is created or fetched while the card sits idle, and reduced motion turns it
+   off. */
 var HP={hls:null,v:null,card:null,t:0};
 function homePvStop(){
 clearTimeout(HP.t);HP.t=0;
 if(HP.hls){try{HP.hls.destroy();}catch(e){}HP.hls=null;}
 var v=HP.v;HP.v=null;
-if(v){try{v.pause();}catch(e){}try{v.removeAttribute("src");}catch(e){}try{v.load();}catch(e){}}
+if(v){try{v.pause();}catch(e){}try{v.removeAttribute("src");}catch(e){}try{v.load();}catch(e){}if(v.parentNode)v.parentNode.removeChild(v);}
 if(HP.card){try{HP.card.classList.remove("pv-on");}catch(e){}}
 HP.card=null;
 }
 window.__homePvStop=homePvStop;
-/* the first channel plays muted on the card while it holds focus, and stops
-   the moment focus leaves: one connection, never two */
+function homeReduced(){
+try{return !!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);}catch(e){return false;}
+}
 function homePvStart(card,idx){
 var list=st.data.live||[];
-if(!card||!document.body.contains(card))return;
+if(!card||!card._screen||!document.body.contains(card))return;
+if(homeReduced())return;
 var it=list[idx||0];
-var v=card.querySelector("video.pv");
-if(!it||!it.url||!v){homePvStop();return;}
-homePvStop();HP.card=card;HP.v=v;
+if(!it||!it.url)return;
+homePvStop();
+var sc=card._screen;
+var v=document.createElement("video");
+v.className="pv";v.muted=true;v.setAttribute("muted","");v.setAttribute("playsinline","");v.setAttribute("preload","none");
+sc.appendChild(v);
+HP.v=v;HP.card=card;
 var url=String(it.url);
-var fail=function(){var n=(idx||0)+1;if(n<3&&n<list.length&&list[n]&&list[n].url)homePvStart(card,n);else homePvStop();};
 var go=function(){try{var p=v.play();if(p&&p.catch)p.catch(function(){});}catch(e){}};
-v.addEventListener("playing",function(){if(HP.v===v&&HP.card===card)card.classList.add("pv-on");});
-v.addEventListener("error",fail);
-if(/\.m3u8(\?|$)/i.test(url)&&!window.Hls){ensureHls(function(){if(window.Hls&&HP.card===card)homePvStart(card,idx);else homePvStop();});return;}
+v.addEventListener("playing",function(){if(HP.v===v)card.classList.add("pv-on");});
+v.addEventListener("error",function(){if(HP.v===v)homePvStop();});
+if(/\.m3u8(\?|$)/i.test(url)&&!window.Hls){ensureHls(function(){if(window.Hls&&HP.card===card)homePvStart(card,idx);});return;}
 if(/\.m3u8(\?|$)/i.test(url)&&Hls.isSupported()){
-HP.hls=new Hls({capLevelToPlayerSize:true,startLevel:0,maxBufferLength:6,maxMaxBufferLength:10,autoStartLoad:true});
+HP.hls=new Hls({capLevelToPlayerSize:true,startLevel:0,maxBufferLength:3,maxMaxBufferLength:4,enableWorker:false,autoStartLoad:true});
 HP.hls.loadSource(url);HP.hls.attachMedia(v);
-HP.hls.on(Hls.Events.ERROR,function(_,d){if(d&&d.fatal)fail();});
+HP.hls.on(Hls.Events.ERROR,function(_,d){if(d&&d.fatal&&HP.v===v)homePvStop();});
 }else{v.src=url;}
 go();
 }
 function homeCard(kind,items,title,sub,fn){
 var b=el("button","hcard hc-"+kind+" f");
-var pile=el("div","pile"),shots=homeShots(items,4),i;
-for(i=0;i<3;i++){
-if(!shots[i])break;
-var im=document.createElement("img");
-im.className="pl p"+(i+1);im.alt="";im.decoding="async";
-pile.appendChild(im);homeShot(im,shots[i]);
+var pile=el("div","pile"),shots=homeShots(items,2);
+if(shots[1]){
+var back=document.createElement("img");
+back.className="pl p3";back.alt="";back.decoding="async";
+pile.appendChild(back);homeShot(back,shots[1]);
 }
 if(kind==="live"){
 var sc=el("div","pl p4 screen");
-if(shots[3]){var sh=document.createElement("img");sh.className="shot";sh.alt="";sc.appendChild(sh);homeShot(sh,shots[3]);}
-var vd=document.createElement("video");
-vd.className="pv";vd.muted=true;vd.setAttribute("muted","");vd.setAttribute("playsinline","");vd.setAttribute("preload","none");
-sc.appendChild(vd);
+if(shots[0]){var sh=document.createElement("img");sh.className="shot";sh.alt="";sc.appendChild(sh);homeShot(sh,shots[0]);}
+else sc.appendChild(el("div","sn",String((items[0]&&items[0].name)||title).toUpperCase()));
 sc.appendChild(el("span","ld",""));
+b._screen=sc;
 pile.appendChild(sc);
-}else if(shots[3]){
-var hr=document.createElement("img");
-hr.className="pl p4";hr.alt="";hr.decoding="async";
-pile.appendChild(hr);homeShot(hr,shots[3]);
+}else if(shots[0]){
+var fr=document.createElement("img");
+fr.className="pl p4";fr.alt="";fr.decoding="async";
+pile.appendChild(fr);homeShot(fr,shots[0]);
 }
-b.appendChild(el("div","wash",""));
 b.appendChild(pile);
 b.appendChild(el("div","scrim",""));
 var bot=el("div","hb");
@@ -1336,7 +1343,7 @@ bot.appendChild(el("div","hs",sub));
 b.appendChild(bot);
 b.onclick=function(){rememberFocus();fn();};
 if(kind==="live"){
-b.addEventListener("focus",function(){clearTimeout(HP.t);HP.t=setTimeout(function(){homePvStart(b,0);},900);});
+b.addEventListener("focus",function(){clearTimeout(HP.t);HP.t=setTimeout(function(){homePvStart(b,0);},1400);});
 b.addEventListener("blur",function(){homePvStop();});
 }
 return b;
@@ -1701,12 +1708,9 @@ var colA=el("div","lcA"),colB=el("div","lcB"),pv=el("div","lcP");
    element. It never takes focus and never opens a second screen. */
 var pvV=document.createElement("video");pvV.className="pvv2";pvV.setAttribute("playsinline","");pvV.muted=true;pvV.setAttribute("muted","");pvV.controls=false;
 w.appendChild(colA);w.appendChild(colB);
-var hbar=el("div","lchint");
-[["OK","Watch"],["Hold OK","Options"],["Blue","Favourites"]].forEach(function(h){
-var sp=el("span","lch");sp.appendChild(el("b","",h[0]));sp.appendChild(document.createTextNode("  "+I18N.t(h[1])));hbar.appendChild(sp);
-});
-var posEl=el("div","lcpos","");hbar.appendChild(posEl);
-w.appendChild(hbar);
+/* 0.9.64: no key-legend bar on any screen. The position counter moves up into
+   the column title, and the list takes the space the bar used. */
+var posEl=el("div","lcpos","");
 /* 0.9.58: right column shows the focused channel. No guide data here: this
    provider sends no EPG, so there is no now/next and no progress bar. */
 var pv=el("div","lcC");
@@ -1873,6 +1877,7 @@ return;
 }
 var items=liveItems(),to=Math.min(items.length,live.shown);live._n=items.length;
 title.textContent=(live.mode==="guide"?I18N.t("Guide")+"  \u00B7  ":"")+I18N.t(catLabel())+"  \u00B7  "+items.length+I18N.t(" channels");
+if(posEl)title.appendChild(posEl);
 if(!items.length){list.appendChild(el("div","empty",live.cat==="fav"?"No favourite channels yet. Hold OK on a channel to add one.":live.cat==="hist"?"Nothing watched yet.":"No channels match."));return;}
 for(var i=0;i<to;i++)(function(it,idx){
 var b=el("button","lrow2 f"+(pvP.it===it?" on2":""));
@@ -1907,8 +1912,8 @@ bar.appendChild(sbi);
 if(live.q){var cl=el("button","btn f lbtn","Clear search");cl.onclick=function(){live.q="";live.shown=60;render();var f=$("live_cat");if(f)f.focus({preventScroll:true});};bar.appendChild(cl);}
 var left=el("div","liveleft");w.appendChild(left);
 var pv=el("div","livepv");w.appendChild(pv);
-var pvLogo=el("div","pvlogo"),pvName=el("div","pvname",""),pvCat=el("div","pvcat",""),pvNow=el("div","pvnow",""),pvNext=el("div","pvnext",""),pvHint=el("div","pvhint","OK  Watch      Hold OK  Favourite");
-[pvLogo,pvName,pvCat,pvNow,pvNext,pvHint].forEach(function(x){pv.appendChild(x);});
+var pvLogo=el("div","pvlogo"),pvName=el("div","pvname",""),pvCat=el("div","pvcat",""),pvNow=el("div","pvnow",""),pvNext=el("div","pvnext","");
+[pvLogo,pvName,pvCat,pvNow,pvNext].forEach(function(x){pv.appendChild(x);});
 var curIt=null;
 var showPv=function(it){
 curIt=it;pvName.textContent=it.name||"";pvCat.textContent=it.cat||"";
@@ -2434,7 +2439,7 @@ box.appendChild(c);
 };
 redraw=draw;
 draw();
-var bb=btn(d,"Back",closeDialog);bb.className+=" epback";bb.parentNode.insertBefore(bb,tabs.nextSibling);d.appendChild(el("div","hints","OK  Play        BACK  Return"));
+var bb=btn(d,"Back",closeDialog);bb.className+=" epback";bb.parentNode.insertBefore(bb,tabs.nextSibling);
 setTimeout(function(){var f0=null,cs=box.querySelectorAll(".ep"),ci;if(focusId){for(ci=0;ci<cs.length;ci++){if(cs[ci]._eid===focusId){f0=cs[ci];break;}}}if(!f0)f0=cs[0];if(f0){f0.focus({preventScroll:true});try{f0.onfocus();}catch(e){}}},30);
 });
 /* Real episode names: only fetch when at least one episode is missing a
