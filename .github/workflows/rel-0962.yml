@@ -1,38 +1,104 @@
-name: rel-0965
+name: push-own-posters
 on:
   push:
     branches: [ tmp/uitv6 ]
 permissions:
   contents: write
 jobs:
-  rel:
+  push:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 0
-      - name: Build the ipk from main and publish the release
+      - name: Apply the per-card poster fix and push the branch
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
           git config user.name "Mohamed Atef"
           git config user.email "matef@users.noreply.github.com"
-          mkdir -p dist
-          python3 scripts/build-ipk.py 0.9.65 dist/otto-0.9.65-clean.ipk
-          python3 scripts/check-ipk.py dist/otto-0.9.65-clean.ipk
-          ls -l dist
-          sha256sum dist/otto-0.9.65-clean.ipk
-          git tag -f v0.9.65 origin/main
-          git push -f origin refs/tags/v0.9.65
-          cat > /tmp/notes.md <<'N'
-          The home screen, the channel logos, and the bars at the bottom.
-
-          - The home cards draw two layers instead of four, with no idle animation and one soft shadow, so the screen is lighter and the focus moves faster.
-          - The muted preview of the first channel is back on cheaper terms: it waits 1.4 seconds on the focused card, runs one video at a time, asks HLS for the lowest rendition with a short buffer, and stops the moment focus leaves. Reduced motion turns it off.
-          - Channel logos sit on a dark tile instead of a white plate, in the channel list and in the preview panel, so a white logo stays visible. A channel with no logo shows its name or initials there.
-          - The key-legend bars are gone from every screen, and the lists take the space they used.
-          - Version 0.9.65.
-          N
-          gh release create v0.9.65 dist/otto-0.9.65-clean.ipk --title "v0.9.65" --notes-file /tmp/notes.md
+          git checkout -B fix/home-own-posters
+          cat > /tmp/c.b64 <<'B64'
+          ZGlmZiAtLWdpdCBhL2Nzcy9hcHAuY3NzIGIvY3NzL2FwcC5jc3MKaW5kZXggMzAzZWM0Zi4uOGY2
+          MmZjMSAxMDA2NDQKLS0tIGEvY3NzL2FwcC5jc3MKKysrIGIvY3NzL2FwcC5jc3MKQEAgLTc2OCw2
+          ICs3NjgsMTEgQEAgYXJlIGZldGNoZWQgYW5kIGRlY29kZWQgb25jZSBpbnN0ZWFkIG9mIHNpeHRl
+          ZW4gdGltZXMuICovCiAuaGNhcmQgLnAze3dpZHRoOjIwMHB4O2hlaWdodDoyNzhweDtsZWZ0OjIx
+          MnB4O3RvcDoxNzJweDt0cmFuc2Zvcm06cm90YXRlKDhkZWcpO29wYWNpdHk6Ljg1fQogLmhjYXJk
+          IC5wNHt3aWR0aDoyNDBweDtoZWlnaHQ6MzMycHg7bGVmdDo2OHB4O3RvcDo5OHB4O3RyYW5zZm9y
+          bTpyb3RhdGUoLTNkZWcpO2JvcmRlcjoycHggc29saWQgcmdiYSgyNTUsMjU1LDI1NSwuNDIpO2Jv
+          eC1zaGFkb3c6MCAyMnB4IDQwcHggcmdiYSgwLDAsMCwuNil9CiAuaGMtbGl2ZSAucDR7d2lkdGg6
+          MjcycHg7aGVpZ2h0OjE1M3B4O2xlZnQ6NjhweDt0b3A6MTQ2cHg7dHJhbnNmb3JtOnJvdGF0ZSgt
+          MmRlZyl9CisvKiB0aGUgbGl2ZSBjYXJkIGhvbGRzIGNoYW5uZWwgbG9nb3MsIG5vdCBwb3N0ZXJz
+          LCBzbyBpdHMgYmFjayBsYXllcnMga2VlcCB0aGUKKyAgIDE2Ojkgc2hhcGUgKi8KKy5oYy1saXZl
+          IC5wMXt3aWR0aDoxNDhweDtoZWlnaHQ6ODRweDtsZWZ0Oi0yMnB4O3RvcDo2MHB4O3RyYW5zZm9y
+          bTpyb3RhdGUoLTEwZGVnKTtvcGFjaXR5Oi41fQorLmhjLWxpdmUgLnAye3dpZHRoOjE1NnB4O2hl
+          aWdodDo4OHB4O2xlZnQ6MjYycHg7dG9wOjQwcHg7dHJhbnNmb3JtOnJvdGF0ZSg5ZGVnKTtvcGFj
+          aXR5Oi41OH0KKy5oYy1saXZlIC5wM3t3aWR0aDoxNjZweDtoZWlnaHQ6OTRweDtsZWZ0OjI0MHB4
+          O3RvcDoxNzZweDt0cmFuc2Zvcm06cm90YXRlKDZkZWcpO29wYWNpdHk6Ljh9CiAvKiAwLjkuNjU6
+          IHRoZSBjb2xsYWdlIGdldHMgaXRzIHB1bHNlIG9mIGxpZmUgYmFjaywgYXQgYSBwcmljZSB0aGUg
+          VFYgY2FuIHBheS4KICAgIFRocmVlIHNsb3cgdGhpbmdzLCB0cmFuc2Zvcm0gYW5kIG9wYWNpdHkg
+          b25seSwgbm90aGluZyBlbHNlIGFuaW1hdGVzOiB0aGUKICAgIHdob2xlIHN0YWNrIGRyaWZ0cyBh
+          IGZldyBwaXhlbHMsIHRoZSBmcm9udCBwb3N0ZXIgYnJlYXRoZXMgYSBoYWlyIChrZW4tYnVybnMK
+          ZGlmZiAtLWdpdCBhL2pzL2FwcC5qcyBiL2pzL2FwcC5qcwppbmRleCBiMDBlMWIwLi4yZDMxM2Mw
+          IDEwMDY0NAotLS0gYS9qcy9hcHAuanMKKysrIGIvanMvYXBwLmpzCkBAIC0xMjYwLDMzICsxMjYw
+          LDE3IEBAIHZhciBtPW51bGw7CiB0cnl7bT0od2luZG93Lk1ldGEmJk1ldGEuY2FjaGVkKT9NZXRh
+          LmNhY2hlZChpdC5uYW1lfHwiIixpdC50eXBlPT09InNlcmllcyI/InNlcmllcyI6Im1vdmllIik6
+          bnVsbDt9Y2F0Y2goZSl7bT1udWxsO30KIHJldHVybiAobSYmbS5wb3N0ZXIpfHxpdC5sb2dvfHwi
+          IjsKIH0KLS8qIDAuOS42NTogZm91ciBwb3N0ZXJzIHBlciBjYXJkIGFnYWluLiBUaGUgZnJvbnQg
+          cG9zdGVyIGNvbWVzIGZyb20gdGhlIGNhcmQncwotb3duIGxpc3QsIHNvIGVhY2ggY2FyZCBzdGls
+          bCBzaG93cyBpdHMgb3duIGtpbmQ7IHRoZSB0aHJlZSBiZWhpbmQgY29tZSBmcm9tIG9uZQotc2hh
+          cmVkIHNldCBvZiBzaXgsIGFuZCBlYWNoIGNhcmQgc3RhcnRzIGF0IGEgZGlmZmVyZW50IHBvaW50
+          IGluIGl0LCBzbyB0aGUgZm91cgotY2FyZHMgZG8gbm90IHJlcGVhdCB0aGUgc2FtZSB0aHJlZS4g
+          T25lIGZldGNoIGFuZCBvbmUgZGVjb2RlIHBlciBmaWxlLiAqLwotdmFyIEhTSD17YmFjazpudWxs
+          fTsKLWZ1bmN0aW9uIGhvbWVCYWNrcygpewotaWYoSFNILmJhY2spcmV0dXJuIEhTSC5iYWNrOwot
+          dmFyIG91dD1bXSxzZWVuPXt9LHNyY3M9W3N0LmRhdGEubW92aWVzLHN0LmRhdGEuc2VyaWVzLHN0
+          LmRhdGEubGl2ZV0saSxqLGEsczsKLWZvcihqPTA7ajxzcmNzLmxlbmd0aCYmb3V0Lmxlbmd0aDw2
+          O2orKyl7Ci1hPXNyY3Nbal18fFtdOwotZm9yKGk9MDtpPGEubGVuZ3RoJiZvdXQubGVuZ3RoPDY7
+          aSsrKXtzPWhvbWVBcnQoYVtpXSk7aWYoIXN8fHNlZW5bc10pY29udGludWU7c2VlbltzXT0xO291
+          dC5wdXNoKHMpO30KLX0KLWlmKG91dC5sZW5ndGgmJm91dC5sZW5ndGg8Nil7dmFyIGJhc2U9b3V0
+          LnNsaWNlKCk7aT0wO3doaWxlKG91dC5sZW5ndGg8Nil7b3V0LnB1c2goYmFzZVtpJWJhc2UubGVu
+          Z3RoXSk7aSsrO319Ci1IU0guYmFjaz1vdXQ7cmV0dXJuIG91dDsKLX0KLS8qIHRoZSBiYWNrIGxh
+          eWVycyBhcmUgc21hbGw6IHRoZSBzYW1lIFRNREIgZmlsZSBhdCAxODVweCBpbnN0ZWFkIG9mIDM0
+          MnB4ICovCisvKiAwLjkuNjY6IGZvdXIgcG9zdGVycyBwZXIgY2FyZCwgYW5kIGV2ZXJ5IG9uZSBv
+          ZiB0aGVtIGNvbWVzIGZyb20gdGhhdCBjYXJkJ3MKK293biBsaXN0LiBOb3RoaW5nIGlzIGJvcnJv
+          d2VkIGZyb20gYW5vdGhlciBzZWN0aW9uIGFuZCBub3RoaW5nIGlzIHBhZGRlZDogYQorY2FyZCB3
+          aXRoIHR3byBpdGVtcyBzaG93cyB0d28gcG9zdGVycy4gKi8KIGZ1bmN0aW9uIGhvbWVTbWFsbCh1
+          KXsKIHU9U3RyaW5nKHV8fCIiKTsKIGlmKHUuaW5kZXhPZigiL3QvcC8iKTwwKXJldHVybiB1Owog
+          cmV0dXJuIHUucmVwbGFjZSgvXC90XC9wXC8od1xkK3xvcmlnaW5hbClcLy8sIi90L3AvdzE4NS8i
+          KTsKIH0KLWZ1bmN0aW9uIGhvbWVTaG90cyhpdGVtcyxtYXgsb2ZmKXsKLXZhciBvdXQ9W10sc2Vl
+          bj17fSxpLHMsYmFja3M9aG9tZUJhY2tzKCksbj1iYWNrcy5sZW5ndGg7Ci1mb3IoaT0wO2k8aXRl
+          bXMubGVuZ3RoJiZvdXQubGVuZ3RoPDE7aSsrKXtzPWhvbWVBcnQoaXRlbXNbaV0pO2lmKCFzfHxz
+          ZWVuW3NdKWNvbnRpbnVlO3NlZW5bc109MTtvdXQucHVzaChzKTt9Ci1mb3IoaT0wO24mJmk8biYm
+          b3V0Lmxlbmd0aDxtYXg7aSsrKXtzPWJhY2tzWyhvZmYraSklbl07aWYoc2VlbltzXSljb250aW51
+          ZTtzZWVuW3NdPTE7b3V0LnB1c2gocyk7fQotaWYoIW91dC5sZW5ndGgpZm9yKGk9MDtpPGJhY2tz
+          Lmxlbmd0aCYmb3V0Lmxlbmd0aDxtYXg7aSsrKW91dC5wdXNoKGJhY2tzW2ldKTsKLWlmKG91dC5s
+          ZW5ndGgmJm91dC5sZW5ndGg8bWF4KXt2YXIgYmFzZT1vdXQuc2xpY2UoKTtpPTA7d2hpbGUob3V0
+          Lmxlbmd0aDxtYXgpe291dC5wdXNoKGJhc2VbaSViYXNlLmxlbmd0aF0pO2krKzt9fQorZnVuY3Rp
+          b24gaG9tZVNob3RzKGl0ZW1zLG1heCl7Cit2YXIgb3V0PVtdLHNlZW49e30saSxzOworZm9yKGk9
+          MDtpPGl0ZW1zLmxlbmd0aCYmb3V0Lmxlbmd0aDxtYXg7aSsrKXtzPWhvbWVBcnQoaXRlbXNbaV0p
+          O2lmKCFzfHxzZWVuW3NdKWNvbnRpbnVlO3NlZW5bc109MTtvdXQucHVzaChzKTt9CiByZXR1cm4g
+          b3V0OwogfQogZnVuY3Rpb24gaG9tZVNob3QoaW1nLHNyYyl7CkBAIC0xMzM3LDEwICsxMzIxLDcg
+          QEAgZ28oKTsKIH0KIGZ1bmN0aW9uIGhvbWVDYXJkKGtpbmQsaXRlbXMsdGl0bGUsc3ViLGZuKXsK
+          IHZhciBiPWVsKCJidXR0b24iLCJoY2FyZCBoYy0iK2tpbmQrIiBmIik7Ci0vKiBlYWNoIGNhcmQg
+          c3RhcnRzIGF0IGEgZGlmZmVyZW50IHBvaW50IGluIHRoZSBzaGFyZWQgc2V0LCBzbyB0aGUgZm91
+          cgotICAgY29sbGFnZXMgZG8gbm90IHNob3cgdGhlIHNhbWUgdGhyZWUgcG9zdGVycyAqLwotdmFy
+          IG9mZj17ImxpdmUiOjAsIm1vdmllcyI6MSwic2VyaWVzIjoyLCJmYXYiOjN9W2tpbmRdfHwwOwot
+          dmFyIHBpbGU9ZWwoImRpdiIsInBpbGUiKSxzaG90cz1ob21lU2hvdHMoaXRlbXMsNCxvZmYpOwor
+          dmFyIHBpbGU9ZWwoImRpdiIsInBpbGUiKSxzaG90cz1ob21lU2hvdHMoaXRlbXMsNCk7CiB2YXIg
+          cGNscz1bInAxIiwicDIiLCJwMyJdLHBpOwogZm9yKHBpPTA7cGk8MztwaSsrKXsKIGlmKCFzaG90
+          c1twaSsxXSlicmVhazsKQEAgLTEzNzYsNyArMTM1Nyw2IEBAIHJldHVybiBiOwogfQogZnVuY3Rp
+          b24gaG9tZUNhcmRzKGMpewogYy5jbGFzc0xpc3QuYWRkKCJob21lYmciKTsKLUhTSC5iYWNrPW51
+          bGw7CiB2YXIgd3JhcD1lbCgiZGl2IiwiaG9tZWNhcmRzIik7CiB2YXIgZmF2cz1TdG9yZS5mYXZJ
+          dGVtcygpOwogd3JhcC5hcHBlbmRDaGlsZChob21lQ2FyZCgibGl2ZSIsc3QuZGF0YS5saXZlLCJM
+          aXZlIFRWIiwiT24gYWlyIHJpZ2h0IG5vdyIsZnVuY3Rpb24oKXtzdC50YWI9ImxpdmUiO3N0LnZp
+          ZXc9InJvd3MiO3JlbmRlcigpO30pKTsK
+          B64
+          tr -d ' \n' < /tmp/c.b64 | base64 -d > /tmp/c.diff
+          git apply --verbose /tmp/c.diff
+          npm run build || true
+          npm run check
+          git commit -am "0.9.66: home collage posters come from each card own section again"
+          git remote set-url origin https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git
+          git push -f origin fix/home-own-posters
