@@ -205,17 +205,17 @@ body.rtl #dialog.compact .switch .btn{margin:0 0 10px 10px}
 .stab{font-size:24px;padding:10px 24px;margin-right:12px;border-radius:30px;border:0;background:#242a3b;color:#fff}
 .stab.on{background:#8d6bff}
 .stab:focus{outline:none;background:#fff;color:#0c0d12}.stab.on:focus{background:#fff;color:#3b2f7a}
-.eplist{height:660px;width:1800px;margin:0 -10px;overflow:hidden;position:relative}
-.ep{display:inline-block;vertical-align:top;position:relative;width:340px;height:290px;margin:0 10px 20px 10px;padding:0;border:0;border-radius:14px;background:#171b26;color:#fff;text-align:left;overflow:hidden}
-.ep:focus{outline:none;box-shadow:0 0 0 4px #8d6bff;background:#2a3047}
-.epth{position:absolute;left:0;top:0;width:340px;height:191px;background-color:#1b1e29;background-size:cover;background-position:center}
+.eplist{height:828px;width:1800px;margin:0 -10px;padding:18px 0 0 0;overflow:hidden;position:relative}
+.ep{display:inline-block;vertical-align:top;position:relative;width:340px;height:250px;margin:0 10px 33px 10px;padding:0;border:0;border-radius:14px;background:#171b26;color:#fff;text-align:left;overflow:hidden;transition:transform .16s ease-out,box-shadow .16s ease-out,background .16s ease-out}
+.ep:focus{outline:none;transform:scale(1.05);background:#2a3047;z-index:3;box-shadow:0 0 0 5px #fff,0 0 0 11px rgba(141,107,255,.55),0 20px 44px rgba(0,0,0,.62)}
+.epth{position:absolute;left:0;top:0;width:340px;height:152px;background-color:#1b1e29;background-size:cover;background-position:center}
 .epbar{position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(0,0,0,0.55)}
 .epbf{height:6px;background:#8d6bff}.epbf.done{background:#8d6bff}
 .epok{position:absolute;right:8px;top:8px;width:32px;height:32px;line-height:32px;text-align:center;border-radius:16px;background:#8d6bff;font-size:20px}
-.epm{position:absolute;left:14px;top:200px;width:312px}
+.epm{position:absolute;left:14px;top:158px;width:312px}
 .epl{font-size:18px;color:#8d6bff;font-weight:700;margin-bottom:2px}
-.ept{font-size:22px;line-height:28px;height:56px;overflow:hidden;white-space:normal}
-.epr2{position:absolute;right:14px;top:201px;font-size:18px;color:#c4c8d8;white-space:nowrap}
+.ept{font-size:21px;line-height:27px;height:54px;overflow:hidden;white-space:normal}
+.epr2{position:absolute;right:14px;top:159px;font-size:18px;color:#c4c8d8;white-space:nowrap}
 .epst{color:#ffd166;margin:0 6px}
 .epback{margin-top:10px!important}
 .hints{position:absolute;left:70px;bottom:18px;font-size:20px;color:#868ca1}
@@ -897,3 +897,19 @@ body.rtl .row h2 span,body.rtl .gridwrap h2 span{padding-left:56px;padding-right
 .pcart.has-img img{max-width:86%;max-height:86%;filter:drop-shadow(0 1px 2px rgba(10,17,27,0.35))}
 /* 0.9.59: the weather detail in About, small and dim, wrapping instead of widening the card */
 .wxd{font-size:15px;line-height:21px;color:#8b93a7;word-break:break-word;max-width:700px}
+
+/* ---------- 0.9.63: the channel list is a tight two-column grid of cells, the preview keeps its own column ---------- */
+.lrow2{display:inline-block;vertical-align:top;width:390px;height:88px;margin:0 10px 8px 0;font-size:20px}
+.lrow2 .lg2{left:8px;top:8px;width:88px;height:52px;border-radius:8px;font-size:22px;line-height:52px}
+.lrow2 .lt2{left:104px;right:8px;top:9px}
+.lrow2 .ln2{font-size:19px;line-height:23px}
+.lrow2 .lc2{font-size:13px;line-height:16px;margin-top:2px}
+.lrow2 .lh2{display:none}
+.lrow2 .lbars{right:12px;top:32px;height:20px}
+.lrow2 .lbars i{width:4px;margin-left:3px}
+.lrow2.on2 .lt2{right:34px}
+.lrow2.lmore{width:790px;height:64px;line-height:64px;font-size:22px}
+.lfav{display:none}
+.lrow2:focus{outline:none;background:#242a3b;box-shadow:0 0 0 4px #fff,0 0 0 9px rgba(141,107,255,.55)}
+.lclist{padding:10px 0 0 0;height:682px}
+body.rtl .lrow2{margin:0 0 8px 10px}

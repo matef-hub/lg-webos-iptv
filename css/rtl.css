@@ -92,5 +92,6 @@ body.rtl #who .wn{margin-left:0;margin-right:5px}
 body.rtl .litem .lt{unicode-bidi:plaintext;text-align:start}
 
 /* 0.9.59: the preview panel follows the mirrored layout in Arabic, at the far left,
-   instead of sitting on top of the category column */
-.lcC{left:40px;right:auto}
+   instead of sitting on top of the category column. 0.9.63: scoped to body.rtl so it
+   no longer drags the panel onto the category column in English. */
+body.rtl .lcC{left:40px;right:auto}
